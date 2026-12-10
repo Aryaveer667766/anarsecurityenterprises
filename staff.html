@@ -3,28 +3,1549 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Staff Portal — ANAR Security Enterprises</title>
-  <link rel="stylesheet" href="/css/styles.css" />
+  <title>Staff Portal | ANAR Security Enterprises</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { DEFAULT: '#0B1F3A', light: '#143159', dark: '#071529' },
+            gold: { DEFAULT: '#C8A24A', light: '#DFC178', dark: '#A68332' },
+            surface: '#F8FAFC',
+            ink: '#0F172A',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Lucide Icons & Supabase JS v2 -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    .touch-btn { min-height: 44px; }
+    .spinner {
+      border: 2.5px solid rgba(200, 162, 74, 0.25);
+      border-top-color: #C8A24A;
+      border-radius: 9999px;
+      width: 20px;
+      height: 20px;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
 </head>
-<body style="background:var(--surface);">
-  <header style="background:var(--navy);color:#fff;">
-    <div class="container" style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;">
-      <div style="display:flex;align-items:center;gap:12px;">
-        <img src="/images/anar-crest.svg" alt="ANAR" style="width:36px;height:36px;border-radius:8px;" />
+<body class="bg-surface text-ink font-sans antialiased selection:bg-gold/30">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[120] flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <!-- Generic Detail / Action Modal -->
+  <div id="app-modal" class="hidden fixed inset-0 z-[100] bg-slate-900/65 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-white shrink-0">
+        <h3 id="modal-title" class="font-bold text-base sm:text-lg text-navy truncate">Details</h3>
+        <button id="modal-close-btn" type="button" aria-label="Close modal" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- INITIAL LOADING SCREEN                                                -->
+  <!-- ===================================================================== -->
+  <div id="boot-screen" class="min-h-screen flex flex-col items-center justify-center p-6 bg-navy text-white">
+    <div class="w-14 h-14 rounded-2xl bg-white/10 border border-gold/40 flex items-center justify-center mb-4">
+      <i data-lucide="shield-check" class="w-8 h-8 text-gold"></i>
+    </div>
+    <div class="spinner mb-3"></div>
+    <p class="text-xs text-slate-300 font-medium">Verifying staff session...</p>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- STAFF LOGIN SCREEN                                                    -->
+  <!-- ===================================================================== -->
+  <div id="login-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-navy">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200">
+      <div class="flex items-center gap-3 mb-6">
+        <div id="login-brand-logo" class="w-12 h-12 rounded-xl bg-navy text-gold flex items-center justify-center border border-gold/40 overflow-hidden shrink-0">
+          <i data-lucide="shield-check" class="w-7 h-7"></i>
+        </div>
         <div>
-          <strong style="display:block;font-size:0.95rem;">Staff Operations Portal</strong>
-          <small id="staff-subtitle" style="color:#e4c678;font-size:0.75rem;"></small>
+          <h1 data-company-name class="font-bold text-lg text-navy leading-tight">ANAR Security Enterprises</h1>
+          <p class="text-xs text-slate-500 font-medium">Employee &amp; Staff Portal</p>
         </div>
       </div>
-      <button type="button" id="staff-logout-btn" class="btn btn-sm" style="background:rgba(255,255,255,0.12);color:#fff;">Sign Out</button>
+
+      <div id="login-alert" class="hidden mb-4 p-3.5 rounded-xl text-xs font-medium"></div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label for="login-email" class="block text-xs font-semibold text-slate-700 mb-1.5">Work Email Address</label>
+          <input id="login-email" type="email" required autocomplete="email" placeholder="name@anarsecurity.in"
+            class="touch-btn w-full px-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+        </div>
+        <div>
+          <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
+          <input id="login-password" type="password" required autocomplete="current-password" placeholder="Enter your password"
+            class="touch-btn w-full px-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+        </div>
+        <button id="login-submit-btn" type="submit"
+          class="touch-btn w-full rounded-xl bg-navy text-white font-bold text-sm hover:bg-navy-light transition-colors flex items-center justify-center gap-2">
+          <i data-lucide="log-in" class="w-4 h-4 text-gold"></i>
+          <span>Sign In to Staff Portal</span>
+        </button>
+      </form>
+
+      <div class="mt-4 text-center">
+        <button id="reset-password-btn" type="button" class="text-xs font-semibold text-navy hover:text-gold-dark transition-colors">
+          Forgot password? Send Reset Link
+        </button>
+      </div>
+
+      <p class="mt-6 pt-4 border-t border-slate-100 text-[11px] text-slate-400 text-center leading-relaxed">
+        Authorized staff only. Access is restricted to records explicitly assigned to your account.
+      </p>
     </div>
-    <div class="container" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;" id="staff-tabs"></div>
-  </header>
+  </div>
 
-  <main class="container" style="padding:24px 18px;" id="staff-main"></main>
-  <div id="staff-toast" class="toast hidden"></div>
+  <!-- ===================================================================== -->
+  <!-- UNAUTHORIZED / INACTIVE ACCOUNT SCREEN                                -->
+  <!-- ===================================================================== -->
+  <div id="unauthorized-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-surface">
+    <div class="bg-white rounded-2xl max-w-md w-full p-7 shadow-xl border border-slate-200 text-center">
+      <div class="w-14 h-14 rounded-full bg-red-50 text-red-600 flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="shield-alert" class="w-7 h-7"></i>
+      </div>
+      <h2 class="text-xl font-bold text-navy mb-2">Access Not Authorized</h2>
+      <p id="unauthorized-reason" class="text-sm text-slate-600 leading-relaxed mb-6">
+        Your account does not have an active staff profile in our system. Please contact your administrator.
+      </p>
+      <button id="unauth-logout-btn" type="button" class="touch-btn w-full rounded-xl bg-navy text-white font-bold text-sm hover:bg-navy-light">
+        Sign Out
+      </button>
+    </div>
+  </div>
 
-  <script src="/js/common.js"></script>
-  <script src="/js/staff.js"></script>
+  <!-- ===================================================================== -->
+  <!-- MAIN STAFF PORTAL SHELL                                               -->
+  <!-- ===================================================================== -->
+  <div id="portal-shell" class="hidden min-h-screen flex flex-col lg:flex-row pb-20 lg:pb-0">
+
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex lg:flex-col w-64 bg-navy text-white shrink-0 sticky top-0 h-screen">
+      <div class="p-5 border-b border-white/10 flex items-center gap-3">
+        <div id="sidebar-brand-logo" class="w-10 h-10 rounded-xl bg-gold text-navy flex items-center justify-center overflow-hidden shrink-0">
+          <i data-lucide="shield-check" class="w-6 h-6"></i>
+        </div>
+        <div class="min-w-0">
+          <div data-company-name class="font-bold text-sm truncate">ANAR Security Enterprises</div>
+          <div class="text-[11px] text-gold-light font-medium">Staff Portal</div>
+        </div>
+      </div>
+
+      <div class="px-4 py-3 border-b border-white/10 bg-white/5">
+        <div id="sidebar-staff-name" class="text-xs font-bold text-white truncate"></div>
+        <div id="sidebar-staff-role" class="text-[11px] text-slate-300 truncate"></div>
+      </div>
+
+      <nav id="desktop-nav" class="flex-1 p-3 space-y-1 overflow-y-auto"></nav>
+
+      <div class="p-4 border-t border-white/10">
+        <button id="desktop-logout-btn" type="button" class="touch-btn w-full rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-200 text-xs font-semibold flex items-center justify-center gap-2">
+          <i data-lucide="log-out" class="w-4 h-4"></i> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header -->
+      <header class="sticky top-0 z-30 bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="lg:hidden w-9 h-9 rounded-xl bg-navy text-gold flex items-center justify-center shrink-0">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div id="header-page-title" class="font-bold text-sm sm:text-base text-navy truncate">Overview</div>
+            <div id="header-staff-sub" class="text-[11px] text-slate-500 truncate lg:hidden"></div>
+          </div>
+        </div>
+
+        <button id="refresh-btn" type="button" class="touch-btn px-3.5 rounded-xl border border-slate-200 text-navy hover:bg-surface inline-flex items-center gap-1.5 text-xs font-semibold shrink-0">
+          <i id="refresh-icon" data-lucide="refresh-cw" class="w-4 h-4"></i>
+          <span>Refresh</span>
+        </button>
+      </header>
+
+      <!-- Non-technical Error Banner -->
+      <div id="global-error-banner" class="hidden mx-4 sm:mx-6 mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start justify-between gap-3">
+        <div class="flex items-start gap-2">
+          <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+          <span id="global-error-text"></span>
+        </div>
+        <button id="dismiss-error-btn" type="button" class="text-amber-700 hover:text-amber-900 font-bold">Dismiss</button>
+      </div>
+
+      <!-- Main Dynamic Content -->
+      <main id="main-content" class="p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto flex-1"></main>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar (5 Tabs) -->
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 px-1 py-1.5 flex items-center justify-around shadow-lg">
+      <button type="button" data-tab="overview" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold text-navy">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i><span>Overview</span>
+      </button>
+      <button type="button" data-tab="leads" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold text-slate-500">
+        <i data-lucide="clipboard-list" class="w-5 h-5"></i><span>Leads</span>
+      </button>
+      <button type="button" data-tab="jobs" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold text-slate-500">
+        <i data-lucide="briefcase" class="w-5 h-5"></i><span>Jobs</span>
+      </button>
+      <button type="button" data-tab="tasks" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold text-slate-500">
+        <i data-lucide="check-square" class="w-5 h-5"></i><span>Tasks</span>
+      </button>
+      <button type="button" data-tab="profile" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold text-slate-500">
+        <i data-lucide="user" class="w-5 h-5"></i><span>Profile</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LIVE SUPABASE STAFF PORTAL APPLICATION LOGIC (ZERO DEMO DATA)         -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      // ---------------------------------------------------------------------
+      // 1. SUPABASE CONFIGURATION
+      // ---------------------------------------------------------------------
+      const SUPABASE_URL = "https://khunrholwhzjqaodsuov.supabase.co";
+      const SUPABASE_ANON_KEY = "sb_publishable_x7rWv2DSjj8XVEIPQBGILw_uLubytGz";
+      const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+      const LEAD_STATUSES = [
+        "New", "Contacted", "Follow-up Required", "Quotation Sent",
+        "Negotiation", "Converted", "Not Interested", "Closed"
+      ];
+      const APP_STATUSES = [
+        "New Application", "Under Review", "Contacted", "Interview Scheduled",
+        "Shortlisted", "Selected", "Rejected", "On Hold"
+      ];
+      const TABS = [
+        { id: "overview", label: "Overview", icon: "layout-dashboard" },
+        { id: "leads", label: "My Leads", icon: "clipboard-list" },
+        { id: "jobs", label: "My Applications", icon: "briefcase" },
+        { id: "tasks", label: "Follow-Up Tasks", icon: "check-square" },
+        { id: "profile", label: "My Profile", icon: "user" },
+      ];
+
+      // ---------------------------------------------------------------------
+      // 2. LIVE APPLICATION STATE (Strictly Empty Until Fetched from DB)
+      // ---------------------------------------------------------------------
+      let authUser = null;
+      let staffRecord = null;
+      let companyName = "ANAR Security Enterprises";
+      let companyLogoUrl = "";
+      let activeTab = "overview";
+      let isLoadingData = false;
+
+      let leads = [];
+      let applications = [];
+      let tasks = [];
+      let activityLogs = [];
+
+      let leadFilters = { q: "", status: "All" };
+      let appFilters = { q: "", status: "All" };
+      let taskFilter = "pending"; // 'pending' | 'overdue' | 'completed'
+
+      // ---------------------------------------------------------------------
+      // 3. UI & SAFETY HELPERS
+      // ---------------------------------------------------------------------
+      function escapeHtml(val) {
+        return String(val ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function showToast(msg, isError = false) {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+        const el = document.createElement("div");
+        el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium flex items-center gap-2 ${
+          isError ? "bg-red-50 border-red-200 text-red-800" : "bg-navy border-gold/40 text-white"
+        }`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 4200);
+      }
+
+      function showBannerError(msg) {
+        const banner = document.getElementById("global-error-banner");
+        const txt = document.getElementById("global-error-text");
+        if (banner && txt) {
+          txt.textContent = msg;
+          banner.classList.remove("hidden");
+        }
+      }
+
+      function hideBannerError() {
+        const banner = document.getElementById("global-error-banner");
+        if (banner) banner.classList.add("hidden");
+      }
+
+      function openModal(title, bodyHtml) {
+        const titleEl = document.getElementById("modal-title");
+        const bodyEl = document.getElementById("modal-body");
+        const modal = document.getElementById("app-modal");
+        if (titleEl) titleEl.textContent = title;
+        if (bodyEl) bodyEl.innerHTML = bodyHtml;
+        if (modal) modal.classList.remove("hidden");
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function closeModal() {
+        const modal = document.getElementById("app-modal");
+        if (modal) modal.classList.add("hidden");
+      }
+
+      function showScreen(screenId) {
+        ["boot-screen", "login-screen", "unauthorized-screen", "portal-shell"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle("hidden", id !== screenId);
+        });
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function formatDate(d) {
+        if (!d) return "—";
+        const parsed = new Date(d);
+        if (isNaN(parsed.getTime())) return String(d).slice(0, 10);
+        return parsed.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+      }
+
+      function formatDateTime(d) {
+        if (!d) return "—";
+        const parsed = new Date(d);
+        if (isNaN(parsed.getTime())) return String(d);
+        return parsed.toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+      }
+
+      function statusBadgeClass(status) {
+        const s = String(status || "").toLowerCase();
+        if (s.includes("converted") || s.includes("selected") || s.includes("completed")) return "bg-emerald-50 text-emerald-700 border-emerald-200";
+        if (s.includes("new") || s.includes("pending")) return "bg-blue-50 text-blue-700 border-blue-200";
+        if (s.includes("follow") || s.includes("interview") || s.includes("shortlisted")) return "bg-amber-50 text-amber-800 border-amber-200";
+        if (s.includes("rejected") || s.includes("not interested") || s.includes("closed")) return "bg-slate-100 text-slate-600 border-slate-200";
+        return "bg-navy/5 text-navy border-navy/15";
+      }
+
+      function parseNotesList(raw) {
+        if (!raw) return [];
+        if (Array.isArray(raw)) return raw;
+        if (typeof raw === "string") {
+          const trimmed = raw.trim();
+          if (!trimmed) return [];
+          try {
+            const parsed = JSON.parse(trimmed);
+            if (Array.isArray(parsed)) return parsed;
+          } catch {}
+          return [{ date: "", by: "Note", text: trimmed }];
+        }
+        return [];
+      }
+
+      function isTaskCompleted(t) {
+        if (typeof t.is_completed === "boolean") return t.is_completed;
+        return String(t.status || "").toLowerCase() === "completed";
+      }
+
+      function isTaskOverdue(t) {
+        if (isTaskCompleted(t) || !t.due_date) return false;
+        const due = new Date(t.due_date);
+        const now = new Date();
+        now.setHours(0, 0, 0, 0);
+        return due < now;
+      }
+
+      // ---------------------------------------------------------------------
+      // 4. BRANDING & AUDIT LOGGING
+      // ---------------------------------------------------------------------
+      async function fetchBranding() {
+        if (!sb) return;
+        try {
+          const { data } = await sb.from("site_settings").select("company_name, logo_url").limit(1).maybeSingle();
+          if (data?.company_name) companyName = data.company_name;
+          if (data?.logo_url) companyLogoUrl = data.logo_url;
+        } catch {}
+        document.querySelectorAll("[data-company-name]").forEach((el) => { el.textContent = companyName; });
+        document.title = `Staff Portal | ${companyName}`;
+        if (companyLogoUrl) {
+          ["login-brand-logo", "sidebar-brand-logo"].forEach((id) => {
+            const wrap = document.getElementById(id);
+            if (wrap) wrap.innerHTML = `<img src="${escapeHtml(companyLogoUrl)}" alt="${escapeHtml(companyName)}" class="w-full h-full object-cover" />`;
+          });
+        }
+      }
+
+      async function writeActivityLog(action, entityType = null, entityId = null) {
+        if (!sb || !staffRecord) return;
+        const actorName = staffRecord.full_name || authUser?.email || "Staff";
+        const payload = {
+          actor: actorName,
+          action,
+          ...(entityType ? { entity_type: entityType } : {}),
+          ...(entityId ? { entity_id: String(entityId) } : {}),
+        };
+        try {
+          const { error } = await sb.from("activity_logs").insert([payload]);
+          if (error) {
+            await sb.from("activity_logs").insert([{ actor: actorName, action }]);
+          }
+        } catch {}
+      }
+
+      // ---------------------------------------------------------------------
+      // 5. STAFF ROLE VERIFICATION & LIVE DATA FETCHING
+      // ---------------------------------------------------------------------
+      async function verifyStaffAndBoot(user) {
+        authUser = user;
+        showScreen("boot-screen");
+        hideBannerError();
+
+        if (!sb) {
+          showUnauthorized("Unable to initialize database connection. Please refresh and try again.");
+          return;
+        }
+
+        try {
+          let staff = null;
+          // Try matching auth_user_id first, then fallback to email
+          const byAuth = await sb.from("staff").select("*").eq("auth_user_id", user.id).maybeSingle();
+          if (!byAuth.error && byAuth.data) {
+            staff = byAuth.data;
+          } else if (user.email) {
+            const byEmail = await sb.from("staff").select("*").ilike("email", user.email).maybeSingle();
+            if (!byEmail.error && byEmail.data) staff = byEmail.data;
+          }
+
+          if (!staff) {
+            showUnauthorized("No staff profile is linked to this email address. Please contact your administrator.");
+            return;
+          }
+
+          const rawStatus = String(staff.status || staff.account_status || "").trim().toLowerCase();
+          if (rawStatus !== "active") {
+            showUnauthorized(`Your staff account is currently marked as "${staff.status || staff.account_status || "Inactive"}". Please contact your administrator.`);
+            return;
+          }
+
+          staffRecord = staff;
+          const nameEl = document.getElementById("sidebar-staff-name");
+          const roleEl = document.getElementById("sidebar-staff-role");
+          const subEl = document.getElementById("header-staff-sub");
+          if (nameEl) nameEl.textContent = staff.full_name || user.email;
+          if (roleEl) roleEl.textContent = staff.designation || staff.department || "Staff Member";
+          if (subEl) subEl.textContent = `${staff.full_name || ""} • ${staff.designation || "Staff"}`;
+
+          showScreen("portal-shell");
+          renderNavigation();
+          await fetchAllStaffData();
+        } catch (err) {
+          console.error("Staff verification error:", err);
+          showUnauthorized("Unable to verify your staff profile right now. Please try again later.");
+        }
+      }
+
+      function showUnauthorized(reason) {
+        staffRecord = null;
+        leads = [];
+        applications = [];
+        tasks = [];
+        activityLogs = [];
+        const el = document.getElementById("unauthorized-reason");
+        if (el) el.textContent = reason;
+        showScreen("unauthorized-screen");
+      }
+
+      // Safe staff-filtered query helper (handles schema variations gracefully)
+      async function queryAssignedRows(tableName, orderCol, ascending = false) {
+        const filters = [];
+        if (staffRecord.id) filters.push(`assigned_staff_id.eq.${staffRecord.id}`);
+        if (staffRecord.staff_id) filters.push(`assigned_to.eq.${staffRecord.staff_id}`);
+        if (staffRecord.full_name) filters.push(`assigned_to.eq.${staffRecord.full_name}`);
+
+        if (!filters.length) return { data: [], error: null };
+
+        // Attempt combined OR filter first
+        let res = await sb.from(tableName).select("*").or(filters.join(",")).order(orderCol, { ascending });
+        if (!res.error) return res;
+
+        // Fallback to assigned_staff_id only (in case assigned_to column doesn't exist)
+        if (staffRecord.id) {
+          res = await sb.from(tableName).select("*").eq("assigned_staff_id", staffRecord.id).order(orderCol, { ascending });
+          if (!res.error) return res;
+        }
+        return res;
+      }
+
+      async function fetchAllStaffData() {
+        if (!sb || !staffRecord) return;
+        isLoadingData = true;
+        hideBannerError();
+        const refreshIcon = document.getElementById("refresh-icon");
+        if (refreshIcon) refreshIcon.classList.add("animate-spin");
+        renderActiveTab();
+
+        const warnings = [];
+        try {
+          const [leadsRes, appsRes, tasksRes, logsRes] = await Promise.all([
+            queryAssignedRows("leads", "created_at", false),
+            queryAssignedRows("job_applications", "created_at", false),
+            queryAssignedRows("follow_up_tasks", "due_date", true),
+            sb.from("activity_logs").select("*").order("created_at", { ascending: false }).limit(40),
+          ]);
+
+          if (leadsRes.error) {
+            warnings.push("Assigned leads could not be loaded.");
+            leads = [];
+          } else {
+            leads = leadsRes.data || [];
+          }
+
+          if (appsRes.error) {
+            warnings.push("Assigned applications could not be loaded.");
+            applications = [];
+          } else {
+            applications = appsRes.data || [];
+          }
+
+          if (tasksRes.error) {
+            warnings.push("Follow-up tasks could not be loaded.");
+            tasks = [];
+          } else {
+            tasks = tasksRes.data || [];
+          }
+
+          if (!logsRes.error && logsRes.data) {
+            const myIds = new Set([
+              ...leads.map((l) => String(l.inquiry_id || l.id)),
+              ...applications.map((a) => String(a.application_id || a.id)),
+            ]);
+            const myName = String(staffRecord.full_name || "").toLowerCase();
+            const myEmail = String(authUser?.email || "").toLowerCase();
+            activityLogs = logsRes.data.filter((log) => {
+              const actor = String(log.actor || "").toLowerCase();
+              const action = String(log.action || "");
+              if (myName && actor.includes(myName)) return true;
+              if (myEmail && actor.includes(myEmail)) return true;
+              for (const refId of myIds) {
+                if (refId && action.includes(refId)) return true;
+              }
+              return false;
+            });
+          } else {
+            activityLogs = [];
+          }
+
+          if (warnings.length) {
+            showBannerError(`${warnings.join(" ")} Please check with your administrator if this persists.`);
+          }
+        } catch (err) {
+          console.error("Data fetch error:", err);
+          showBannerError("Unable to sync some records from the database. Please tap Refresh to retry.");
+        } finally {
+          isLoadingData = false;
+          if (refreshIcon) refreshIcon.classList.remove("animate-spin");
+          renderNavigation();
+          renderActiveTab();
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // 6. NAVIGATION & TAB ROUTER
+      // ---------------------------------------------------------------------
+      function renderNavigation() {
+        const desktopNav = document.getElementById("desktop-nav");
+        if (desktopNav) {
+          desktopNav.innerHTML = TABS.map((t) => {
+            const active = activeTab === t.id;
+            const badge =
+              t.id === "leads" ? leads.filter((l) => l.status === "New").length :
+              t.id === "jobs" ? applications.filter((a) => a.status === "New Application").length :
+              t.id === "tasks" ? tasks.filter((x) => !isTaskCompleted(x)).length : 0;
+            return `
+              <button type="button" data-tab="${t.id}" class="desktop-nav-btn touch-btn w-full flex items-center justify-between px-3.5 rounded-xl text-sm font-medium transition-colors ${
+                active ? "bg-gold text-navy font-bold" : "text-slate-300 hover:bg-white/10"
+              }">
+                <span class="flex items-center gap-3"><i data-lucide="${t.icon}" class="w-4 h-4"></i>${t.label}</span>
+                ${badge > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${active ? "bg-navy text-white" : "bg-gold text-navy"}">${badge}</span>` : ""}
+              </button>
+            `;
+          }).join("");
+
+          desktopNav.querySelectorAll(".desktop-nav-btn").forEach((btn) => {
+            btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+          });
+        }
+
+        document.querySelectorAll(".mobile-nav-btn").forEach((btn) => {
+          const isAct = btn.getAttribute("data-tab") === activeTab;
+          btn.className = `mobile-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold ${
+            isAct ? "text-navy bg-navy/5" : "text-slate-500"
+          }`;
+        });
+
+        const titleObj = TABS.find((t) => t.id === activeTab);
+        const headerTitle = document.getElementById("header-page-title");
+        if (headerTitle && titleObj) headerTitle.textContent = titleObj.label;
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function switchTab(tabId) {
+        activeTab = tabId;
+        renderNavigation();
+        renderActiveTab();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function renderActiveTab() {
+        const container = document.getElementById("main-content");
+        if (!container) return;
+
+        if (isLoadingData) {
+          container.innerHTML = `
+            <div class="py-20 flex flex-col items-center justify-center text-slate-500">
+              <div class="spinner mb-3"></div>
+              <p class="text-xs font-medium">Loading live records from database...</p>
+            </div>
+          `;
+          return;
+        }
+
+        if (activeTab === "overview") renderOverview(container);
+        else if (activeTab === "leads") renderLeadsTab(container);
+        else if (activeTab === "jobs") renderJobsTab(container);
+        else if (activeTab === "tasks") renderTasksTab(container);
+        else if (activeTab === "profile") renderProfileTab(container);
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // ---------------------------------------------------------------------
+      // MODULE 1: OVERVIEW
+      // ---------------------------------------------------------------------
+      function renderOverview(el) {
+        const newPendingLeads = leads.filter((l) => ["New", "Contacted", "Follow-up Required"].includes(l.status)).length;
+        const convertedLeads = leads.filter((l) => l.status === "Converted").length;
+        const pendingTasks = tasks.filter((t) => !isTaskCompleted(t));
+        const completedTasks = tasks.filter((t) => isTaskCompleted(t)).length;
+
+        const stats = [
+          { label: "Assigned Leads", val: leads.length, cls: "bg-navy text-white" },
+          { label: "New / Pending Leads", val: newPendingLeads, cls: "bg-white text-navy" },
+          { label: "Converted Leads", val: convertedLeads, cls: "bg-white text-emerald-700" },
+          { label: "Assigned Applications", val: applications.length, cls: "bg-white text-navy" },
+          { label: "Pending Follow-Ups", val: pendingTasks.length, cls: "bg-white text-amber-700" },
+          { label: "Completed Tasks", val: completedTasks, cls: "bg-white text-emerald-700" },
+        ];
+
+        el.innerHTML = `
+          <div class="space-y-6">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold text-navy">Welcome, ${escapeHtml(staffRecord.full_name || "Staff Member")}</h1>
+              <p class="text-xs text-slate-500 mt-0.5">Live summary of your assigned leads, candidates, and follow-up tasks.</p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+              ${stats.map((s) => `
+                <div class="p-4 rounded-2xl border border-slate-200 shadow-xs ${s.cls}">
+                  <div class="text-[11px] font-semibold opacity-75">${s.label}</div>
+                  <div class="text-2xl sm:text-3xl font-extrabold mt-1">${s.val}</div>
+                </div>
+              `).join("")}
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <!-- Upcoming / Overdue Tasks -->
+              <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+                <div class="flex items-center justify-between mb-4">
+                  <h2 class="font-bold text-sm text-navy flex items-center gap-2">
+                    <i data-lucide="clock" class="w-4 h-4 text-gold"></i> Upcoming &amp; Overdue Tasks
+                  </h2>
+                  <button type="button" id="ov-all-tasks-btn" class="text-xs font-semibold text-navy hover:text-gold-dark">View All</button>
+                </div>
+                ${pendingTasks.length === 0 ? `
+                  <div class="py-8 text-center text-xs text-slate-400">No pending follow-up tasks right now.</div>
+                ` : `
+                  <div class="space-y-2.5">
+                    ${pendingTasks.slice(0, 6).map((t) => {
+                      const overdue = isTaskOverdue(t);
+                      return `
+                        <div class="p-3 rounded-xl border ${overdue ? "bg-red-50/60 border-red-200" : "bg-surface border-slate-200"} flex items-center justify-between gap-3">
+                          <div class="min-w-0">
+                            <div class="font-bold text-xs text-navy truncate">${escapeHtml(t.title || "Follow-up Task")}</div>
+                            <div class="text-[11px] ${overdue ? "text-red-600 font-semibold" : "text-slate-500"} mt-0.5">
+                              ${overdue ? "Overdue: " : "Due: "}${formatDateTime(t.due_date)}
+                            </div>
+                          </div>
+                          <button type="button" data-quick-done="${escapeHtml(t.id)}" class="quick-done-btn touch-btn px-3 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0 hover:bg-emerald-700">
+                            Done
+                          </button>
+                        </div>
+                      `;
+                    }).join("")}
+                  </div>
+                `}
+              </div>
+
+              <!-- Recent Updates -->
+              <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
+                <h2 class="font-bold text-sm text-navy flex items-center gap-2 mb-4">
+                  <i data-lucide="activity" class="w-4 h-4 text-gold"></i> Recent Updates
+                </h2>
+                ${activityLogs.length === 0 ? `
+                  <div class="py-8 text-center text-xs text-slate-400">No recent activity recorded yet.</div>
+                ` : `
+                  <div class="space-y-2.5 max-h-72 overflow-y-auto">
+                    ${activityLogs.slice(0, 10).map((log) => `
+                      <div class="text-xs border-b border-slate-100 pb-2.5">
+                        <span class="font-bold text-navy">${escapeHtml(log.actor || "System")}:</span>
+                        <span class="text-slate-700">${escapeHtml(log.action || "")}</span>
+                        <div class="text-[10px] text-slate-400 mt-0.5">${formatDateTime(log.created_at)}</div>
+                      </div>
+                    `).join("")}
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("ov-all-tasks-btn")?.addEventListener("click", () => switchTab("tasks"));
+        el.querySelectorAll(".quick-done-btn").forEach((btn) => {
+          btn.addEventListener("click", () => toggleTaskCompletion(btn.getAttribute("data-quick-done"), true, btn));
+        });
+      }
+
+      // ---------------------------------------------------------------------
+      // MODULE 2: MY ASSIGNED LEADS
+      // ---------------------------------------------------------------------
+      function renderLeadsTab(el) {
+        const filtered = leads.filter((l) => {
+          const q = leadFilters.q.trim().toLowerCase();
+          const matchQ = !q || `${l.inquiry_id || ""} ${l.full_name || ""} ${l.mobile || ""} ${l.service_required || ""} ${l.location || ""} ${l.city || ""}`.toLowerCase().includes(q);
+          const matchS = leadFilters.status === "All" || l.status === leadFilters.status;
+          return matchQ && matchS;
+        });
+
+        el.innerHTML = `
+          <div class="space-y-5">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold text-navy">My Assigned Leads</h1>
+              <p class="text-xs text-slate-500">Showing ${filtered.length} of ${leads.length} assigned customer inquiries.</p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="lead-search-input" type="text" value="${escapeHtml(leadFilters.q)}" placeholder="Search name, phone, inquiry ID, service, location..."
+                  class="touch-btn w-full pl-10 pr-4 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+              </div>
+              <select id="lead-status-select" class="touch-btn px-4 rounded-xl border border-slate-300 bg-white text-sm font-medium">
+                <option value="All">All Statuses</option>
+                ${LEAD_STATUSES.map((s) => `<option value="${s}" ${leadFilters.status === s ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+            </div>
+
+            ${filtered.length === 0 ? `
+              <div class="bg-white rounded-2xl p-10 border border-slate-200 text-center">
+                <i data-lucide="clipboard-list" class="w-8 h-8 text-slate-300 mx-auto mb-2"></i>
+                <p class="text-sm font-semibold text-navy">No Assigned Leads Found</p>
+                <p class="text-xs text-slate-500 mt-1">${leads.length === 0 ? "When an administrator assigns customer inquiries to you, they will appear here." : "Try clearing your search or status filter."}</p>
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${filtered.map((l) => `
+                  <div data-lead-card="${escapeHtml(l.id)}" class="lead-card bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-gold transition-colors cursor-pointer space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="font-mono text-xs font-bold text-gold-dark">${escapeHtml(l.inquiry_id || l.id)}</div>
+                        <h3 class="font-bold text-base text-navy truncate">${escapeHtml(l.full_name || "Unnamed Lead")}</h3>
+                        <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(l.service_required || "Service Inquiry")} • ${escapeHtml(l.personnel_count || 1)} Personnel</div>
+                      </div>
+                      <span class="px-2.5 py-1 rounded-lg border text-[11px] font-bold shrink-0 ${statusBadgeClass(l.status)}">${escapeHtml(l.status || "New")}</span>
+                    </div>
+                    <div class="text-xs text-slate-600 flex flex-wrap gap-x-4 gap-y-1">
+                      <span><i data-lucide="map-pin" class="w-3.5 h-3.5 inline text-slate-400"></i> ${escapeHtml(l.location || "")}${l.city ? `, ${escapeHtml(l.city)}` : ""}</span>
+                      ${l.follow_up_date ? `<span><i data-lucide="calendar" class="w-3.5 h-3.5 inline text-gold-dark"></i> Follow-up: ${formatDate(l.follow_up_date)}</span>` : ""}
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            `}
+          </div>
+        `;
+
+        document.getElementById("lead-search-input")?.addEventListener("input", (e) => {
+          leadFilters.q = e.target.value;
+          renderLeadsTab(el);
+        });
+        document.getElementById("lead-status-select")?.addEventListener("change", (e) => {
+          leadFilters.status = e.target.value;
+          renderLeadsTab(el);
+        });
+        el.querySelectorAll(".lead-card").forEach((card) => {
+          card.addEventListener("click", () => openLeadDetailModal(card.getAttribute("data-lead-card")));
+        });
+      }
+
+      function openLeadDetailModal(leadId) {
+        const l = leads.find((x) => String(x.id) === String(leadId));
+        if (!l) return;
+
+        const notesList = parseNotesList(l.internal_notes ?? l.notes);
+        const waDigits = String(l.mobile || "").replace(/\D/g, "");
+        const extraDetails = l.extra_details && typeof l.extra_details === "object"
+          ? Object.entries(l.extra_details).filter(([k, v]) => v && (k.startsWith("cond_") || k.startsWith("custom_")))
+          : [];
+
+        openModal(`Inquiry ${l.inquiry_id || l.id}`, `
+          <div class="space-y-5">
+            <!-- Quick Contact Buttons -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <a href="tel:${escapeHtml(l.mobile || "")}" class="touch-btn rounded-xl bg-navy text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                <i data-lucide="phone" class="w-4 h-4 text-gold"></i> Call
+              </a>
+              <a href="https://wa.me/${waDigits}" target="_blank" rel="noreferrer" class="touch-btn rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp
+              </a>
+              ${l.email ? `
+                <a href="mailto:${escapeHtml(l.email)}" class="touch-btn col-span-2 sm:col-span-1 rounded-xl border border-slate-300 text-navy text-xs font-bold flex items-center justify-center gap-1.5">
+                  <i data-lucide="mail" class="w-4 h-4"></i> Email
+                </a>
+              ` : ""}
+            </div>
+
+            <!-- Inquiry Details -->
+            <div class="grid grid-cols-2 gap-3 text-xs bg-surface p-4 rounded-xl border border-slate-200">
+              <div><span class="text-slate-400">Customer:</span><strong class="block text-navy text-sm">${escapeHtml(l.full_name)}</strong></div>
+              <div><span class="text-slate-400">Mobile:</span><strong class="block text-navy">${escapeHtml(l.mobile)}</strong></div>
+              <div><span class="text-slate-400">Service:</span><strong class="block text-navy">${escapeHtml(l.service_required)} (${escapeHtml(l.personnel_count || 1)})</strong></div>
+              <div><span class="text-slate-400">Location:</span><strong class="block text-navy">${escapeHtml(l.location || "")}${l.city ? `, ${escapeHtml(l.city)}` : ""}</strong></div>
+              <div><span class="text-slate-400">Start Date:</span><strong class="block text-navy">${formatDate(l.start_date)}</strong></div>
+              <div><span class="text-slate-400">Duration:</span><strong class="block text-navy">${escapeHtml(l.duration || "—")}</strong></div>
+              ${l.additional_notes ? `<div class="col-span-2"><span class="text-slate-400">Requirements:</span><p class="text-slate-700 mt-0.5">${escapeHtml(l.additional_notes)}</p></div>` : ""}
+              ${extraDetails.map(([k, v]) => `<div><span class="text-slate-400 capitalize">${escapeHtml(k.replace(/^(cond_|custom_)/, "").replace(/_/g, " "))}:</span><strong class="block text-navy">${escapeHtml(v)}</strong></div>`).join("")}
+            </div>
+
+            <!-- Status & Follow-up Update -->
+            <div class="p-4 rounded-xl border border-slate-200 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Lead Status</label>
+                  <select id="md-lead-status" class="touch-btn w-full px-3 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                    ${LEAD_STATUSES.map((s) => `<option value="${s}" ${l.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Follow-up Date</label>
+                  <input id="md-lead-followup" type="date" value="${escapeHtml(l.follow_up_date ? String(l.follow_up_date).slice(0, 10) : "")}" class="touch-btn w-full px-3 rounded-xl border border-slate-300 text-xs font-semibold" />
+                </div>
+              </div>
+              <label class="flex items-center gap-2 text-xs text-slate-600">
+                <input id="md-lead-create-task" type="checkbox" class="rounded border-slate-300" />
+                <span>Also add a reminder to my Follow-Up Tasks</span>
+              </label>
+              <button id="md-lead-save-btn" type="button" class="touch-btn w-full rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light">
+                Save Status &amp; Follow-up
+              </button>
+            </div>
+
+            <!-- Notes Timeline -->
+            <div>
+              <label class="block text-xs font-bold text-navy mb-2">Follow-up Notes Timeline</label>
+              <div class="flex gap-2 mb-3">
+                <input id="md-lead-note-input" type="text" placeholder="Add a follow-up note..." class="touch-btn flex-1 px-3 rounded-xl border border-slate-300 text-xs" />
+                <button id="md-lead-note-btn" type="button" class="touch-btn px-4 rounded-xl bg-gold text-navy text-xs font-bold shrink-0">Add Note</button>
+              </div>
+              <div class="space-y-2 max-h-48 overflow-y-auto">
+                ${notesList.length === 0 ? `<p class="text-xs text-slate-400">No notes recorded yet.</p>` : notesList.map((n) => `
+                  <div class="p-3 rounded-xl bg-surface border border-slate-200 text-xs">
+                    <div class="text-slate-800">${escapeHtml(n.text || n)}</div>
+                    ${(n.date || n.by) ? `<div class="text-[10px] text-slate-400 mt-1">${escapeHtml(n.date || "")} ${n.by ? `• ${escapeHtml(n.by)}` : ""}</div>` : ""}
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `);
+
+        document.getElementById("md-lead-save-btn")?.addEventListener("click", async (e) => {
+          const btn = e.currentTarget;
+          btn.disabled = true;
+          btn.textContent = "Saving...";
+          try {
+            const newStatus = document.getElementById("md-lead-status").value;
+            const newFollowUp = document.getElementById("md-lead-followup").value || null;
+            const createTask = document.getElementById("md-lead-create-task").checked;
+
+            const { error } = await sb.from("leads").update({ status: newStatus, follow_up_date: newFollowUp }).eq("id", l.id);
+            if (error) throw error;
+
+            l.status = newStatus;
+            l.follow_up_date = newFollowUp;
+            await writeActivityLog(`Updated lead ${l.inquiry_id || l.id} status to "${newStatus}"`, "lead", l.id);
+
+            if (createTask && newFollowUp) {
+              await sb.from("follow_up_tasks").insert([{
+                title: `Follow up with ${l.full_name} (${l.service_required || "Inquiry"})`,
+                due_date: newFollowUp,
+                status: "Pending",
+                assigned_staff_id: staffRecord.id,
+                related_type: "lead",
+                related_id: String(l.id),
+                notes: `Lead status: ${newStatus}`,
+              }]);
+            }
+
+            showToast("Lead updated successfully.");
+            closeModal();
+            await fetchAllStaffData();
+          } catch (err) {
+            showToast(err.message || "Unable to update lead.", true);
+            btn.disabled = false;
+            btn.textContent = "Save Status & Follow-up";
+          }
+        });
+
+        document.getElementById("md-lead-note-btn")?.addEventListener("click", async (e) => {
+          const input = document.getElementById("md-lead-note-input");
+          const txt = input?.value.trim();
+          if (!txt) return;
+          const btn = e.currentTarget;
+          btn.disabled = true;
+          btn.textContent = "Saving...";
+          try {
+            const entry = {
+              date: new Date().toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" }),
+              by: staffRecord.full_name || authUser.email,
+              text: txt,
+            };
+            const updatedNotes = [entry, ...notesList];
+            const colName = "internal_notes" in l ? "internal_notes" : "notes";
+            const valueToSave = typeof l[colName] === "string" && !Array.isArray(l[colName]) ? JSON.stringify(updatedNotes) : updatedNotes;
+
+            const { error } = await sb.from("leads").update({ [colName]: valueToSave }).eq("id", l.id);
+            if (error) throw error;
+
+            l[colName] = valueToSave;
+            await writeActivityLog(`Added follow-up note to lead ${l.inquiry_id || l.id}`, "lead", l.id);
+            showToast("Note saved.");
+            openLeadDetailModal(l.id);
+          } catch (err) {
+            showToast(err.message || "Unable to save note.", true);
+            btn.disabled = false;
+            btn.textContent = "Add Note";
+          }
+        });
+      }
+
+      // ---------------------------------------------------------------------
+      // MODULE 3: MY ASSIGNED APPLICATIONS
+      // ---------------------------------------------------------------------
+      function renderJobsTab(el) {
+        const filtered = applications.filter((a) => {
+          const q = appFilters.q.trim().toLowerCase();
+          const matchQ = !q || `${a.application_id || ""} ${a.full_name || ""} ${a.mobile || ""} ${a.position || ""} ${a.city || ""}`.toLowerCase().includes(q);
+          const matchS = appFilters.status === "All" || a.status === appFilters.status;
+          return matchQ && matchS;
+        });
+
+        el.innerHTML = `
+          <div class="space-y-5">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold text-navy">My Assigned Applications</h1>
+              <p class="text-xs text-slate-500">Showing ${filtered.length} of ${applications.length} assigned job candidates.</p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="app-search-input" type="text" value="${escapeHtml(appFilters.q)}" placeholder="Search candidate name, phone, ID, position, city..."
+                  class="touch-btn w-full pl-10 pr-4 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+              </div>
+              <select id="app-status-select" class="touch-btn px-4 rounded-xl border border-slate-300 bg-white text-sm font-medium">
+                <option value="All">All Statuses</option>
+                ${APP_STATUSES.map((s) => `<option value="${s}" ${appFilters.status === s ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+            </div>
+
+            ${filtered.length === 0 ? `
+              <div class="bg-white rounded-2xl p-10 border border-slate-200 text-center">
+                <i data-lucide="briefcase" class="w-8 h-8 text-slate-300 mx-auto mb-2"></i>
+                <p class="text-sm font-semibold text-navy">No Assigned Applications Found</p>
+                <p class="text-xs text-slate-500 mt-1">${applications.length === 0 ? "Job applications assigned to you by an administrator will appear here." : "Try adjusting your search or status filter."}</p>
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${filtered.map((a) => `
+                  <div data-app-card="${escapeHtml(a.id)}" class="app-card bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-gold transition-colors cursor-pointer space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="font-mono text-xs font-bold text-gold-dark">${escapeHtml(a.application_id || a.id)}</div>
+                        <h3 class="font-bold text-base text-navy truncate">${escapeHtml(a.full_name || "Candidate")}</h3>
+                        <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(a.position || "Applicant")} • ${escapeHtml(a.years_experience ?? 0)} yrs exp</div>
+                      </div>
+                      <span class="px-2.5 py-1 rounded-lg border text-[11px] font-bold shrink-0 ${statusBadgeClass(a.status)}">${escapeHtml(a.status || "New Application")}</span>
+                    </div>
+                    <div class="text-xs text-slate-600 flex flex-wrap gap-x-4 gap-y-1">
+                      <span><i data-lucide="clock" class="w-3.5 h-3.5 inline text-slate-400"></i> Shift: ${escapeHtml(a.preferred_shift || "—")}</span>
+                      <span><i data-lucide="map-pin" class="w-3.5 h-3.5 inline text-slate-400"></i> ${escapeHtml(a.city || "—")}</span>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            `}
+          </div>
+        `;
+
+        document.getElementById("app-search-input")?.addEventListener("input", (e) => {
+          appFilters.q = e.target.value;
+          renderJobsTab(el);
+        });
+        document.getElementById("app-status-select")?.addEventListener("change", (e) => {
+          appFilters.status = e.target.value;
+          renderJobsTab(el);
+        });
+        el.querySelectorAll(".app-card").forEach((card) => {
+          card.addEventListener("click", () => openCandidateModal(card.getAttribute("data-app-card")));
+        });
+      }
+
+      function openCandidateModal(appId) {
+        const a = applications.find((x) => String(x.id) === String(appId));
+        if (!a) return;
+
+        const notesList = parseNotesList(a.internal_notes ?? a.notes);
+        const docs = Array.isArray(a.documents) ? a.documents : [];
+        const waDigits = String(a.whatsapp || a.mobile || "").replace(/\D/g, "");
+
+        openModal(`Candidate ${a.application_id || a.id}`, `
+          <div class="space-y-5">
+            <!-- Contact Actions -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <a href="tel:${escapeHtml(a.mobile || "")}" class="touch-btn rounded-xl bg-navy text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                <i data-lucide="phone" class="w-4 h-4 text-gold"></i> Call Candidate
+              </a>
+              <a href="https://wa.me/${waDigits}" target="_blank" rel="noreferrer" class="touch-btn rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp
+              </a>
+            </div>
+
+            <!-- Candidate Profile Details -->
+            <div class="grid grid-cols-2 gap-3 text-xs bg-surface p-4 rounded-xl border border-slate-200">
+              <div><span class="text-slate-400">Full Name:</span><strong class="block text-navy text-sm">${escapeHtml(a.full_name)}</strong></div>
+              <div><span class="text-slate-400">Position:</span><strong class="block text-navy">${escapeHtml(a.position)}</strong></div>
+              <div><span class="text-slate-400">Experience:</span><strong class="block text-navy">${escapeHtml(a.years_experience ?? 0)} Years</strong></div>
+              <div><span class="text-slate-400">Preferred Shift:</span><strong class="block text-navy">${escapeHtml(a.preferred_shift || "—")}</strong></div>
+              <div><span class="text-slate-400">Expected Salary:</span><strong class="block text-navy">${a.expected_salary ? `₹${escapeHtml(a.expected_salary)}` : "—"}</strong></div>
+              <div><span class="text-slate-400">Availability:</span><strong class="block text-navy">${formatDate(a.joining_date)}</strong></div>
+              <div class="col-span-2"><span class="text-slate-400">Address:</span><strong class="block text-navy">${escapeHtml([a.address, a.city, a.district, a.state, a.pincode].filter(Boolean).join(", ") || "—")}</strong></div>
+            </div>
+
+            <!-- Private Uploaded Documents -->
+            <div>
+              <div class="text-xs font-bold text-navy mb-2">Uploaded Documents (Private Signed Access)</div>
+              ${docs.length === 0 ? `<p class="text-xs text-slate-400">No documents attached to this application.</p>` : `
+                <div class="space-y-2">
+                  ${docs.map((d, idx) => `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-surface border border-slate-200 text-xs">
+                      <span class="truncate pr-2"><strong class="capitalize">${escapeHtml(d.type || "Document")}:</strong> ${escapeHtml(d.name || "File")}</span>
+                      <button type="button" data-doc-idx="${idx}" class="view-doc-btn px-3 py-1.5 rounded-lg bg-navy text-white text-[11px] font-bold shrink-0">View / Download</button>
+                    </div>
+                  `).join("")}
+                </div>
+              `}
+            </div>
+
+            <!-- Status Update -->
+            <div class="p-4 rounded-xl border border-slate-200 space-y-3">
+              <label class="block text-[11px] font-bold text-slate-600">Application Status</label>
+              <div class="flex gap-2">
+                <select id="md-app-status" class="touch-btn flex-1 px-3 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                  ${APP_STATUSES.map((s) => `<option value="${s}" ${a.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                </select>
+                <button id="md-app-save-btn" type="button" class="touch-btn px-5 rounded-xl bg-navy text-white text-xs font-bold shrink-0">Update</button>
+              </div>
+            </div>
+
+            <!-- Interview / Internal Notes -->
+            <div>
+              <label class="block text-xs font-bold text-navy mb-2">Internal &amp; Interview Notes</label>
+              <div class="flex gap-2 mb-3">
+                <input id="md-app-note-input" type="text" placeholder="Add screening or interview note..." class="touch-btn flex-1 px-3 rounded-xl border border-slate-300 text-xs" />
+                <button id="md-app-note-btn" type="button" class="touch-btn px-4 rounded-xl bg-gold text-navy text-xs font-bold shrink-0">Add</button>
+              </div>
+              <div class="space-y-2 max-h-44 overflow-y-auto">
+                ${notesList.length === 0 ? `<p class="text-xs text-slate-400">No notes yet.</p>` : notesList.map((n) => `
+                  <div class="p-3 rounded-xl bg-surface border border-slate-200 text-xs">
+                    <div class="text-slate-800">${escapeHtml(n.text || n)}</div>
+                    ${(n.date || n.by) ? `<div class="text-[10px] text-slate-400 mt-1">${escapeHtml(n.date || "")} ${n.by ? `• ${escapeHtml(n.by)}` : ""}</div>` : ""}
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `);
+
+        document.querySelectorAll(".view-doc-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const docObj = docs[Number(btn.getAttribute("data-doc-idx"))];
+            const path = docObj?.storage_path || docObj?.path;
+            if (!path) {
+              showToast("Document path not available.", true);
+              return;
+            }
+            btn.disabled = true;
+            btn.textContent = "Opening...";
+            try {
+              const { data, error } = await sb.storage.from("applicant-documents").createSignedUrl(path, 300);
+              if (error || !data?.signedUrl) throw error || new Error("Could not generate signed link.");
+              window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+            } catch (err) {
+              showToast(err.message || "Unable to open document.", true);
+            } finally {
+              btn.disabled = false;
+              btn.textContent = "View / Download";
+            }
+          });
+        });
+
+        document.getElementById("md-app-save-btn")?.addEventListener("click", async (e) => {
+          const btn = e.currentTarget;
+          btn.disabled = true;
+          btn.textContent = "Saving...";
+          try {
+            const newStatus = document.getElementById("md-app-status").value;
+            const { error } = await sb.from("job_applications").update({ status: newStatus }).eq("id", a.id);
+            if (error) throw error;
+            a.status = newStatus;
+            await writeActivityLog(`Updated application ${a.application_id || a.id} status to "${newStatus}"`, "application", a.id);
+            showToast("Application status updated.");
+            closeModal();
+            await fetchAllStaffData();
+          } catch (err) {
+            showToast(err.message || "Unable to update status.", true);
+            btn.disabled = false;
+            btn.textContent = "Update";
+          }
+        });
+
+        document.getElementById("md-app-note-btn")?.addEventListener("click", async (e) => {
+          const input = document.getElementById("md-app-note-input");
+          const txt = input?.value.trim();
+          if (!txt) return;
+          const btn = e.currentTarget;
+          btn.disabled = true;
+          btn.textContent = "Saving...";
+          try {
+            const entry = {
+              date: new Date().toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" }),
+              by: staffRecord.full_name || authUser.email,
+              text: txt,
+            };
+            const updatedNotes = [entry, ...notesList];
+            const colName = "internal_notes" in a ? "internal_notes" : "notes";
+            const valueToSave = typeof a[colName] === "string" && !Array.isArray(a[colName]) ? JSON.stringify(updatedNotes) : updatedNotes;
+
+            const { error } = await sb.from("job_applications").update({ [colName]: valueToSave }).eq("id", a.id);
+            if (error) throw error;
+            a[colName] = valueToSave;
+            await writeActivityLog(`Added interview note to application ${a.application_id || a.id}`, "application", a.id);
+            showToast("Note added.");
+            openCandidateModal(a.id);
+          } catch (err) {
+            showToast(err.message || "Unable to save note.", true);
+            btn.disabled = false;
+            btn.textContent = "Add";
+          }
+        });
+      }
+
+      // ---------------------------------------------------------------------
+      // MODULE 4: FOLLOW-UP TASKS
+      // ---------------------------------------------------------------------
+      function renderTasksTab(el) {
+        const filtered = tasks.filter((t) => {
+          if (taskFilter === "completed") return isTaskCompleted(t);
+          if (taskFilter === "overdue") return isTaskOverdue(t);
+          return !isTaskCompleted(t);
+        });
+
+        el.innerHTML = `
+          <div class="space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-navy">Follow-Up Tasks</h1>
+                <p class="text-xs text-slate-500">Manage your scheduled reminders and client callbacks.</p>
+              </div>
+              <button id="add-task-btn" type="button" class="touch-btn px-4 rounded-xl bg-navy text-white text-xs font-bold inline-flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4 text-gold"></i> Add Task
+              </button>
+            </div>
+
+            <div class="flex gap-2">
+              ${[
+                { id: "pending", label: `Pending (${tasks.filter((t) => !isTaskCompleted(t)).length})` },
+                { id: "overdue", label: `Overdue (${tasks.filter((t) => isTaskOverdue(t)).length})` },
+                { id: "completed", label: `Completed (${tasks.filter((t) => isTaskCompleted(t)).length})` },
+              ].map((tab) => `
+                <button type="button" data-tf="${tab.id}" class="tf-btn touch-btn px-4 rounded-xl text-xs font-bold ${
+                  taskFilter === tab.id ? "bg-navy text-white" : "bg-white border border-slate-200 text-slate-600"
+                }">${tab.label}</button>
+              `).join("")}
+            </div>
+
+            ${filtered.length === 0 ? `
+              <div class="bg-white rounded-2xl p-10 border border-slate-200 text-center">
+                <i data-lucide="check-square" class="w-8 h-8 text-slate-300 mx-auto mb-2"></i>
+                <p class="text-sm font-semibold text-navy">No Tasks in This View</p>
+                <p class="text-xs text-slate-500 mt-1">Tap "+ Add Task" to schedule a follow-up reminder.</p>
+              </div>
+            ` : `
+              <div class="space-y-3">
+                ${filtered.map((t) => {
+                  const done = isTaskCompleted(t);
+                  const overdue = isTaskOverdue(t);
+                  return `
+                    <div class="bg-white rounded-2xl p-4 border ${overdue ? "border-red-200 bg-red-50/30" : "border-slate-200"} shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div class="min-w-0">
+                        <div class="font-bold text-sm text-navy ${done ? "line-through opacity-60" : ""}">${escapeHtml(t.title || "Follow-up Task")}</div>
+                        <div class="text-xs ${overdue ? "text-red-600 font-semibold" : "text-slate-500"} mt-0.5">
+                          Due: ${formatDateTime(t.due_date)}
+                        </div>
+                        ${t.notes ? `<p class="text-xs text-slate-600 mt-1">${escapeHtml(t.notes)}</p>` : ""}
+                      </div>
+                      <button type="button" data-toggle-task="${escapeHtml(t.id)}" data-next-done="${!done}" class="toggle-task-btn touch-btn px-4 rounded-xl text-xs font-bold shrink-0 ${
+                        done ? "border border-slate-300 text-slate-700 hover:bg-surface" : "bg-emerald-600 text-white hover:bg-emerald-700"
+                      }">
+                        ${done ? "Reopen Task" : "Mark Completed"}
+                      </button>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            `}
+          </div>
+        `;
+
+        el.querySelectorAll(".tf-btn").forEach((b) => b.addEventListener("click", () => {
+          taskFilter = b.getAttribute("data-tf");
+          renderTasksTab(el);
+        }));
+        el.querySelectorAll(".toggle-task-btn").forEach((b) => b.addEventListener("click", () => {
+          toggleTaskCompletion(b.getAttribute("data-toggle-task"), b.getAttribute("data-next-done") === "true", b);
+        }));
+        document.getElementById("add-task-btn")?.addEventListener("click", openAddTaskModal);
+      }
+
+      async function toggleTaskCompletion(taskId, markDone, btnEl) {
+        if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Updating..."; }
+        try {
+          const t = tasks.find((x) => String(x.id) === String(taskId));
+          const updatePayload = { status: markDone ? "Completed" : "Pending" };
+          if (t && "is_completed" in t) updatePayload.is_completed = markDone;
+
+          const { error } = await sb.from("follow_up_tasks").update(updatePayload).eq("id", taskId);
+          if (error) throw error;
+
+          await writeActivityLog(`${markDone ? "Completed" : "Reopened"} task "${t?.title || taskId}"`, "task", taskId);
+          showToast(markDone ? "Task marked as completed." : "Task reopened.");
+          await fetchAllStaffData();
+        } catch (err) {
+          showToast(err.message || "Unable to update task.", true);
+          if (btnEl) { btnEl.disabled = false; btnEl.textContent = markDone ? "Mark Completed" : "Reopen Task"; }
+        }
+      }
+
+      function openAddTaskModal() {
+        const recordOptions = [
+          ...leads.map((l) => `<option value="lead:${escapeHtml(l.id)}">Lead: ${escapeHtml(l.full_name)} (${escapeHtml(l.inquiry_id || l.id)})</option>`),
+          ...applications.map((a) => `<option value="application:${escapeHtml(a.id)}">Candidate: ${escapeHtml(a.full_name)} (${escapeHtml(a.application_id || a.id)})</option>`),
+        ].join("");
+
+        openModal("Create Follow-Up Task", `
+          <form id="new-task-form" class="space-y-4 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Task Title *</label>
+              <input name="title" required type="text" placeholder="e.g., Call client regarding quotation" class="touch-btn w-full px-3.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Related Lead / Candidate (Optional)</label>
+              <select name="related" class="touch-btn w-full px-3.5 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="">-- General Task --</option>
+                ${recordOptions}
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Due Date &amp; Time *</label>
+              <input name="due_date" required type="datetime-local" class="touch-btn w-full px-3.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Notes</label>
+              <textarea name="notes" rows="3" placeholder="Additional reminders..." class="w-full p-3 rounded-xl border border-slate-300 text-sm"></textarea>
+            </div>
+            <button id="new-task-submit" type="submit" class="touch-btn w-full rounded-xl bg-navy text-white font-bold text-sm hover:bg-navy-light">
+              Save Follow-Up Task
+            </button>
+          </form>
+        `);
+
+        document.getElementById("new-task-form")?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const btn = document.getElementById("new-task-submit");
+          btn.disabled = true;
+          btn.textContent = "Saving...";
+          try {
+            const fd = new FormData(e.target);
+            const rel = String(fd.get("related") || "");
+            const [relType, relId] = rel.includes(":") ? rel.split(":") : [null, null];
+
+            const payload = {
+              title: String(fd.get("title") || "").trim(),
+              due_date: fd.get("due_date"),
+              notes: String(fd.get("notes") || "").trim(),
+              status: "Pending",
+              assigned_staff_id: staffRecord.id,
+              ...(relType ? { related_type: relType, related_id: relId } : {}),
+            };
+            const { error } = await sb.from("follow_up_tasks").insert([payload]);
+            if (error) throw error;
+
+            await writeActivityLog(`Created follow-up task "${payload.title}"`, "task", null);
+            showToast("Follow-up task created.");
+            closeModal();
+            await fetchAllStaffData();
+          } catch (err) {
+            showToast(err.message || "Unable to create task.", true);
+            btn.disabled = false;
+            btn.textContent = "Save Follow-Up Task";
+          }
+        });
+      }
+
+      // ---------------------------------------------------------------------
+      // MODULE 5: MY PROFILE
+      // ---------------------------------------------------------------------
+      function renderProfileTab(el) {
+        const s = staffRecord;
+        const perms = Array.isArray(s.permissions)
+          ? s.permissions
+          : typeof s.permissions === "string"
+            ? s.permissions.split(",").map((x) => x.trim()).filter(Boolean)
+            : [];
+
+        el.innerHTML = `
+          <div class="space-y-6 max-w-3xl">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold text-navy">My Staff Profile</h1>
+              <p class="text-xs text-slate-500">Your employee details and account security settings.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-5">
+              <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                <div>
+                  <div class="font-mono text-xs font-bold text-gold-dark">${escapeHtml(s.staff_code || s.staff_id || s.id)}</div>
+                  <h2 class="text-lg font-bold text-navy">${escapeHtml(s.full_name || "—")}</h2>
+                  <div class="text-xs text-slate-500">${escapeHtml(s.designation || "Staff")} ${s.department ? `• ${escapeHtml(s.department)}` : ""}</div>
+                </div>
+                <span class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
+                  ${escapeHtml(s.status || s.account_status || "Active")}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div><span class="text-slate-400">Email Address</span><strong class="block text-navy mt-0.5">${escapeHtml(s.email || authUser?.email || "—")}</strong></div>
+                <div><span class="text-slate-400">Phone Number</span><strong class="block text-navy mt-0.5">${escapeHtml(s.phone || "—")}</strong></div>
+                <div><span class="text-slate-400">Joining Date</span><strong class="block text-navy mt-0.5">${formatDate(s.joining_date)}</strong></div>
+                <div><span class="text-slate-400">Department</span><strong class="block text-navy mt-0.5">${escapeHtml(s.department || "—")}</strong></div>
+                <div class="sm:col-span-2"><span class="text-slate-400">Assigned Responsibilities</span><p class="text-slate-700 mt-0.5">${escapeHtml(s.responsibilities || "—")}</p></div>
+              </div>
+
+              ${perms.length ? `
+                <div class="pt-3 border-t border-slate-100">
+                  <div class="text-xs text-slate-400 mb-2">Role Permissions</div>
+                  <div class="flex flex-wrap gap-2">
+                    ${perms.map((p) => `<span class="px-2.5 py-1 rounded-lg bg-navy/5 text-navy text-xs font-semibold capitalize">${escapeHtml(p)}</span>`).join("")}
+                  </div>
+                </div>
+              ` : ""}
+            </div>
+
+            <!-- Update Password Card -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-4">
+              <h3 class="font-bold text-sm text-navy">Update Password</h3>
+              <form id="update-password-form" class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">New Password</label>
+                    <input id="new-pwd-1" type="password" required minlength="6" placeholder="Min. 6 characters" class="touch-btn w-full px-3.5 rounded-xl border border-slate-300 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Confirm New Password</label>
+                    <input id="new-pwd-2" type="password" required minlength="6" placeholder="Re-enter password" class="touch-btn w-full px-3.5 rounded-xl border border-slate-300 text-sm" />
+                  </div>
+                </div>
+                <button id="update-pwd-btn" type="submit" class="touch-btn px-6 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light">
+                  Update Password
+                </button>
+              </form>
+            </div>
+
+            <button id="profile-logout-btn" type="button" class="touch-btn w-full sm:w-auto px-6 rounded-xl border border-red-200 text-red-600 font-bold text-sm hover:bg-red-50 inline-flex items-center justify-center gap-2">
+              <i data-lucide="log-out" class="w-4 h-4"></i> Sign Out of Staff Portal
+            </button>
+          </div>
+        `;
+
+        document.getElementById("update-password-form")?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const p1 = document.getElementById("new-pwd-1").value;
+          const p2 = document.getElementById("new-pwd-2").value;
+          if (p1 !== p2) {
+            showToast("Passwords do not match.", true);
+            return;
+          }
+          const btn = document.getElementById("update-pwd-btn");
+          btn.disabled = true;
+          btn.textContent = "Updating...";
+          try {
+            const { error } = await sb.auth.updateUser({ password: p1 });
+            if (error) throw error;
+            showToast("Password updated successfully.");
+            e.target.reset();
+          } catch (err) {
+            showToast(err.message || "Unable to update password.", true);
+          } finally {
+            btn.disabled = false;
+            btn.textContent = "Update Password";
+          }
+        });
+
+        document.getElementById("profile-logout-btn")?.addEventListener("click", handleSignOut);
+      }
+
+      // ---------------------------------------------------------------------
+      // 7. AUTHENTICATION & GLOBAL EVENT WIRING
+      // ---------------------------------------------------------------------
+      async function handleSignOut() {
+        if (sb) await sb.auth.signOut();
+        authUser = null;
+        staffRecord = null;
+        leads = [];
+        applications = [];
+        tasks = [];
+        activityLogs = [];
+        showScreen("login-screen");
+        showToast("Signed out.");
+      }
+
+      document.getElementById("login-form")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const alertEl = document.getElementById("login-alert");
+        const btn = document.getElementById("login-submit-btn");
+        if (alertEl) alertEl.classList.add("hidden");
+        btn.disabled = true;
+        btn.textContent = "Signing in...";
+
+        try {
+          const email = document.getElementById("login-email").value.trim();
+          const password = document.getElementById("login-password").value;
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          await verifyStaffAndBoot(data.user);
+        } catch (err) {
+          if (alertEl) {
+            alertEl.className = "mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium";
+            alertEl.textContent = err.message || "Invalid email or password.";
+            alertEl.classList.remove("hidden");
+          }
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = `<i data-lucide="log-in" class="w-4 h-4 text-gold"></i><span>Sign In to Staff Portal</span>`;
+          if (window.lucide) lucide.createIcons();
+        }
+      });
+
+      document.getElementById("reset-password-btn")?.addEventListener("click", async () => {
+        const email = document.getElementById("login-email")?.value.trim();
+        const alertEl = document.getElementById("login-alert");
+        if (!email) {
+          showToast("Enter your work email address first.", true);
+          return;
+        }
+        try {
+          const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.href });
+          if (error) throw error;
+          if (alertEl) {
+            alertEl.className = "mb-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium";
+            alertEl.textContent = "Password reset link sent. Please check your email inbox.";
+            alertEl.classList.remove("hidden");
+          }
+        } catch (err) {
+          showToast(err.message || "Unable to send reset email.", true);
+        }
+      });
+
+      document.getElementById("desktop-logout-btn")?.addEventListener("click", handleSignOut);
+      document.getElementById("unauth-logout-btn")?.addEventListener("click", handleSignOut);
+      document.getElementById("refresh-btn")?.addEventListener("click", () => fetchAllStaffData());
+      document.getElementById("dismiss-error-btn")?.addEventListener("click", hideBannerError);
+      document.getElementById("modal-close-btn")?.addEventListener("click", closeModal);
+      document.getElementById("app-modal")?.addEventListener("click", (e) => {
+        if (e.target.id === "app-modal") closeModal();
+      });
+
+      document.querySelectorAll(".mobile-nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+      });
+
+      // ---------------------------------------------------------------------
+      // 8. BOOTSTRAP APPLICATION
+      // ---------------------------------------------------------------------
+      (async () => {
+        if (window.lucide) lucide.createIcons();
+        await fetchBranding();
+        if (!sb) {
+          showScreen("login-screen");
+          return;
+        }
+        const { data } = await sb.auth.getSession();
+        if (data?.session?.user) {
+          await verifyStaffAndBoot(data.session.user);
+        } else {
+          showScreen("login-screen");
+        }
+      })();
+    })();
+  </script>
 </body>
 </html>
