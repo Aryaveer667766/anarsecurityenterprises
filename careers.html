@@ -1,114 +1,1421 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Careers — ANAR Security Enterprises</title>
+  <title>Careers | ANAR Security Enterprises</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { DEFAULT: '#0B1F3A', light: '#15325B', dark: '#071529' },
+            gold: { DEFAULT: '#C8A24A', light: '#DFC178', dark: '#A68332' },
+            surface: '#F5F7FA',
+            ink: '#1E293B',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Supabase JS v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    /* Smooth Modal Backdrop & Spring Card Animations */
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease;
+    }
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-card {
+      opacity: 0;
+      transform: translateY(20px) scale(0.96);
+      transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease;
+    }
+    .modal-backdrop.is-open .modal-card {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .spinner {
+      border: 2.5px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #FFFFFF;
+      border-radius: 9999px;
+      width: 16px;
+      height: 16px;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
 </head>
-<body style="background:var(--surface);">
-  <header id="site-header"></header>
+<body class="bg-surface text-ink font-sans antialiased selection:bg-gold/30">
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="fixed top-5 right-5 z-[120] flex flex-col gap-2 pointer-events-none max-w-sm w-[calc(100vw-2.5rem)]"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. STICKY RESPONSIVE NAVIGATION BAR                                   -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+
+      <!-- Brand Logo & Company Name -->
+      <a href="index.html" class="flex items-center gap-3 min-w-0 group">
+        <div id="brand-logo-wrap" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-navy text-gold flex items-center justify-center border border-gold/40 overflow-hidden shrink-0 shadow-xs font-display font-extrabold text-sm tracking-wider">
+          AS
+        </div>
+        <div class="min-w-0">
+          <div data-bind="company_name" class="font-display font-bold text-sm sm:text-base lg:text-lg text-navy leading-tight truncate">
+            ANAR Security Enterprises
+          </div>
+          <div class="text-[10px] sm:text-[11px] font-medium text-slate-500 uppercase tracking-wider truncate">
+            Security • Housekeeping • Staffing
+          </div>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden xl:flex items-center gap-6 text-sm font-medium text-slate-700">
+        <a href="index.html" class="hover:text-navy transition-colors" data-i18n="nav_home">Home</a>
+        <a href="index.html#about" class="hover:text-navy transition-colors" data-i18n="nav_about">About Us</a>
+        <a href="index.html#services" class="hover:text-navy transition-colors" data-i18n="nav_services">Services</a>
+        <a href="index.html#articles" class="hover:text-navy transition-colors" data-i18n="nav_articles">Articles</a>
+        <a href="careers.html" class="text-navy font-bold border-b-2 border-gold pb-0.5" data-i18n="nav_careers">Careers</a>
+        <a href="#contact" class="hover:text-navy transition-colors" data-i18n="nav_contact">Contact</a>
+      </nav>
+
+      <!-- Right Controls: Language Toggle + Apply for a Job CTA -->
+      <div class="hidden lg:flex items-center gap-3 shrink-0">
+        <div class="inline-flex items-center bg-slate-100 rounded-xl p-0.5 border border-slate-200">
+          <button id="lang-en-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-navy text-white transition-colors">EN</button>
+          <button id="lang-hi-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy transition-colors">हिंदी</button>
+        </div>
+
+        <button type="button" data-open-apply class="px-5 py-2.5 rounded-xl bg-gold text-navy font-bold text-xs xl:text-sm hover:bg-gold-light transition-colors shadow-xs inline-flex items-center gap-2">
+          <i data-lucide="briefcase" class="w-4 h-4"></i>
+          <span data-i18n="cta_apply">Apply for a Job</span>
+        </button>
+      </div>
+
+      <!-- Mobile Quick Controls -->
+      <div class="flex lg:hidden items-center gap-2 shrink-0">
+        <button type="button" data-open-apply class="px-3 py-2 rounded-xl bg-gold text-navy font-bold text-xs inline-flex items-center gap-1 shadow-xs">
+          <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
+          <span data-i18n="cta_apply_short">Apply</span>
+        </button>
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" class="p-2.5 rounded-xl border border-slate-200 text-navy hover:bg-slate-50">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu Drawer -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 py-4 space-y-2 shadow-xl">
+      <div class="flex items-center justify-between pb-2.5 mb-1 border-b border-slate-100">
+        <span class="text-xs font-semibold text-slate-500">Language / भाषा</span>
+        <div class="inline-flex bg-slate-100 rounded-lg p-0.5 border border-slate-200">
+          <button id="mob-lang-en-btn" type="button" class="px-3 py-1 rounded-md text-xs font-semibold bg-navy text-white">English</button>
+          <button id="mob-lang-hi-btn" type="button" class="px-3 py-1 rounded-md text-xs font-semibold text-slate-600">हिंदी</button>
+        </div>
+      </div>
+
+      <a href="index.html" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface" data-i18n="nav_home">Home</a>
+      <a href="index.html#about" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface" data-i18n="nav_about">About Us</a>
+      <a href="index.html#services" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface" data-i18n="nav_services">Services</a>
+      <a href="index.html#articles" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface" data-i18n="nav_articles">Articles</a>
+      <a href="careers.html" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-bold text-navy bg-gold/10" data-i18n="nav_careers">Careers</a>
+      <a href="#contact" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface" data-i18n="nav_contact">Contact</a>
+
+      <div class="pt-3 border-t border-slate-100">
+        <button type="button" data-open-apply class="mobile-nav-link w-full py-3 rounded-xl bg-gold text-navy font-bold text-sm text-center inline-flex items-center justify-center gap-2">
+          <i data-lucide="briefcase" class="w-4 h-4"></i>
+          <span data-i18n="cta_apply">Apply for a Job</span>
+        </button>
+      </div>
+    </div>
+  </header>
 
   <main>
-    <section class="hero" style="padding:52px 0;">
-      <div class="container">
-        <span class="eyebrow">Workforce Recruitment Portal</span>
-        <h1>Build Your Career with ANAR Security Enterprises</h1>
-        <p class="hero-sub">Join our growing workforce and explore employment opportunities across security, housekeeping, domestic services and facility management.</p>
-        <div class="hero-actions">
-          <a href="#apply" class="btn btn-gold">Apply for a Job ↓</a>
+    <!-- =================================================================== -->
+    <!-- 2. EXECUTIVE CAREERS HERO SECTION                                   -->
+    <!-- =================================================================== -->
+    <section class="relative bg-navy text-white overflow-hidden">
+      <div class="absolute inset-0 bg-cover bg-center opacity-20"
+        style="background-image: url('https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=1600&q=80');">
+      </div>
+      <div class="absolute inset-0 bg-navy/85"></div>
+
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-gold/40 text-gold-light text-xs font-semibold uppercase tracking-wider mb-6">
+            <i data-lucide="users" class="w-4 h-4"></i>
+            <span data-i18n="hero_badge">Careers &amp; Recruitment Portal</span>
+          </div>
+
+          <h1 data-i18n="hero_title" class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.15] text-white">
+            Build Your Career with ANAR Security Enterprises
+          </h1>
+
+          <p data-i18n="hero_subtitle" class="mt-5 text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+            Join our growing workforce and explore employment opportunities across security, housekeeping, domestic services and facility management.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3.5">
+            <button type="button" data-open-apply class="px-6 py-3.5 rounded-xl bg-gold text-navy font-bold text-sm hover:bg-gold-light transition-colors shadow-md inline-flex items-center gap-2">
+              <span data-i18n="cta_apply">Apply for a Job</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+            <a href="#roles" class="px-6 py-3.5 rounded-xl bg-white/10 border border-white/25 text-white font-semibold text-sm hover:bg-white/20 transition-colors" data-i18n="cta_explore_roles">
+              Explore Open Roles
+            </a>
+          </div>
         </div>
-        <div class="grid-3" style="margin-top:30px;">
-          <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:16px;">
-            <strong>Verified &amp; Dignified Work</strong>
-            <p style="font-size:0.8rem;color:#cbd5e1;margin-top:4px;">Placements across corporate offices, residential societies, and households.</p>
-          </div>
-          <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:16px;">
-            <strong>Flexible Shift Preferences</strong>
-            <p style="font-size:0.8rem;color:#cbd5e1;margin-top:4px;">Indicate your preferred working hours from 2 hours up to full-time employment.</p>
-          </div>
-          <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:16px;">
-            <strong>Instant Application ID</strong>
-            <p style="font-size:0.8rem;color:#cbd5e1;margin-top:4px;">Receive a tracking reference immediately with private document security.</p>
+      </div>
+
+      <!-- Employer Benefits Trust Strip -->
+      <div class="relative border-t border-white/10 bg-navy-dark/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs sm:text-sm">
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-white/10 text-gold flex items-center justify-center shrink-0"><i data-lucide="wallet" class="w-4 h-4"></i></span>
+              <span class="font-semibold text-slate-100" data-i18n="benefit_1">Timely Salary</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-white/10 text-gold flex items-center justify-center shrink-0"><i data-lucide="shield-check" class="w-4 h-4"></i></span>
+              <span class="font-semibold text-slate-100" data-i18n="benefit_2">Verified Placements</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-white/10 text-gold flex items-center justify-center shrink-0"><i data-lucide="clock" class="w-4 h-4"></i></span>
+              <span class="font-semibold text-slate-100" data-i18n="benefit_3">Flexible Shift Options</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="w-9 h-9 rounded-xl bg-white/10 text-gold flex items-center justify-center shrink-0"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
+              <span class="font-semibold text-slate-100" data-i18n="benefit_4">Growth &amp; Training</span>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="apply">
-      <div class="container" style="max-width:980px;">
-        <div style="margin-bottom:22px;">
-          <h2 class="section-title">Online Job Application Form</h2>
-          <p class="section-desc">Complete all required details below and upload your supporting documents securely.</p>
+    <!-- =================================================================== -->
+    <!-- 3. OPEN POSITIONS / ROLE CARDS GRID                                 -->
+    <!-- =================================================================== -->
+    <section id="roles" class="py-16 sm:py-20 bg-surface border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div class="max-w-2xl">
+            <div class="text-xs font-bold uppercase tracking-wider text-gold-dark mb-2" data-i18n="roles_eyebrow">Current Opportunities</div>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-navy" data-i18n="roles_heading">
+              Open Positions Across Our Workforce
+            </h2>
+            <p class="mt-2 text-sm sm:text-base text-slate-600" data-i18n="roles_subtext">
+              Select a role below to start your online application with that position pre-selected.
+            </p>
+          </div>
+          <button type="button" data-open-apply="Other" class="self-start md:self-auto px-5 py-2.5 rounded-xl bg-navy text-white text-xs sm:text-sm font-bold hover:bg-navy-light transition-colors inline-flex items-center gap-2">
+            <span data-i18n="cta_other_role">Apply for Another Role</span>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 text-gold"></i>
+          </button>
         </div>
 
-        <div id="app-success" class="alert alert-success hidden"></div>
-        <div id="app-error" class="alert alert-error hidden"></div>
+        <div id="roles-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
 
-        <form id="job-application-form" class="form-card">
-          <input type="text" id="app-honeypot" class="hidden" tabindex="-1" autocomplete="off" />
+    <!-- =================================================================== -->
+    <!-- 4. SIMPLE 3-STEP HIRING PROCESS                                     -->
+    <!-- =================================================================== -->
+    <section class="py-16 sm:py-20 bg-white border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <div class="text-xs font-bold uppercase tracking-wider text-gold-dark mb-2" data-i18n="process_eyebrow">How It Works</div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-navy" data-i18n="process_heading">
+            Simple 3-Step Hiring Process
+          </h2>
+          <p class="mt-2.5 text-sm sm:text-base text-slate-600" data-i18n="process_subtext">
+            A transparent, straightforward recruitment process designed to get you placed quickly and safely.
+          </p>
+        </div>
 
-          <h3 style="color:var(--navy);border-bottom:1px solid var(--border);padding-bottom:8px;margin-bottom:14px;">1. Personal Information</h3>
-          <div class="form-grid">
-            <div><label class="field-label">Full Name <span class="req">*</span></label><input class="input" id="app-name" required /></div>
-            <div><label class="field-label">Father's / Guardian's Name <span class="req">*</span></label><input class="input" id="app-guardian" required /></div>
-            <div><label class="field-label">Date of Birth <span class="req">*</span></label><input class="input" id="app-dob" type="date" required /></div>
-            <div><label class="field-label">Gender (Optional)</label><select class="select" id="app-gender"><option value="">Prefer not to say</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></div>
-            <div><label class="field-label">Mobile Number <span class="req">*</span></label><input class="input" id="app-mobile" type="tel" required placeholder="+91 98XXXXXXXX" /></div>
-            <div><label class="field-label">WhatsApp Number</label><input class="input" id="app-wa" type="tel" /></div>
-            <div><label class="field-label">Email Address (Optional)</label><input class="input" id="app-email" type="email" /></div>
-            <div class="col-span-2"><label class="field-label">Current Address <span class="req">*</span></label><input class="input" id="app-address" required /></div>
-            <div><label class="field-label">City <span class="req">*</span></label><input class="input" id="app-city" required /></div>
-            <div><label class="field-label">District <span class="req">*</span></label><input class="input" id="app-district" required /></div>
-            <div><label class="field-label">State <span class="req">*</span></label><input class="input" id="app-state" required /></div>
-            <div><label class="field-label">PIN Code <span class="req">*</span></label><input class="input" id="app-pin" required placeholder="e.g. 201301" /></div>
-          </div>
-
-          <h3 style="color:var(--navy);border-bottom:1px solid var(--border);padding-bottom:8px;margin:26px 0 14px;">2. Employment Preferences</h3>
-          <div class="form-grid">
-            <div><label class="field-label">Position Applying For <span class="req">*</span></label><select class="select" id="app-pos"></select></div>
-            <div><label class="field-label">Preferred Work Location <span class="req">*</span></label><input class="input" id="app-workloc" required placeholder="e.g. Noida, Delhi" /></div>
-            <div><label class="field-label">Years of Experience</label><input class="input" id="app-years" type="number" min="0" max="50" step="0.5" value="0" /></div>
-            <div><label class="field-label">Expected Salary</label><input class="input" id="app-salary" placeholder="e.g. ₹18,000 / month" /></div>
-            <div><label class="field-label">Availability / Joining Date</label><input class="input" id="app-avail" type="date" /></div>
-            <div><label class="field-label">Preferred Employment Type <span class="req">*</span></label>
-              <select class="select" id="app-emptype">
-                <option value="Full-Time">Full-Time</option>
-                <option value="Part-Time">Part-Time</option>
-                <option value="Live-In Domestic">Live-In Domestic</option>
-                <option value="Contract / Event Basis">Contract / Event Basis</option>
-              </select>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-surface rounded-2xl p-6 sm:p-7 border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-11 h-11 rounded-xl bg-navy text-gold flex items-center justify-center">
+                <i data-lucide="file-text" class="w-5 h-5"></i>
+              </div>
+              <span class="font-display text-2xl font-extrabold text-slate-300">01</span>
             </div>
-            <div class="col-span-3"><label class="field-label">Previous Work Experience</label><textarea class="textarea" id="app-prev" rows="2" placeholder="Briefly describe previous employers or roles"></textarea></div>
+            <h3 class="font-display font-bold text-lg text-navy mb-2" data-i18n="step1_title">Submit Application Online</h3>
+            <p class="text-sm text-slate-600 leading-relaxed" data-i18n="step1_desc">
+              Fill out your personal details, select your preferred role and shift hours, and upload your supporting documents securely.
+            </p>
           </div>
 
-          <h3 style="color:var(--navy);border-bottom:1px solid var(--border);padding-bottom:8px;margin:26px 0 10px;">3. Preferred Working Hours / Shift Availability <span class="req">*</span></h3>
-          <div class="alert alert-warn" style="margin-bottom:12px;">
-            <strong>Important Notice:</strong> Selecting a shift duration reflects your <strong>preferred availability</strong>, not a guaranteed work schedule. Actual shifts depend on the assigned position, client requirements, and employment terms.
+          <div class="bg-surface rounded-2xl p-6 sm:p-7 border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-11 h-11 rounded-xl bg-navy text-gold flex items-center justify-center">
+                <i data-lucide="user-check" class="w-5 h-5"></i>
+              </div>
+              <span class="font-display text-2xl font-extrabold text-slate-300">02</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-navy mb-2" data-i18n="step2_title">Verification &amp; Shortlisting</h3>
+            <p class="text-sm text-slate-600 leading-relaxed" data-i18n="step2_desc">
+              Our HR team reviews your profile, verifies experience and documents, and contacts shortlisted candidates for a brief interview.
+            </p>
           </div>
-          <div class="shift-grid" id="shift-grid"></div>
 
-          <div id="app-dynamic-fields" class="dynamic-box hidden"></div>
-
-          <h3 style="color:var(--navy);border-bottom:1px solid var(--border);padding-bottom:8px;margin:26px 0 10px;">4. Document Uploads (Private &amp; Secure)</h3>
-          <p id="upload-rules-note" style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;"></p>
-          <div class="grid-2" id="doc-upload-grid"></div>
-
-          <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
-            <span style="font-size:0.78rem;color:var(--muted);">🔒 Uploaded documents are stored privately and never accessible publicly.</span>
-            <button type="submit" id="app-submit-btn" class="btn btn-navy">Submit Job Application →</button>
+          <div class="bg-surface rounded-2xl p-6 sm:p-7 border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+              <div class="w-11 h-11 rounded-xl bg-navy text-gold flex items-center justify-center">
+                <i data-lucide="badge-check" class="w-5 h-5"></i>
+              </div>
+              <span class="font-display text-2xl font-extrabold text-slate-300">03</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-navy mb-2" data-i18n="step3_title">Placement &amp; Onboarding</h3>
+            <p class="text-sm text-slate-600 leading-relaxed" data-i18n="step3_desc">
+              Selected candidates receive role briefing, site orientation, and deployment at verified corporate, residential, or domestic sites.
+            </p>
           </div>
-        </form>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer id="site-footer"></footer>
+  <!-- ===================================================================== -->
+  <!-- 5. DYNAMIC CONTACT STRIP & CORPORATE FOOTER                           -->
+  <!-- ===================================================================== -->
+  <footer id="contact" class="bg-navy text-slate-300 pt-16 pb-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+        <!-- Company Info -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/10 border border-gold/40 text-gold flex items-center justify-center">
+              <i data-lucide="shield-check" class="w-5 h-5"></i>
+            </div>
+            <span data-bind="company_name" class="font-display font-bold text-lg text-white">ANAR Security Enterprises</span>
+          </div>
+          <p data-bind="hero_subtext" class="text-xs text-slate-400 leading-relaxed">
+            From professional security personnel to housekeeping and domestic staffing, ANAR Security Enterprises provides dependable workforce solutions tailored to your needs.
+          </p>
+          <div class="flex flex-wrap gap-2.5 pt-1">
+            <button type="button" data-open-apply class="px-4 py-2.5 rounded-xl bg-gold text-navy font-bold text-xs hover:bg-gold-light transition-colors" data-i18n="cta_apply">
+              Apply for a Job
+            </button>
+            <a href="index.html" class="px-4 py-2.5 rounded-xl border border-white/25 text-white font-semibold text-xs hover:bg-white/10 transition-colors">
+              Back to Main Website
+            </a>
+          </div>
+          <div id="footer-socials" class="flex items-center gap-2 pt-2"></div>
+        </div>
 
-  <script src="/js/common.js"></script>
-  <script src="/js/careers.js"></script>
+        <!-- Quick Links -->
+        <div class="lg:col-span-3">
+          <h4 class="font-display font-bold text-white text-sm mb-4">Quick Links</h4>
+          <ul class="space-y-2.5 text-xs">
+            <li><a href="index.html" class="hover:text-gold transition-colors">Home</a></li>
+            <li><a href="index.html#about" class="hover:text-gold transition-colors">About Us</a></li>
+            <li><a href="index.html#services" class="hover:text-gold transition-colors">Our Services</a></li>
+            <li><a href="index.html#articles" class="hover:text-gold transition-colors">Articles &amp; Updates</a></li>
+            <li><a href="#roles" class="text-gold-light font-semibold hover:text-white transition-colors">Open Positions</a></li>
+          </ul>
+        </div>
+
+        <!-- Contact Details (Dynamically Hydrated from site_settings) -->
+        <div class="lg:col-span-5">
+          <h4 class="font-display font-bold text-white text-sm mb-4">Recruitment &amp; Office Contact</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <a id="footer-phone-link" href="tel:+919876543210" class="flex items-start gap-2.5 hover:text-gold transition-colors">
+              <i data-lucide="phone" class="w-4 h-4 text-gold shrink-0 mt-0.5"></i>
+              <div><div class="font-semibold text-white">Phone</div><div data-bind="phone">+91 98765 43210</div></div>
+            </a>
+            <a id="footer-wa-link" href="https://wa.me/919876543210" target="_blank" rel="noreferrer" class="flex items-start gap-2.5 hover:text-emerald-400 transition-colors">
+              <i data-lucide="message-circle" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+              <div><div class="font-semibold text-white">WhatsApp</div><div>Chat with HR Desk</div></div>
+            </a>
+            <a id="footer-email-link" href="mailto:info@anarsecurity.com" class="flex items-start gap-2.5 hover:text-gold transition-colors">
+              <i data-lucide="mail" class="w-4 h-4 text-gold shrink-0 mt-0.5"></i>
+              <div><div class="font-semibold text-white">Email</div><div data-bind="email">info@anarsecurity.com</div></div>
+            </a>
+            <div class="flex items-start gap-2.5">
+              <i data-lucide="clock" class="w-4 h-4 text-gold shrink-0 mt-0.5"></i>
+              <div><div class="font-semibold text-white">Business Hours</div><div data-bind="business_hours">Mon - Sat: 9:00 AM - 7:00 PM</div></div>
+            </div>
+            <div class="sm:col-span-2 flex items-start gap-2.5">
+              <i data-lucide="map-pin" class="w-4 h-4 text-gold shrink-0 mt-0.5"></i>
+              <div>
+                <div class="font-semibold text-white">Office Address</div>
+                <div data-bind="address" class="mb-2">Ranchi, Jharkhand, India</div>
+                <a id="footer-maps-link" href="https://maps.google.com/?q=Ranchi,Jharkhand" target="_blank" rel="noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-gold hover:text-navy text-xs font-semibold transition-colors">
+                  <i data-lucide="navigation" class="w-3.5 h-3.5"></i> Open in Google Maps
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+        <div id="footer-copyright">&copy; 2026 ANAR Security Enterprises. All rights reserved.</div>
+        <div>Equal Opportunity Employer</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- 6. ANIMATED 3-STEP JOB APPLICATION MODAL                              -->
+  <!-- ===================================================================== -->
+  <div id="apply-modal" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="apply-modal-title">
+    <div class="modal-card bg-white rounded-t-2xl sm:rounded-2xl max-w-3xl w-full max-h-[94vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+
+      <!-- Modal Header -->
+      <div class="px-5 sm:px-6 py-4 bg-navy text-white flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-gold-light">Online Job Application</div>
+          <h3 id="apply-modal-title" class="font-display font-bold text-lg sm:text-xl leading-tight">Apply for a Position</h3>
+        </div>
+        <button id="apply-modal-close" type="button" aria-label="Close application modal" class="p-2 rounded-xl hover:bg-white/10 text-slate-300 hover:text-white transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Inline Close Confirmation Bar (No browser confirm()) -->
+      <div id="close-confirm-bar" class="hidden px-5 py-3 bg-amber-50 border-b border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span class="font-semibold text-amber-900">You have unsaved application details. Discard and close?</span>
+        <div class="flex items-center gap-2">
+          <button id="close-confirm-keep" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 font-semibold">Keep Editing</button>
+          <button id="close-confirm-discard" type="button" class="px-3 py-1.5 rounded-lg bg-red-600 text-white font-bold">Discard &amp; Close</button>
+        </div>
+      </div>
+
+      <!-- 3-Step Progress Bar -->
+      <div id="step-progress-bar" class="px-5 sm:px-6 py-3.5 bg-surface border-b border-slate-200 shrink-0">
+        <div class="grid grid-cols-3 gap-2">
+          <div id="prog-step-1" class="flex items-center gap-2">
+            <span class="step-dot w-6 h-6 rounded-full bg-navy text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+            <span class="text-xs font-bold text-navy truncate">Personal Details</span>
+          </div>
+          <div id="prog-step-2" class="flex items-center gap-2 opacity-50">
+            <span class="step-dot w-6 h-6 rounded-full bg-slate-300 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0">2</span>
+            <span class="text-xs font-semibold text-slate-600 truncate">Role &amp; Shift</span>
+          </div>
+          <div id="prog-step-3" class="flex items-center gap-2 opacity-50">
+            <span class="step-dot w-6 h-6 rounded-full bg-slate-300 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0">3</span>
+            <span class="text-xs font-semibold text-slate-600 truncate">Documents</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Scrollable Body -->
+      <div class="p-5 sm:p-6 overflow-y-auto flex-1">
+        <!-- Error Banner -->
+        <div id="apply-error-banner" class="hidden mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-medium flex items-start gap-2">
+          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+          <span id="apply-error-text"></span>
+        </div>
+
+        <form id="job-application-form" novalidate>
+          <!-- =============================================================== -->
+          <!-- STEP 1: PERSONAL INFORMATION                                    -->
+          <!-- =============================================================== -->
+          <div id="form-step-1" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="app-full-name" class="block text-xs font-semibold text-slate-700 mb-1">Full Name <span class="text-red-500">*</span></label>
+                <input id="app-full-name" name="full_name" type="text" required placeholder="Enter your full name"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+              </div>
+              <div>
+                <label for="app-guardian" class="block text-xs font-semibold text-slate-700 mb-1">Father's / Guardian's Name <span class="text-red-500">*</span></label>
+                <input id="app-guardian" name="guardian_name" type="text" required placeholder="Enter father's or guardian's name"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+              </div>
+              <div>
+                <label for="app-dob" class="block text-xs font-semibold text-slate-700 mb-1">Date of Birth</label>
+                <input id="app-dob" name="dob" type="date"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+              </div>
+              <div>
+                <label for="app-gender" class="block text-xs font-semibold text-slate-700 mb-1">Gender <span class="text-slate-400 font-normal">(Optional)</span></label>
+                <select id="app-gender" name="gender" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-navy">
+                  <option value="">-- Select --</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                  <option value="Prefer not to say">Prefer not to say</option>
+                </select>
+              </div>
+              <div>
+                <label for="app-mobile" class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number <span class="text-red-500">*</span></label>
+                <input id="app-mobile" name="mobile" type="tel" required placeholder="10-digit mobile number"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="app-whatsapp" class="block text-xs font-semibold text-slate-700">WhatsApp Number</label>
+                  <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-navy cursor-pointer">
+                    <input id="same-as-mobile" type="checkbox" class="rounded border-slate-300 text-navy" />
+                    <span>Same as Mobile</span>
+                  </label>
+                </div>
+                <input id="app-whatsapp" name="whatsapp" type="tel" placeholder="WhatsApp number"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="app-email" class="block text-xs font-semibold text-slate-700 mb-1">Email Address <span class="text-slate-400 font-normal">(Optional)</span></label>
+                <input id="app-email" name="email" type="email" placeholder="name@example.com"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="app-address" class="block text-xs font-semibold text-slate-700 mb-1">Current Address</label>
+                <input id="app-address" name="address" type="text" placeholder="House No., Street, Colony / Village"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+              </div>
+              <div>
+                <label for="app-city" class="block text-xs font-semibold text-slate-700 mb-1">City</label>
+                <input id="app-city" name="city" type="text" placeholder="e.g., Ranchi"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+              </div>
+              <div>
+                <label for="app-district" class="block text-xs font-semibold text-slate-700 mb-1">District</label>
+                <input id="app-district" name="district" type="text" placeholder="e.g., Ranchi"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+              </div>
+              <div>
+                <label for="app-state" class="block text-xs font-semibold text-slate-700 mb-1">State</label>
+                <input id="app-state" name="state" type="text" placeholder="e.g., Jharkhand"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+              </div>
+              <div>
+                <label for="app-pincode" class="block text-xs font-semibold text-slate-700 mb-1">PIN Code</label>
+                <input id="app-pincode" name="pin_code" type="text" maxlength="6" placeholder="6-digit PIN"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+              </div>
+            </div>
+          </div>
+
+          <!-- =============================================================== -->
+          <!-- STEP 2: EMPLOYMENT PREFERENCES & SHIFT DURATION                 -->
+          <!-- =============================================================== -->
+          <div id="form-step-2" class="hidden space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="app-position" class="block text-xs font-semibold text-slate-700 mb-1">Position Applying For <span class="text-red-500">*</span></label>
+                <select id="app-position" name="position" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-navy">
+                  <option value="">-- Select Position --</option>
+                  <option value="Security Guard">Security Guard</option>
+                  <option value="Housekeeping Staff">Housekeeping Staff</option>
+                  <option value="Maid">Maid</option>
+                  <option value="Cook">Cook</option>
+                  <option value="Driver">Driver</option>
+                  <option value="Office Helper">Office Helper</option>
+                  <option value="Supervisor">Supervisor</option>
+                  <option value="Receptionist">Receptionist</option>
+                  <option value="Caretaker">Caretaker</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div id="custom-position-wrap" class="hidden">
+                <label for="app-custom-position" class="block text-xs font-semibold text-slate-700 mb-1">Specify Position <span class="text-red-500">*</span></label>
+                <input id="app-custom-position" name="custom_position" type="text" placeholder="Enter role you are applying for"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+              </div>
+              <div>
+                <label for="app-pref-loc" class="block text-xs font-semibold text-slate-700 mb-1">Preferred Work Location</label>
+                <input id="app-pref-loc" name="preferred_location" type="text" placeholder="e.g., Ranchi Urban / Kanke"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+              </div>
+              <div>
+                <label for="app-years-exp" class="block text-xs font-semibold text-slate-700 mb-1">Years of Experience</label>
+                <select id="app-years-exp" name="years_experience" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-navy">
+                  <option value="Fresher (0 Years)">Fresher (0 Years)</option>
+                  <option value="1-2 Years">1–2 Years</option>
+                  <option value="3-5 Years">3–5 Years</option>
+                  <option value="5+ Years">5+ Years</option>
+                </select>
+              </div>
+              <div>
+                <label for="app-salary" class="block text-xs font-semibold text-slate-700 mb-1">Expected Salary (Monthly ₹)</label>
+                <input id="app-salary" name="expected_salary" type="text" placeholder="e.g., 14,000"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+              </div>
+              <div>
+                <label for="app-joining" class="block text-xs font-semibold text-slate-700 mb-1">Availability / Joining Date</label>
+                <input id="app-joining" name="joining_date" type="date"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+              </div>
+              <div>
+                <label for="app-emp-type" class="block text-xs font-semibold text-slate-700 mb-1">Preferred Employment Type</label>
+                <select id="app-emp-type" name="employment_type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-navy">
+                  <option value="Full-Time">Full-Time</option>
+                  <option value="Part-Time">Part-Time</option>
+                  <option value="Contract">Contract</option>
+                  <option value="Shift-Based">Shift-Based</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label for="app-prev-exp" class="block text-xs font-semibold text-slate-700 mb-1">Previous Work Experience (Brief Description)</label>
+                <input id="app-prev-exp" name="previous_experience" type="text" placeholder="e.g., 2 years as Security Guard at City Mall"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+              </div>
+            </div>
+
+            <!-- Shift Duration Selection (All 13 Options) -->
+            <div class="pt-2">
+              <label class="block text-xs font-bold text-navy uppercase tracking-wider mb-2.5">
+                Preferred Working Hours / Shift Duration <span class="text-red-500">*</span>
+              </label>
+              <div id="shift-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
+              <div class="mt-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed flex items-start gap-2.5">
+                <i data-lucide="info" class="w-4 h-4 text-amber-700 shrink-0 mt-0.5"></i>
+                <span>
+                  <strong>Note:</strong> This indicates your preferred availability and is not a guaranteed work schedule. Actual working hours and shifts depend on the assigned position, client requirements, and employment terms.
+                </span>
+              </div>
+            </div>
+
+            <!-- Dynamic Admin Custom Fields (from form_definitions) -->
+            <div id="admin-custom-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-200"></div>
+          </div>
+
+          <!-- =============================================================== -->
+          <!-- STEP 3: PRIVATE DOCUMENT UPLOADS & SUBMIT                       -->
+          <!-- =============================================================== -->
+          <div id="form-step-3" class="hidden space-y-5">
+            <div class="p-3.5 rounded-xl bg-navy/5 border border-navy/15 flex items-start gap-2.5 text-xs text-navy">
+              <i data-lucide="lock" class="w-4 h-4 text-gold-dark shrink-0 mt-0.5"></i>
+              <span>
+                <strong>Private &amp; Encrypted Storage:</strong> Your documents are uploaded to encrypted private storage and are strictly restricted to authorized ANAR HR personnel. Accepted: PDF, JPG, PNG (Max 5 MB each).
+              </span>
+            </div>
+
+            <div id="doc-upload-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+            <!-- Upload Progress Bar (Shown during submission) -->
+            <div id="upload-progress-wrap" class="hidden p-4 rounded-xl bg-surface border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between text-xs font-semibold text-navy">
+                <span id="upload-progress-label">Uploading documents...</span>
+                <span id="upload-progress-pct">0%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                <div id="upload-progress-bar" class="h-full bg-gold transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <!-- ================================================================= -->
+        <!-- SUCCESS CONFIRMATION SCREEN                                       -->
+        <!-- ================================================================= -->
+        <div id="apply-confirmation" class="hidden text-center py-4 space-y-5">
+          <div class="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+            <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+          </div>
+          <div>
+            <h4 class="font-display text-xl sm:text-2xl font-bold text-navy">Application Submitted Successfully!</h4>
+            <p class="text-sm text-slate-600 mt-1 max-w-md mx-auto">
+              Thank you for applying to ANAR Security Enterprises. Our HR team will review your profile and reach out to shortlisted candidates.
+            </p>
+          </div>
+
+          <div class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-navy/5 border border-navy/15">
+            <span class="font-mono text-sm font-bold text-navy">ID: <span id="conf-app-id"></span></span>
+            <button id="conf-copy-id-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-navy hover:bg-surface inline-flex items-center gap-1">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+            </button>
+          </div>
+
+          <div id="conf-summary" class="text-left bg-surface rounded-xl p-4 border border-slate-200 text-xs space-y-1.5 max-w-md mx-auto"></div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+            <a id="conf-wa-btn" href="#" target="_blank" rel="noreferrer" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 inline-flex items-center justify-center gap-2">
+              <i data-lucide="message-circle" class="w-4 h-4"></i> Send Confirmation on WhatsApp
+            </a>
+            <button id="conf-done-btn" type="button" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-navy text-white font-semibold text-sm hover:bg-navy-light">
+              Done / Return to Careers
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer (Step Navigation Buttons) -->
+      <div id="apply-modal-footer" class="px-5 sm:px-6 py-4 bg-white border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
+        <button id="step-back-btn" type="button" class="hidden px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 inline-flex items-center gap-1.5">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
+        </button>
+        <div class="flex-1"></div>
+        <button id="step-next-btn" type="button" class="px-6 py-2.5 rounded-xl bg-navy text-white font-bold text-sm hover:bg-navy-light transition-colors inline-flex items-center gap-1.5">
+          <span>Next Step</span>
+          <i data-lucide="arrow-right" class="w-4 h-4 text-gold"></i>
+        </button>
+        <button id="step-submit-btn" type="button" class="hidden px-6 py-2.5 rounded-xl bg-gold text-navy font-bold text-sm hover:bg-gold-light transition-colors inline-flex items-center gap-2 shadow-xs">
+          <span>Submit Application</span>
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT (SUPABASE + 3-STEP MODAL + STORAGE UPLOADS)    -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      // ---------------------------------------------------------------------
+      // 1. SUPABASE CLIENT INITIALIZATION
+      // ---------------------------------------------------------------------
+      const SUPABASE_URL = 'https://khunrholwhzjqaodsuov.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_x7rWv2DSjj8XVEIPQBGILw_uLubytGz';
+      const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+      // ---------------------------------------------------------------------
+      // 2. CONSTANTS & DEFAULTS
+      // ---------------------------------------------------------------------
+      const DEFAULT_SETTINGS = {
+        company_name: 'ANAR Security Enterprises',
+        logo_url: '',
+        hero_subtext: 'From professional security personnel to housekeeping and domestic staffing, ANAR Security Enterprises provides dependable workforce solutions tailored to your needs.',
+        phone: '+91 98765 43210',
+        whatsapp: '919876543210',
+        email: 'info@anarsecurity.com',
+        address: 'Ranchi, Jharkhand, India',
+        business_hours: 'Mon - Sat: 9:00 AM - 7:00 PM',
+        maps_url: 'https://maps.google.com/?q=Ranchi,Jharkhand',
+        facebook_url: '',
+        instagram_url: '',
+        linkedin_url: '',
+        footer_text: '© 2026 ANAR Security Enterprises. All rights reserved.',
+      };
+
+      const OPEN_ROLES = [
+        { title: 'Security Guard', value: 'Security Guard', icon: 'shield-check', shifts: '8 / 12 Hr Shifts', desc: 'Gate access control, visitor register management, and perimeter vigilance for residential, office, and industrial sites.' },
+        { title: 'Housekeeping Staff', value: 'Housekeeping Staff', icon: 'sparkles', shifts: '8 Hr / Full-Time', desc: 'Daily sanitization, floor care, and workspace upkeep for corporate offices, clinics, and commercial premises.' },
+        { title: 'Maid / Domestic Helper', value: 'Maid', icon: 'home', shifts: '2–12 Hr / Full-Time', desc: 'Reliable household cleaning, utensil care, laundry, and daily domestic support for verified family residences.' },
+        { title: 'Cook', value: 'Cook', icon: 'utensils', shifts: 'Part-Time / Full-Time', desc: 'Hygienic homestyle meal preparation for residential households, executive guest houses, and office pantries.' },
+        { title: 'Driver', value: 'Driver', icon: 'car', shifts: '8–12 Hr / Full-Time', desc: 'Safe, courteous private and corporate driving duties for manual and automatic vehicles (valid licence required).' },
+        { title: 'Office Helper', value: 'Office Helper', icon: 'briefcase', shifts: '8–10 Hr Shifts', desc: 'Document handling, pantry service, errand support, and general upkeep for corporate offices and institutions.' },
+        { title: 'Supervisor', value: 'Supervisor', icon: 'clipboard-check', shifts: 'Full-Time / Rotational', desc: 'Site inspection, shift roster coordination, attendance monitoring, and client communication across security or housekeeping teams.' },
+        { title: 'Receptionist', value: 'Receptionist', icon: 'headphones', shifts: '8–9 Hr Day Shift', desc: 'Front-desk visitor welcoming, call handling, and administrative coordination for corporate offices and clinics.' },
+        { title: 'Caretaker', value: 'Caretaker', icon: 'heart-handshake', shifts: '8–24 Hr / Full-Time', desc: 'Compassionate elderly care assistance, patient attendant support, or residential property caretaking.' },
+      ];
+
+      const SHIFT_OPTIONS = [
+        '2 Hours', '4 Hours', '6 Hours', '8 Hours', '10 Hours', '12 Hours',
+        '14 Hours', '16 Hours', '18 Hours', '20 Hours', '22 Hours', '24 Hours',
+        'Full-Time Employment',
+      ];
+
+      const DOC_SLOTS = [
+        { key: 'photo', label: 'Recent Photograph', accept: '.jpg,.jpeg,.png', hint: 'JPG or PNG (Max 5 MB)' },
+        { key: 'resume', label: 'Resume / CV', accept: '.pdf,.jpg,.jpeg,.png', hint: 'PDF, JPG, or PNG (Max 5 MB)' },
+        { key: 'education_cert', label: 'Educational Certificates', accept: '.pdf,.jpg,.jpeg,.png', hint: 'PDF, JPG, or PNG (Max 5 MB)' },
+        { key: 'experience_cert', label: 'Experience Certificates', accept: '.pdf,.jpg,.jpeg,.png', hint: 'PDF, JPG, or PNG (Max 5 MB)' },
+        { key: 'id_proof', label: 'Identity Proof (Voter ID / Driving Licence / PAN)', accept: '.pdf,.jpg,.jpeg,.png', hint: 'Do not upload Aadhaar (Max 5 MB)' },
+        { key: 'other_doc', label: 'Other Supporting Documents', accept: '.pdf,.jpg,.jpeg,.png', hint: 'PDF, JPG, or PNG (Max 5 MB)' },
+      ];
+
+      const I18N = {
+        en: {
+          nav_home: 'Home', nav_about: 'About Us', nav_services: 'Services', nav_articles: 'Articles', nav_careers: 'Careers', nav_contact: 'Contact',
+          cta_apply: 'Apply for a Job', cta_apply_short: 'Apply', cta_explore_roles: 'Explore Open Roles', cta_other_role: 'Apply for Another Role',
+          hero_badge: 'Careers & Recruitment Portal',
+          hero_title: 'Build Your Career with ANAR Security Enterprises',
+          hero_subtitle: 'Join our growing workforce and explore employment opportunities across security, housekeeping, domestic services and facility management.',
+          benefit_1: 'Timely Salary', benefit_2: 'Verified Placements', benefit_3: 'Flexible Shift Options', benefit_4: 'Growth & Training',
+          roles_eyebrow: 'Current Opportunities', roles_heading: 'Open Positions Across Our Workforce', roles_subtext: 'Select a role below to start your online application with that position pre-selected.',
+          process_eyebrow: 'How It Works', process_heading: 'Simple 3-Step Hiring Process', process_subtext: 'A transparent, straightforward recruitment process designed to get you placed quickly and safely.',
+          step1_title: 'Submit Application Online', step1_desc: 'Fill out your personal details, select your preferred role and shift hours, and upload your supporting documents securely.',
+          step2_title: 'Verification & Shortlisting', step2_desc: 'Our HR team reviews your profile, verifies experience and documents, and contacts shortlisted candidates for a brief interview.',
+          step3_title: 'Placement & Onboarding', step3_desc: 'Selected candidates receive role briefing, site orientation, and deployment at verified corporate, residential, or domestic sites.',
+        },
+        hi: {
+          nav_home: 'होम', nav_about: 'हमारे बारे में', nav_services: 'सेवाएँ', nav_articles: 'लेख', nav_careers: 'करियर', nav_contact: 'संपर्क',
+          cta_apply: 'नौकरी के लिए आवेदन करें', cta_apply_short: 'आवेदन करें', cta_explore_roles: 'उपलब्ध पद देखें', cta_other_role: 'अन्य पद के लिए आवेदन करें',
+          hero_badge: 'करियर एवं भर्ती पोर्टल',
+          hero_title: 'ANAR Security Enterprises के साथ अपना करियर बनाएं',
+          hero_subtitle: 'सुरक्षा, हाउसकीपिंग, घरेलू सेवाओं और फैसिलिटी मैनेजमेंट में रोजगार के अवसरों के लिए हमारी बढ़ती टीम से जुड़ें।',
+          benefit_1: 'समय पर वेतन', benefit_2: 'सत्यापित कार्यस्थल', benefit_3: 'सुविधाजनक शिफ्ट विकल्प', benefit_4: 'प्रशिक्षण एवं उन्नति',
+          roles_eyebrow: 'वर्तमान अवसर', roles_heading: 'हमारे कार्यबल में उपलब्ध पद', roles_subtext: 'ऑनलाइन आवेदन शुरू करने के लिए नीचे अपना पसंदीदा पद चुनें।',
+          process_eyebrow: 'भर्ती प्रक्रिया', process_heading: 'सरल 3-चरणीय भर्ती प्रक्रिया', process_subtext: 'आपको सुरक्षित और शीघ्र रोजगार दिलाने के लिए पारदर्शी चयन प्रक्रिया।',
+          step1_title: 'ऑनलाइन आवेदन जमा करें', step1_desc: 'अपना व्यक्तिगत विवरण भरें, पसंदीदा पद और शिफ्ट चुनें, और अपने दस्तावेज़ सुरक्षित रूप से अपलोड करें।',
+          step2_title: 'सत्यापन और शॉर्टलिस्टिंग', step2_desc: 'हमारी HR टीम आपके आवेदन और दस्तावेजों की जांच करती है और चयनित उम्मीदवारों से संपर्क करती है।',
+          step3_title: 'नियुक्ति और ऑनबोर्डिंग', step3_desc: 'चयनित उम्मीदवारों को आवश्यक प्रशिक्षण के बाद सत्यापित कार्यस्थलों पर नियुक्त किया जाता है।',
+        },
+      };
+
+      // ---------------------------------------------------------------------
+      // 3. STATE
+      // ---------------------------------------------------------------------
+      let currentLang = localStorage.getItem('anar_lang') || 'en';
+      let settings = { ...DEFAULT_SETTINGS };
+      let adminFormDef = { version: 1, fields: [] };
+      let currentStep = 1;
+      let selectedShift = '8 Hours';
+      let selectedFiles = {}; // { docKey: File }
+      let formDirty = false;
+      let lastAppId = '';
+
+      // ---------------------------------------------------------------------
+      // 4. UTILITIES
+      // ---------------------------------------------------------------------
+      function esc(val) {
+        return String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg, isError = false) {
+        const box = document.getElementById('toast-container');
+        if (!box) return;
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium flex items-center gap-2 ${
+          isError ? 'bg-red-50 border-red-200 text-red-800' : 'bg-navy border-gold/40 text-white'
+        }`;
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 4500);
+      }
+
+      function copyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Application ID copied to clipboard.');
+        } catch {
+          showToast('Unable to copy automatically.', true);
+        }
+        document.body.removeChild(ta);
+      }
+
+      function generateApplicationId() {
+        const d = new Date();
+        const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let rand = '';
+        for (let i = 0; i < 4; i++) rand += chars[Math.floor(Math.random() * chars.length)];
+        return `ANAR-APP-${ymd}-${rand}`;
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      // ---------------------------------------------------------------------
+      // 5. RENDERERS
+      // ---------------------------------------------------------------------
+      function renderSettings() {
+        document.querySelectorAll('[data-bind]').forEach((el) => {
+          const key = el.getAttribute('data-bind');
+          if (settings[key]) el.textContent = settings[key];
+        });
+        document.title = `Careers | ${settings.company_name}`;
+
+        const waDigits = String(settings.whatsapp || '').replace(/\D/g, '');
+        const waHref = `https://wa.me/${waDigits}?text=${encodeURIComponent(`Hello ${settings.company_name} HR Team, I have a query regarding job opportunities.`)}`;
+        const mapsHref = settings.maps_url || `https://maps.google.com/?q=${encodeURIComponent(settings.address || 'Ranchi, Jharkhand')}`;
+
+        const ph = document.getElementById('footer-phone-link');
+        const wa = document.getElementById('footer-wa-link');
+        const em = document.getElementById('footer-email-link');
+        const mp = document.getElementById('footer-maps-link');
+        if (ph) ph.href = `tel:${settings.phone || ''}`;
+        if (wa) wa.href = waHref;
+        if (em) em.href = `mailto:${settings.email || ''}`;
+        if (mp) mp.href = mapsHref;
+
+        if (settings.logo_url) {
+          const wrap = document.getElementById('brand-logo-wrap');
+          if (wrap) wrap.innerHTML = `<img src="${esc(settings.logo_url)}" alt="${esc(settings.company_name)}" class="w-full h-full object-cover" onerror="this.parentElement.textContent='AS'" />`;
+        }
+
+        const copyEl = document.getElementById('footer-copyright');
+        if (copyEl) copyEl.textContent = settings.footer_text || `© ${new Date().getFullYear()} ${settings.company_name}. All rights reserved.`;
+
+        const socialBox = document.getElementById('footer-socials');
+        if (socialBox) {
+          const links = [
+            { label: 'Facebook', url: settings.facebook_url },
+            { label: 'Instagram', url: settings.instagram_url },
+            { label: 'LinkedIn', url: settings.linkedin_url },
+          ].filter((s) => Boolean(s.url));
+          socialBox.innerHTML = links.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noreferrer" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-gold hover:text-navy text-xs font-semibold transition-colors">${s.label}</a>`).join('');
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderRoles() {
+        const grid = document.getElementById('roles-grid');
+        if (!grid) return;
+        const applyLabel = currentLang === 'hi' ? 'अभी आवेदन करें' : 'Apply Now';
+
+        grid.innerHTML = OPEN_ROLES.map((r) => `
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs hover:border-gold hover:shadow-md transition-all flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div class="w-11 h-11 rounded-xl bg-navy text-gold flex items-center justify-center shrink-0">
+                <i data-lucide="${r.icon}" class="w-5 h-5"></i>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-surface border border-slate-200 text-[11px] font-semibold text-slate-600">${esc(r.shifts)}</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-navy mb-2">${esc(r.title)}</h3>
+            <p class="text-sm text-slate-600 leading-relaxed flex-1 mb-5">${esc(r.desc)}</p>
+            <button type="button" data-open-apply="${esc(r.value)}" class="role-apply-btn w-full py-2.5 px-4 rounded-xl border border-navy text-navy font-bold text-xs sm:text-sm hover:bg-navy hover:text-white transition-colors inline-flex items-center justify-center gap-1.5">
+              <span>${applyLabel}</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `).join('');
+
+        grid.querySelectorAll('.role-apply-btn').forEach((btn) => {
+          btn.addEventListener('click', () => openApplyModal(btn.getAttribute('data-open-apply')));
+        });
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderShiftOptions() {
+        const grid = document.getElementById('shift-grid');
+        if (!grid) return;
+        grid.innerHTML = SHIFT_OPTIONS.map((opt) => {
+          const active = selectedShift === opt;
+          const spanClass = opt === 'Full-Time Employment' ? 'col-span-3 sm:col-span-2' : '';
+          return `
+            <button type="button" data-shift="${esc(opt)}" class="shift-pill ${spanClass} px-3 py-2.5 rounded-xl text-xs font-bold border transition-all ${
+              active ? 'bg-navy text-white border-navy shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:border-navy'
+            }">
+              ${esc(opt)}
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.shift-pill').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedShift = btn.getAttribute('data-shift');
+            formDirty = true;
+            renderShiftOptions();
+          });
+        });
+      }
+
+      function renderDocUploadSlots() {
+        const grid = document.getElementById('doc-upload-grid');
+        if (!grid) return;
+
+        grid.innerHTML = DOC_SLOTS.map((slot) => {
+          const file = selectedFiles[slot.key];
+          return `
+            <div class="p-4 rounded-xl border ${file ? 'border-emerald-300 bg-emerald-50/40' : 'border-dashed border-slate-300 bg-surface/60'} flex flex-col justify-between gap-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-navy leading-snug">${esc(slot.label)}</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">${esc(slot.hint)}</div>
+                </div>
+                ${file ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">Ready</span>` : ''}
+              </div>
+
+              ${file ? `
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-emerald-200/70 text-xs">
+                  <span class="truncate text-emerald-900 font-medium">${esc(file.name)} (${formatBytes(file.size)})</span>
+                  <button type="button" data-remove-doc="${slot.key}" class="remove-doc-btn text-red-600 hover:text-red-800 font-bold text-[11px] shrink-0">Remove</button>
+                </div>
+              ` : `
+                <label class="mt-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-white border border-slate-300 text-navy text-xs font-semibold hover:border-navy cursor-pointer transition-colors">
+                  <i data-lucide="upload" class="w-3.5 h-3.5 text-gold-dark"></i>
+                  <span>Select File</span>
+                  <input type="file" accept="${slot.accept}" data-doc-key="${slot.key}" class="doc-file-input hidden" />
+                </label>
+              `}
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.doc-file-input').forEach((input) => {
+          input.addEventListener('change', (e) => {
+            const key = input.getAttribute('data-doc-key');
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const allowedTypes = key === 'photo'
+              ? ['image/jpeg', 'image/png']
+              : ['application/pdf', 'image/jpeg', 'image/png'];
+            if (!allowedTypes.includes(file.type)) {
+              showToast(`Invalid file type for ${key}. Please upload ${key === 'photo' ? 'JPG or PNG' : 'PDF, JPG, or PNG'}.`, true);
+              input.value = '';
+              return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+              showToast(`File "${file.name}" exceeds the 5 MB size limit.`, true);
+              input.value = '';
+              return;
+            }
+            selectedFiles[key] = file;
+            formDirty = true;
+            renderDocUploadSlots();
+          });
+        });
+
+        grid.querySelectorAll('.remove-doc-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            delete selectedFiles[btn.getAttribute('data-remove-doc')];
+            renderDocUploadSlots();
+          });
+        });
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderAdminCustomFields() {
+        const box = document.getElementById('admin-custom-fields');
+        if (!box) return;
+        const fields = Array.isArray(adminFormDef.fields) ? adminFormDef.fields : [];
+        if (!fields.length) {
+          box.innerHTML = '';
+          box.classList.add('hidden');
+          return;
+        }
+        box.innerHTML = fields.map((f) => {
+          const req = f.required ? 'required' : '';
+          const name = `custom_${f.id || f.label}`;
+          let ctrl = '';
+          if (f.type === 'select') {
+            const opts = (Array.isArray(f.options) ? f.options : []).map((o) => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
+            ctrl = `<select name="${esc(name)}" ${req} class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"><option value="">-- Select --</option>${opts}</select>`;
+          } else if (f.type === 'textarea') {
+            ctrl = `<textarea name="${esc(name)}" rows="2" ${req} class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>`;
+          } else {
+            ctrl = `<input name="${esc(name)}" type="${esc(f.type || 'text')}" ${req} class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />`;
+          }
+          return `<div class="${f.type === 'textarea' ? 'sm:col-span-2' : ''}"><label class="block text-xs font-semibold text-slate-700 mb-1">${esc(f.label)} ${f.required ? '<span class="text-red-500">*</span>' : ''}</label>${ctrl}</div>`;
+        }).join('');
+        box.classList.remove('hidden');
+      }
+
+      // ---------------------------------------------------------------------
+      // 6. 3-STEP MODAL FLOW & VALIDATION
+      // ---------------------------------------------------------------------
+      function showFormError(msg) {
+        const banner = document.getElementById('apply-error-banner');
+        const text = document.getElementById('apply-error-text');
+        if (text) text.textContent = msg;
+        if (banner) banner.classList.remove('hidden');
+      }
+
+      function hideFormError() {
+        document.getElementById('apply-error-banner')?.classList.add('hidden');
+      }
+
+      function updateStepUI() {
+        hideFormError();
+        [1, 2, 3].forEach((n) => {
+          document.getElementById(`form-step-${n}`)?.classList.toggle('hidden', n !== currentStep);
+          const prog = document.getElementById(`prog-step-${n}`);
+          if (prog) {
+            const dot = prog.querySelector('.step-dot');
+            const activeOrDone = n <= currentStep;
+            prog.classList.toggle('opacity-50', !activeOrDone);
+            if (dot) {
+              dot.className = `step-dot w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${
+                n < currentStep ? 'bg-emerald-600 text-white' : n === currentStep ? 'bg-navy text-white' : 'bg-slate-300 text-slate-700'
+              }`;
+            }
+          }
+        });
+
+        document.getElementById('step-back-btn')?.classList.toggle('hidden', currentStep === 1);
+        document.getElementById('step-next-btn')?.classList.toggle('hidden', currentStep === 3);
+        document.getElementById('step-submit-btn')?.classList.toggle('hidden', currentStep !== 3);
+      }
+
+      function validateStep(step) {
+        hideFormError();
+        if (step === 1) {
+          const name = document.getElementById('app-full-name').value.trim();
+          const guardian = document.getElementById('app-guardian').value.trim();
+          const mobileDigits = document.getElementById('app-mobile').value.replace(/\D/g, '');
+          if (!name) { showFormError('Please enter your Full Name.'); return false; }
+          if (!guardian) { showFormError("Please enter your Father's / Guardian's Name."); return false; }
+          if (mobileDigits.length < 10) { showFormError('Please enter a valid 10-digit Mobile Number.'); return false; }
+          return true;
+        }
+        if (step === 2) {
+          const pos = document.getElementById('app-position').value;
+          if (!pos) { showFormError('Please select the Position you are applying for.'); return false; }
+          if (pos === 'Other' && !document.getElementById('app-custom-position').value.trim()) {
+            showFormError('Please specify the custom position you are applying for.');
+            return false;
+          }
+          return true;
+        }
+        return true;
+      }
+
+      function openApplyModal(preselectRole = '') {
+        const modal = document.getElementById('apply-modal');
+        const form = document.getElementById('job-application-form');
+        const conf = document.getElementById('apply-confirmation');
+        const footer = document.getElementById('apply-modal-footer');
+        const progBar = document.getElementById('step-progress-bar');
+
+        document.getElementById('close-confirm-bar')?.classList.add('hidden');
+        conf?.classList.add('hidden');
+        form?.classList.remove('hidden');
+        footer?.classList.remove('hidden');
+        progBar?.classList.remove('hidden');
+
+        currentStep = 1;
+        updateStepUI();
+
+        if (preselectRole) {
+          const sel = document.getElementById('app-position');
+          if (sel) {
+            sel.value = preselectRole;
+            document.getElementById('custom-position-wrap')?.classList.toggle('hidden', preselectRole !== 'Other');
+          }
+        }
+
+        modal?.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function requestCloseModal() {
+        const confVisible = !document.getElementById('apply-confirmation')?.classList.contains('hidden');
+        if (formDirty && !confVisible) {
+          document.getElementById('close-confirm-bar')?.classList.remove('hidden');
+          return;
+        }
+        forceCloseModal();
+      }
+
+      function forceCloseModal() {
+        document.getElementById('apply-modal')?.classList.remove('is-open');
+        document.getElementById('close-confirm-bar')?.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+
+      // ---------------------------------------------------------------------
+      // 7. SUPABASE SUBMISSION & PRIVATE STORAGE UPLOADS
+      // ---------------------------------------------------------------------
+      async function handleFinalSubmit() {
+        if (!validateStep(1) || !validateStep(2)) return;
+        const submitBtn = document.getElementById('step-submit-btn');
+        const progWrap = document.getElementById('upload-progress-wrap');
+        const progLabel = document.getElementById('upload-progress-label');
+        const progPct = document.getElementById('upload-progress-pct');
+        const progBar = document.getElementById('upload-progress-bar');
+
+        hideFormError();
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<span class="spinner"></span><span>Submitting...</span>`;
+
+        const applicationId = generateApplicationId();
+        const uploadedDocs = {};
+        const fileEntries = Object.entries(selectedFiles);
+
+        try {
+          if (!sb) throw new Error('Database connection is not initialized.');
+
+          // 1. Upload Documents to private bucket `applicant-documents`
+          if (fileEntries.length > 0) {
+            progWrap.classList.remove('hidden');
+            for (let i = 0; i < fileEntries.length; i++) {
+              const [docKey, file] = fileEntries[i];
+              const pct = Math.round(((i) / fileEntries.length) * 100);
+              progLabel.textContent = `Uploading ${file.name} (${i + 1}/${fileEntries.length})...`;
+              progPct.textContent = `${pct}%`;
+              progBar.style.width = `${pct}%`;
+
+              const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+              const storagePath = `applications/${applicationId}/${docKey}_${Date.now()}_${safeName}`;
+              const { error: upErr } = await sb.storage.from('applicant-documents').upload(storagePath, file, { upsert: false });
+
+              if (upErr) {
+                showToast(`Upload warning for ${docKey}: ${upErr.message}`, true);
+              } else {
+                uploadedDocs[docKey] = storagePath;
+              }
+            }
+            progLabel.textContent = 'Saving application record...';
+            progPct.textContent = '100%';
+            progBar.style.width = '100%';
+          }
+
+          // 2. Collect Form Data
+          const form = document.getElementById('job-application-form');
+          const raw = Object.fromEntries(new FormData(form).entries());
+
+          const dynamicDetails = {};
+          if (raw.position === 'Other' && raw.custom_position) {
+            dynamicDetails.custom_position = raw.custom_position.trim();
+          }
+          for (const [k, v] of Object.entries(raw)) {
+            if (k.startsWith('custom_') && k !== 'custom_position' && String(v).trim()) {
+              dynamicDetails[k.replace(/^custom_/, '')] = String(v).trim();
+            }
+          }
+
+          const finalPosition = raw.position === 'Other' && raw.custom_position
+            ? `Other: ${raw.custom_position.trim()}`
+            : raw.position;
+
+          const record = {
+            application_id: applicationId,
+            full_name: (raw.full_name || '').trim(),
+            guardian_name: (raw.guardian_name || '').trim(),
+            dob: raw.dob || null,
+            gender: raw.gender || '',
+            mobile: (raw.mobile || '').trim(),
+            whatsapp: (raw.whatsapp || raw.mobile || '').trim(),
+            email: (raw.email || '').trim(),
+            address: (raw.address || '').trim(),
+            city: (raw.city || '').trim(),
+            district: (raw.district || '').trim(),
+            state: (raw.state || '').trim(),
+            pin_code: (raw.pin_code || '').trim(),
+            position: finalPosition,
+            preferred_location: (raw.preferred_location || '').trim(),
+            previous_experience: (raw.previous_experience || '').trim(),
+            years_experience: raw.years_experience || '0',
+            expected_salary: (raw.expected_salary || '').trim(),
+            joining_date: raw.joining_date || null,
+            employment_type: raw.employment_type || 'Full-Time',
+            preferred_shift: selectedShift,
+            documents: uploadedDocs,
+            dynamic_details: dynamicDetails,
+            form_version: adminFormDef.version || 1,
+            status: 'New Application',
+          };
+
+          const { error: insErr } = await sb.from('job_applications').insert([record]);
+          if (insErr) throw insErr;
+
+          // 3. Fail-silent Activity Log
+          try {
+            await sb.from('activity_logs').insert([{
+              actor_name: record.full_name,
+              actor_role: 'applicant',
+              action: 'New Job Application Submitted',
+              entity_type: 'job_application',
+              entity_id: applicationId,
+              details: `Applied for ${finalPosition} (${selectedShift})`,
+            }]);
+          } catch {}
+
+          // 4. Show Confirmation Screen
+          lastAppId = applicationId;
+          formDirty = false;
+          document.getElementById('conf-app-id').textContent = applicationId;
+          document.getElementById('conf-summary').innerHTML = `
+            <div><span class="text-slate-400">Applicant:</span> <strong class="text-navy">${esc(record.full_name)}</strong></div>
+            <div><span class="text-slate-400">Position:</span> <strong class="text-navy">${esc(record.position)}</strong></div>
+            <div><span class="text-slate-400">Preferred Shift:</span> <strong class="text-navy">${esc(record.preferred_shift)}</strong></div>
+            <div><span class="text-slate-400">Documents Attached:</span> <strong class="text-navy">${Object.keys(uploadedDocs).length} File(s)</strong></div>
+          `;
+
+          const waNum = String(settings.whatsapp || '').replace(/\D/g, '');
+          const waMsg = encodeURIComponent(
+            `Hello ${settings.company_name} HR Team,\nI have submitted my Job Application.\nApplication ID: ${applicationId}\nName: ${record.full_name}\nPosition: ${record.position}\nPreferred Shift: ${record.preferred_shift}`
+          );
+          document.getElementById('conf-wa-btn').href = `https://wa.me/${waNum}?text=${waMsg}`;
+
+          form.classList.add('hidden');
+          document.getElementById('apply-modal-footer').classList.add('hidden');
+          document.getElementById('step-progress-bar').classList.add('hidden');
+          document.getElementById('apply-confirmation').classList.remove('hidden');
+          showToast(`Application ${applicationId} submitted!`);
+        } catch (err) {
+          console.error('Application submission error:', err);
+          showFormError(`Could not submit application: ${err.message || 'Please check your connection and try again.'}`);
+        } finally {
+          progWrap.classList.add('hidden');
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = `<span>Submit Application</span><i data-lucide="send" class="w-4 h-4"></i>`;
+          if (window.lucide) lucide.createIcons();
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // 8. LIVE SUPABASE HYDRATION
+      // ---------------------------------------------------------------------
+      async function fetchLiveData() {
+        if (!sb) return;
+        try {
+          let { data, error } = await sb.from('site_settings').select('*').eq('id', 'main').maybeSingle();
+          if (error || !data) {
+            const fb = await sb.from('site_settings').select('*').limit(1).maybeSingle();
+            if (!fb.error && fb.data) data = fb.data;
+          }
+          if (data) {
+            settings = { ...DEFAULT_SETTINGS, ...data };
+            renderSettings();
+          }
+        } catch (e) { console.warn('site_settings fallback:', e); }
+
+        try {
+          const { data, error } = await sb
+            .from('form_definitions')
+            .select('*')
+            .eq('form_type', 'job_application')
+            .eq('is_active', true)
+            .order('version', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          if (!error && data) {
+            adminFormDef = data;
+            renderAdminCustomFields();
+          }
+        } catch (e) { console.warn('form_definitions fallback:', e); }
+      }
+
+      // ---------------------------------------------------------------------
+      // 9. LANGUAGE SWITCHER & EVENT WIRING
+      // ---------------------------------------------------------------------
+      function setLanguage(lang) {
+        currentLang = lang;
+        localStorage.setItem('anar_lang', lang);
+        const dict = I18N[lang] || I18N.en;
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) el.textContent = dict[key];
+        });
+
+        const activeDesk = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-navy text-white transition-colors';
+        const idleDesk = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy transition-colors';
+        const activeMob = 'px-3 py-1 rounded-md text-xs font-semibold bg-navy text-white';
+        const idleMob = 'px-3 py-1 rounded-md text-xs font-semibold text-slate-600';
+
+        document.getElementById('lang-en-btn').className = lang === 'en' ? activeDesk : idleDesk;
+        document.getElementById('lang-hi-btn').className = lang === 'hi' ? activeDesk : idleDesk;
+        document.getElementById('mob-lang-en-btn').className = lang === 'en' ? activeMob : idleMob;
+        document.getElementById('mob-lang-hi-btn').className = lang === 'hi' ? activeMob : idleMob;
+        renderRoles();
+      }
+
+      document.getElementById('lang-en-btn')?.addEventListener('click', () => setLanguage('en'));
+      document.getElementById('lang-hi-btn')?.addEventListener('click', () => setLanguage('hi'));
+      document.getElementById('mob-lang-en-btn')?.addEventListener('click', () => setLanguage('en'));
+      document.getElementById('mob-lang-hi-btn')?.addEventListener('click', () => setLanguage('hi'));
+
+      // Mobile Menu
+      document.getElementById('mobile-menu-btn')?.addEventListener('click', () => {
+        document.getElementById('mobile-menu')?.classList.toggle('hidden');
+      });
+      document.querySelectorAll('.mobile-nav-link').forEach((el) => {
+        el.addEventListener('click', () => document.getElementById('mobile-menu')?.classList.add('hidden'));
+      });
+
+      // Global Apply Modal Triggers
+      document.querySelectorAll('[data-open-apply]').forEach((btn) => {
+        btn.addEventListener('click', () => openApplyModal(btn.getAttribute('data-open-apply') || ''));
+      });
+
+      // Form Dirty Tracking & Same-as-Mobile Sync
+      const appForm = document.getElementById('job-application-form');
+      appForm?.addEventListener('input', () => { formDirty = true; });
+
+      const mobileInput = document.getElementById('app-mobile');
+      const waInput = document.getElementById('app-whatsapp');
+      const sameCheck = document.getElementById('same-as-mobile');
+      sameCheck?.addEventListener('change', () => {
+        if (sameCheck.checked) {
+          waInput.value = mobileInput.value;
+          waInput.readOnly = true;
+        } else {
+          waInput.readOnly = false;
+        }
+      });
+      mobileInput?.addEventListener('input', () => {
+        if (sameCheck?.checked) waInput.value = mobileInput.value;
+      });
+
+      // Custom Position Toggle
+      document.getElementById('app-position')?.addEventListener('change', (e) => {
+        document.getElementById('custom-position-wrap')?.classList.toggle('hidden', e.target.value !== 'Other');
+      });
+
+      // Step Navigation
+      document.getElementById('step-next-btn')?.addEventListener('click', () => {
+        if (validateStep(currentStep)) {
+          currentStep = Math.min(3, currentStep + 1);
+          updateStepUI();
+        }
+      });
+      document.getElementById('step-back-btn')?.addEventListener('click', () => {
+        currentStep = Math.max(1, currentStep - 1);
+        updateStepUI();
+      });
+      document.getElementById('step-submit-btn')?.addEventListener('click', handleFinalSubmit);
+
+      // Modal Close & Confirmation Handlers
+      document.getElementById('apply-modal-close')?.addEventListener('click', requestCloseModal);
+      document.getElementById('apply-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'apply-modal') requestCloseModal();
+      });
+      document.getElementById('close-confirm-keep')?.addEventListener('click', () => {
+        document.getElementById('close-confirm-bar')?.classList.add('hidden');
+      });
+      document.getElementById('close-confirm-discard')?.addEventListener('click', () => {
+        appForm?.reset();
+        selectedFiles = {};
+        selectedShift = '8 Hours';
+        formDirty = false;
+        renderShiftOptions();
+        renderDocUploadSlots();
+        forceCloseModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && document.getElementById('apply-modal')?.classList.contains('is-open')) {
+          requestCloseModal();
+        }
+      });
+
+      // Confirmation Screen Actions
+      document.getElementById('conf-copy-id-btn')?.addEventListener('click', () => copyText(lastAppId));
+      document.getElementById('conf-done-btn')?.addEventListener('click', () => {
+        appForm?.reset();
+        selectedFiles = {};
+        selectedShift = '8 Hours';
+        formDirty = false;
+        renderShiftOptions();
+        renderDocUploadSlots();
+        forceCloseModal();
+      });
+
+      // ---------------------------------------------------------------------
+      // 10. BOOTSTRAP
+      // ---------------------------------------------------------------------
+      setLanguage(currentLang);
+      renderSettings();
+      renderShiftOptions();
+      renderDocUploadSlots();
+      fetchLiveData();
+    })();
+  </script>
 </body>
 </html>
