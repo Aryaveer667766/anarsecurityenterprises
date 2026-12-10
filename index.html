@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ANAR Security Enterprises | Reliable Security & Complete Workforce Solutions</title>
+  <title>ANAR Security Enterprises | Reliable Security &amp; Complete Workforce Solutions</title>
 
-  <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -17,14 +17,14 @@
       theme: {
         extend: {
           colors: {
-            navy: { DEFAULT: '#0B1F3A', light: '#143159', dark: '#071529' },
+            navy: { DEFAULT: '#0B1F3A', light: '#15325B', dark: '#071529' },
             gold: { DEFAULT: '#C8A24A', light: '#DFC178', dark: '#A68332' },
-            surface: '#F4F6F9',
+            surface: '#F8FAFC',
             ink: '#1E293B',
           },
           fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
           },
         },
       },
@@ -33,83 +33,132 @@
 
   <!-- Lucide Icons CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Supabase JS v2 SDK -->
+  <!-- Supabase JS v2 CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    /* Smooth Modal Backdrop & Spring Card Animations */
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease;
+    }
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-card {
+      opacity: 0;
+      transform: translateY(20px) scale(0.96);
+      transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease;
+    }
+    .modal-backdrop.is-open .modal-card {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .spinner {
+      border: 2.5px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #FFFFFF;
+      border-radius: 9999px;
+      width: 16px;
+      height: 16px;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
 </head>
 <body class="bg-surface text-ink font-sans antialiased selection:bg-gold/30">
 
-  <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="fixed top-5 right-5 z-[120] flex flex-col gap-2 pointer-events-none max-w-sm w-[calc(100vw-2.5rem)]"></div>
 
   <!-- ===================================================================== -->
   <!-- 1. STICKY RESPONSIVE NAVIGATION BAR                                   -->
   <!-- ===================================================================== -->
-  <div class="bg-navy text-slate-200 text-xs py-2 border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-4 flex-wrap">
-        <a id="topbar-phone" href="tel:+919876543210" class="inline-flex items-center gap-1.5 hover:text-gold transition-colors">
-          <i data-lucide="phone" class="w-3.5 h-3.5 text-gold"></i>
-          <span data-bind="phone">+91 98765 43210</span>
-        </a>
-        <a id="topbar-email" href="mailto:contact@anarsecurity.in" class="hidden sm:inline-flex items-center gap-1.5 hover:text-gold transition-colors">
-          <i data-lucide="mail" class="w-3.5 h-3.5 text-gold"></i>
-          <span data-bind="email">contact@anarsecurity.in</span>
-        </a>
-      </div>
-      <!-- English / Hindi Switcher -->
-      <div class="flex items-center gap-2">
-        <span class="text-slate-400 hidden sm:inline">Language:</span>
-        <div class="inline-flex bg-white/10 rounded-lg p-0.5">
-          <button id="lang-en-btn" type="button" class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-gold text-navy transition-colors">English</button>
-          <button id="lang-hi-btn" type="button" class="px-2.5 py-0.5 rounded-md text-xs font-semibold text-slate-200 hover:text-white transition-colors">हिंदी</button>
-        </div>
-      </div>
-    </div>
-  </div>
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
 
-  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
-      <!-- Brand Logo & Name -->
-      <a href="#home" class="flex items-center gap-3 group">
-        <div id="brand-logo-wrap" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-navy flex items-center justify-center border border-gold/40 overflow-hidden shrink-0 shadow-sm">
-          <i data-lucide="shield-check" class="w-6 h-6 text-gold"></i>
+      <!-- Brand Logo & Company Name -->
+      <a href="#home" class="flex items-center gap-3 min-w-0 group">
+        <div id="brand-logo-wrap" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-navy text-gold flex items-center justify-center border border-gold/40 overflow-hidden shrink-0 shadow-xs font-display font-extrabold text-sm tracking-wider">
+          AS
         </div>
-        <div>
-          <div data-bind="companyName" class="font-bold text-base sm:text-lg text-navy leading-tight tracking-tight">ANAR Security Enterprises</div>
-          <div class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Security • Housekeeping • Staffing</div>
+        <div class="min-w-0">
+          <div data-bind="company_name" class="font-display font-bold text-sm sm:text-base lg:text-lg text-navy leading-tight truncate">
+            ANAR Security Enterprises
+          </div>
+          <div class="text-[10px] sm:text-[11px] font-medium text-slate-500 uppercase tracking-wider truncate">
+            Security • Housekeeping • Staffing
+          </div>
         </div>
       </a>
 
-      <!-- Desktop Navigation -->
-      <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-700">
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden xl:flex items-center gap-6 text-sm font-medium text-slate-700">
         <a href="#home" class="hover:text-navy transition-colors">Home</a>
-        <a href="#about" class="hover:text-navy transition-colors">About Us</a>
-        <a href="#services" class="hover:text-navy transition-colors">Our Services</a>
-        <a href="#articles" class="hover:text-navy transition-colors">Our Articles</a>
-        <a href="#careers" class="hover:text-navy transition-colors">Careers</a>
-        <a href="#contact" class="hover:text-navy transition-colors">Contact Us</a>
-        <a href="#careers" class="px-5 py-2.5 rounded-xl bg-gold text-navy font-bold text-sm hover:bg-gold-light transition-colors shadow-sm">
-          Apply for a Job
-        </a>
+        <a href="#services" class="hover:text-navy transition-colors">Services</a>
+        <a href="#about" class="hover:text-navy transition-colors">About</a>
+        <a href="#articles" class="hover:text-navy transition-colors">Articles</a>
+        <a href="#credentials" class="hover:text-navy transition-colors">Credentials</a>
+        <a href="#contact" class="hover:text-navy transition-colors">Contact</a>
       </nav>
 
-      <!-- Mobile Menu Button -->
-      <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" class="lg:hidden p-2.5 rounded-xl border border-slate-200 text-navy hover:bg-slate-50">
-        <i data-lucide="menu" class="w-5 h-5"></i>
-      </button>
+      <!-- Right Controls: Language Toggle + Need a Job? + Request a Service -->
+      <div class="hidden lg:flex items-center gap-2.5 shrink-0">
+        <!-- English / Hindi Toggle -->
+        <div class="inline-flex items-center bg-slate-100 rounded-xl p-0.5 border border-slate-200">
+          <button id="lang-en-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-navy text-white transition-colors">EN</button>
+          <button id="lang-hi-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy transition-colors">हिंदी</button>
+        </div>
+
+        <!-- Prominent Careers CTA -->
+        <a href="careers.html" class="px-3.5 py-2.5 rounded-xl border-2 border-gold bg-gold/10 text-navy font-bold text-xs xl:text-sm hover:bg-gold hover:text-navy transition-colors inline-flex items-center gap-1.5">
+          <i data-lucide="briefcase" class="w-4 h-4 text-gold-dark"></i>
+          <span>Need a Job?</span>
+        </a>
+
+        <!-- Primary Inquiry Modal Trigger -->
+        <button type="button" data-open-inquiry class="px-4 py-2.5 rounded-xl bg-navy text-white font-semibold text-xs xl:text-sm hover:bg-navy-light transition-colors shadow-xs inline-flex items-center gap-1.5">
+          <span>Request a Service</span>
+          <i data-lucide="arrow-up-right" class="w-4 h-4 text-gold"></i>
+        </button>
+      </div>
+
+      <!-- Mobile Quick Controls -->
+      <div class="flex lg:hidden items-center gap-2 shrink-0">
+        <a href="careers.html" class="px-2.5 py-2 rounded-xl border border-gold bg-gold/10 text-navy font-bold text-xs inline-flex items-center gap-1">
+          <i data-lucide="briefcase" class="w-3.5 h-3.5 text-gold-dark"></i>
+          <span>Need a Job?</span>
+        </a>
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" class="p-2.5 rounded-xl border border-slate-200 text-navy hover:bg-slate-50">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
     </div>
 
-    <!-- Mobile Drawer -->
-    <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 py-4 space-y-1.5 shadow-lg">
-      <a href="#home" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">Home</a>
-      <a href="#about" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">About Us</a>
-      <a href="#services" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">Our Services</a>
-      <a href="#articles" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">Our Articles</a>
-      <a href="#careers" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">Careers</a>
-      <a href="#contact" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">Contact Us</a>
-      <div class="pt-2 border-t border-slate-100">
-        <a href="#careers" class="mobile-nav-link block w-full py-3 rounded-xl bg-gold text-navy font-bold text-sm text-center">
-          Apply for a Job
+    <!-- Mobile Menu Drawer -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 py-4 space-y-2 shadow-xl">
+      <div class="flex items-center justify-between pb-2.5 mb-1 border-b border-slate-100">
+        <span class="text-xs font-semibold text-slate-500">Language / भाषा</span>
+        <div class="inline-flex bg-slate-100 rounded-lg p-0.5 border border-slate-200">
+          <button id="mob-lang-en-btn" type="button" class="px-3 py-1 rounded-md text-xs font-semibold bg-navy text-white">English</button>
+          <button id="mob-lang-hi-btn" type="button" class="px-3 py-1 rounded-md text-xs font-semibold text-slate-600">हिंदी</button>
+        </div>
+      </div>
+
+      <a href="#home" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface">Home</a>
+      <a href="#services" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface">Services</a>
+      <a href="#about" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface">About Us</a>
+      <a href="#articles" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface">Articles &amp; Updates</a>
+      <a href="#credentials" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface">Credentials</a>
+      <a href="#contact" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface">Contact</a>
+
+      <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button type="button" data-open-inquiry class="mobile-nav-link w-full py-3 rounded-xl bg-navy text-white font-bold text-sm text-center">
+          Request a Service
+        </button>
+        <a href="careers.html" class="w-full py-3 rounded-xl border-2 border-gold bg-gold/10 text-navy font-bold text-sm text-center inline-flex items-center justify-center gap-1.5">
+          <i data-lucide="briefcase" class="w-4 h-4 text-gold-dark"></i> Need a Job?
         </a>
       </div>
     </div>
@@ -123,193 +172,198 @@
       <div id="hero-bg" class="absolute inset-0 bg-cover bg-center opacity-25 transition-opacity duration-500"
         style="background-image: url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80');">
       </div>
-      <div class="absolute inset-0 bg-navy/75"></div>
+      <div class="absolute inset-0 bg-navy/80"></div>
 
       <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28">
         <div class="max-w-3xl">
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-gold/40 text-gold-light text-xs font-semibold uppercase tracking-wider mb-6">
             <i data-lucide="shield-check" class="w-4 h-4"></i>
-            <span data-bind="tagline">Trusted Security & Workforce Management</span>
+            <span>Trusted Corporate &amp; Domestic Workforce Partner</span>
           </div>
-          <h1 data-bind="heroHeadline" class="font-serif text-3xl sm:text-5xl lg:text-[52px] font-bold tracking-tight leading-tight text-white">
+
+          <h1 data-bind="hero_headline" class="font-display text-3xl sm:text-5xl lg:text-[52px] font-extrabold tracking-tight leading-[1.15] text-white">
             Reliable Security &amp; Complete Workforce Solutions Under One Roof.
           </h1>
-          <p data-bind="heroSubtext" class="mt-5 text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+
+          <p data-bind="hero_subtext" class="mt-5 text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
             From professional security personnel to housekeeping and domestic staffing, ANAR Security Enterprises provides dependable workforce solutions tailored to your needs.
           </p>
 
-          <div class="mt-8 flex flex-wrap gap-3.5">
+          <!-- Primary Hero Actions -->
+          <div class="mt-8 flex flex-wrap items-center gap-3.5">
+            <button type="button" data-open-inquiry class="px-6 py-3.5 rounded-xl bg-gold text-navy font-bold text-sm hover:bg-gold-light transition-colors shadow-md inline-flex items-center gap-2">
+              <span>Request a Service</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
             <a href="#services" class="px-6 py-3.5 rounded-xl bg-white/10 border border-white/25 text-white font-semibold text-sm hover:bg-white/20 transition-colors">
-              Explore Our Services
-            </a>
-            <a href="#inquiry" class="px-6 py-3.5 rounded-xl bg-gold text-navy font-bold text-sm hover:bg-gold-light transition-colors shadow-md">
-              Request a Service
+              Explore Services
             </a>
           </div>
 
-          <!-- Quick Contact Strip -->
-          <div class="mt-10 pt-6 border-t border-white/15 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs sm:text-sm text-slate-200">
+          <!-- Quick Call / WhatsApp Strip -->
+          <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs sm:text-sm text-slate-200">
             <a id="hero-call-link" href="tel:+919876543210" class="inline-flex items-center gap-2 hover:text-gold transition-colors">
-              <span class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-gold"><i data-lucide="phone" class="w-4 h-4"></i></span>
+              <i data-lucide="phone" class="w-4 h-4 text-gold"></i>
               <span data-bind="phone">+91 98765 43210</span>
             </a>
             <a id="hero-wa-link" href="https://wa.me/919876543210" target="_blank" rel="noreferrer" class="inline-flex items-center gap-2 hover:text-emerald-400 transition-colors">
-              <span class="w-8 h-8 rounded-lg bg-emerald-600/20 flex items-center justify-center text-emerald-400"><i data-lucide="message-circle" class="w-4 h-4"></i></span>
-              <span>WhatsApp Chat</span>
+              <i data-lucide="message-circle" class="w-4 h-4 text-emerald-400"></i>
+              <span>WhatsApp Support</span>
             </a>
-            <a id="hero-email-link" href="mailto:contact@anarsecurity.in" class="inline-flex items-center gap-2 hover:text-gold transition-colors">
-              <span class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-gold"><i data-lucide="mail" class="w-4 h-4"></i></span>
-              <span data-bind="email">contact@anarsecurity.in</span>
+          </div>
+
+          <!-- Subtle Careers Link -->
+          <div class="mt-7 pt-5 border-t border-white/15">
+            <a href="careers.html" class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-gold-light hover:text-white transition-colors">
+              <span>Looking for employment? Apply on our Careers Portal</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </a>
-            <div class="inline-flex items-center gap-2 text-slate-300">
-              <span class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-gold"><i data-lucide="clock" class="w-4 h-4"></i></span>
-              <span data-bind="business_hours">Mon - Sat: 9:00 AM - 7:00 PM</span>
-            </div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- 3. CUSTOMER INQUIRY FORM SECTION                                    -->
+    <!-- 3. TRUST & CONTACT STRIP                                            -->
     <!-- =================================================================== -->
-    <section id="inquiry" class="py-14 sm:py-20 bg-surface border-b border-slate-200">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-white rounded-2xl p-6 sm:p-10 border border-slate-200 shadow-sm">
-          <div class="mb-8">
-            <div class="text-xs font-bold uppercase tracking-wider text-gold mb-1.5">Quick Service Request</div>
-            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-navy">Tell Us What Service You Need</h2>
-            <p class="text-sm text-slate-600 mt-1.5">
-              Share your requirements with us. Our team will get in touch with you shortly.
-            </p>
+    <section class="bg-white border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 text-xs">
+          <a id="strip-phone-link" href="tel:+919876543210" class="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-surface transition-colors">
+            <span class="w-8 h-8 rounded-lg bg-navy/5 text-navy flex items-center justify-center shrink-0"><i data-lucide="phone" class="w-4 h-4 text-gold-dark"></i></span>
+            <div class="min-w-0">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Call Us</div>
+              <div data-bind="phone" class="font-bold text-navy truncate">+91 98765 43210</div>
+            </div>
+          </a>
+
+          <a id="strip-wa-link" href="https://wa.me/919876543210" target="_blank" rel="noreferrer" class="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-surface transition-colors">
+            <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><i data-lucide="message-circle" class="w-4 h-4"></i></span>
+            <div class="min-w-0">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">WhatsApp</div>
+              <div class="font-bold text-navy truncate">Instant Chat</div>
+            </div>
+          </a>
+
+          <a id="strip-email-link" href="mailto:info@anarsecurity.com" class="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-surface transition-colors">
+            <span class="w-8 h-8 rounded-lg bg-navy/5 text-navy flex items-center justify-center shrink-0"><i data-lucide="mail" class="w-4 h-4 text-gold-dark"></i></span>
+            <div class="min-w-0">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Email</div>
+              <div data-bind="email" class="font-bold text-navy truncate">info@anarsecurity.com</div>
+            </div>
+          </a>
+
+          <div class="flex items-center gap-2.5 p-2.5 rounded-xl">
+            <span class="w-8 h-8 rounded-lg bg-navy/5 text-navy flex items-center justify-center shrink-0"><i data-lucide="clock" class="w-4 h-4 text-gold-dark"></i></span>
+            <div class="min-w-0">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Business Hours</div>
+              <div data-bind="business_hours" class="font-bold text-navy truncate">Mon - Sat: 9:00 AM - 7:00 PM</div>
+            </div>
           </div>
 
-          <!-- Inquiry Success Confirmation -->
-          <div id="inquiry-success" class="hidden text-center py-8 bg-surface rounded-2xl p-6 border border-slate-200">
-            <div class="w-14 h-14 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-4">
-              <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+          <a id="strip-maps-link" href="https://maps.google.com/?q=Ranchi,Jharkhand" target="_blank" rel="noreferrer" class="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-surface transition-colors">
+            <span class="w-8 h-8 rounded-lg bg-navy/5 text-navy flex items-center justify-center shrink-0"><i data-lucide="map-pin" class="w-4 h-4 text-gold-dark"></i></span>
+            <div class="min-w-0">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Office Location</div>
+              <div class="font-bold text-navy truncate">View on Google Maps</div>
             </div>
-            <h3 class="text-xl font-bold text-navy mb-2">Service Request Received</h3>
-            <p class="text-sm text-slate-600 max-w-md mx-auto mb-4">
-              Thank you for contacting ANAR Security Enterprises. Our operations team will reach out to you shortly.
-            </p>
-            <div class="inline-block px-4 py-2 rounded-xl bg-navy/5 border border-navy/15 font-mono text-sm font-bold text-navy mb-6">
-              Inquiry ID: <span id="inquiry-id-display"></span>
-            </div>
-            <div class="flex flex-wrap items-center justify-center gap-3">
-              <a id="inquiry-wa-share-btn" href="#" target="_blank" rel="noreferrer" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 inline-flex items-center gap-2">
-                <i data-lucide="message-circle" class="w-4 h-4"></i> Share on WhatsApp
-              </a>
-              <button id="inquiry-reset-btn" type="button" class="px-6 py-2.5 rounded-xl bg-navy text-white text-sm font-semibold hover:bg-navy-light">
-                Submit Another Inquiry
-              </button>
-            </div>
-          </div>
-
-          <!-- Dynamic Customer Inquiry Form -->
-          <form id="customer-inquiry-form" class="space-y-5">
-            <div id="inquiry-dynamic-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-5"></div>
-            <div id="inquiry-conditional-fields" class="hidden p-4 rounded-xl bg-navy/5 border border-navy/15 grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
-            <div class="pt-2">
-              <button id="inquiry-submit-btn" type="submit" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-navy text-white font-bold text-sm hover:bg-navy-light transition-colors shadow-sm inline-flex items-center justify-center gap-2">
-                <span>Submit Service Inquiry</span>
-                <i data-lucide="arrow-right" class="w-4 h-4"></i>
-              </button>
-            </div>
-          </form>
+          </a>
         </div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- 4. ARTICLES & UPDATES SECTION (BILINGUAL EN / HI)                   -->
+    <!-- 4. OUR SERVICES SECTION                                             -->
     <!-- =================================================================== -->
-    <section id="articles" class="py-14 sm:py-20 bg-white border-b border-slate-200">
+    <section id="services" class="py-16 sm:py-20 bg-surface border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div class="max-w-2xl">
+            <div class="text-xs font-bold uppercase tracking-wider text-gold-dark mb-2">Our Core Capabilities</div>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-navy">
+              Comprehensive Security &amp; Workforce Services
+            </h2>
+            <p class="mt-2.5 text-sm sm:text-base text-slate-600">
+              Select a service below to enquire or hire trained, verified personnel for your premises.
+            </p>
+          </div>
+          <button type="button" data-open-inquiry class="self-start md:self-auto px-5 py-2.5 rounded-xl bg-navy text-white text-xs sm:text-sm font-bold hover:bg-navy-light transition-colors inline-flex items-center gap-2">
+            <span>Custom Workforce Enquiry</span>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 text-gold"></i>
+          </button>
+        </div>
+
+        <!-- Category Filter Tabs -->
+        <div id="service-tabs" class="flex flex-wrap gap-2 mb-8">
+          <button type="button" data-cat="All" class="service-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-navy text-white transition-colors">All</button>
+          <button type="button" data-cat="Security Services" class="service-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:border-navy transition-colors">Security Services</button>
+          <button type="button" data-cat="Housekeeping Services" class="service-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:border-navy transition-colors">Housekeeping Services</button>
+          <button type="button" data-cat="Domestic Staffing" class="service-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:border-navy transition-colors">Domestic Staffing</button>
+          <button type="button" data-cat="Other Services" class="service-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:border-navy transition-colors">Other Services</button>
+        </div>
+
+        <!-- Services Grid -->
+        <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 5. LATEST ARTICLES & UPDATES (BILINGUAL EN / HI)                    -->
+    <!-- =================================================================== -->
+    <section id="articles" class="py-16 sm:py-20 bg-white border-b border-slate-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
-            <div id="articles-eyebrow" class="text-xs font-bold uppercase tracking-wider text-gold mb-2">News &amp; Insights</div>
-            <h2 id="articles-heading" class="font-serif text-2xl sm:text-3xl font-bold text-navy">Latest Articles &amp; Updates</h2>
+            <div id="articles-eyebrow" class="text-xs font-bold uppercase tracking-wider text-gold-dark mb-2">News &amp; Insights</div>
+            <h2 id="articles-heading" class="font-display text-2xl sm:text-3xl font-extrabold text-navy">Latest Articles &amp; Updates</h2>
           </div>
           <div class="inline-flex items-center gap-2 text-xs text-slate-500 bg-surface px-3.5 py-2 rounded-xl border border-slate-200">
             <i data-lucide="globe" class="w-4 h-4 text-navy"></i>
-            <span>Reading in: <strong id="articles-lang-label" class="text-navy">English</strong></span>
+            <span>Language: <strong id="articles-lang-label" class="text-navy">English</strong></span>
           </div>
         </div>
+
         <div id="articles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- 5. OUR SERVICES SHOWCASE                                            -->
-    <!-- =================================================================== -->
-    <section id="services" class="py-14 sm:py-20 bg-surface border-b border-slate-200">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-2xl mx-auto mb-10">
-          <div class="text-xs font-bold uppercase tracking-wider text-gold mb-2">Our Core Capabilities</div>
-          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-navy">Comprehensive Security &amp; Workforce Solutions</h2>
-          <p class="mt-3 text-sm sm:text-base text-slate-600">
-            Trained, background-verified, and supervised personnel tailored for residential societies, corporate offices, industrial plants, and private households.
-          </p>
-        </div>
-
-        <!-- Service Category Filter Tabs -->
-        <div class="flex flex-wrap items-center justify-center gap-2 mb-10">
-          <button type="button" data-cat="All" class="service-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-navy text-white">All Services</button>
-          <button type="button" data-cat="Security Services" class="service-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:border-navy">Security Services</button>
-          <button type="button" data-cat="Housekeeping Services" class="service-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:border-navy">Housekeeping</button>
-          <button type="button" data-cat="Domestic Staffing" class="service-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:border-navy">Domestic Staffing</button>
-          <button type="button" data-cat="Office & Support" class="service-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:border-navy">Office &amp; Support</button>
-        </div>
-
-        <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
       </div>
     </section>
 
     <!-- =================================================================== -->
     <!-- 6. ABOUT US SECTION                                                 -->
     <!-- =================================================================== -->
-    <section id="about" class="py-14 sm:py-20 bg-white border-b border-slate-200">
+    <section id="about" class="py-16 sm:py-20 bg-surface border-b border-slate-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
-          <div>
-            <div class="text-xs font-bold uppercase tracking-wider text-gold mb-2">About Us</div>
-            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-navy mb-4">
-              Built on Discipline, Integrity &amp; Operational Excellence
-            </h2>
-            <p id="about-intro" class="text-slate-600 text-sm sm:text-base leading-relaxed mb-4"></p>
-            <p id="about-history" class="text-slate-600 text-sm leading-relaxed mb-6"></p>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
-              <div class="p-4 rounded-xl bg-surface border border-slate-200">
-                <h3 class="font-bold text-sm text-navy mb-1.5">Our Mission</h3>
-                <p id="about-mission" class="text-xs text-slate-600 leading-relaxed"></p>
-              </div>
-              <div class="p-4 rounded-xl bg-surface border border-slate-200">
-                <h3 class="font-bold text-sm text-navy mb-1.5">Our Vision</h3>
-                <p id="about-vision" class="text-xs text-slate-600 leading-relaxed"></p>
-              </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div class="lg:col-span-7 space-y-5">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-gold-dark mb-2">About Us</div>
+              <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-navy">
+                Built on Discipline, Integrity &amp; Operational Reliability
+              </h2>
             </div>
+            <p id="about-intro" class="text-sm sm:text-base text-slate-600 leading-relaxed"></p>
+            <p id="about-history" class="text-sm text-slate-600 leading-relaxed hidden"></p>
 
-            <div class="p-4 rounded-xl bg-navy text-white">
-              <div class="text-xs font-bold uppercase tracking-wider text-gold mb-2">Core Values</div>
+            <div class="pt-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-navy mb-2.5">Core Values</div>
               <div id="about-values" class="flex flex-wrap gap-2"></div>
             </div>
           </div>
 
-          <div class="space-y-6">
-            <div class="bg-surface rounded-2xl p-6 border border-slate-200">
-              <h3 class="font-bold text-base text-navy mb-3 flex items-center gap-2">
-                <i data-lucide="award" class="w-5 h-5 text-gold"></i> Why Choose Us
-              </h3>
-              <ul id="about-why" class="space-y-2.5 text-sm text-slate-700"></ul>
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
+              <div class="w-10 h-10 rounded-xl bg-navy text-gold flex items-center justify-center mb-3">
+                <i data-lucide="target" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-display font-bold text-base text-navy mb-1.5">Our Mission</h3>
+              <p id="about-mission" class="text-sm text-slate-600 leading-relaxed"></p>
             </div>
 
-            <div class="bg-surface rounded-2xl p-6 border border-slate-200">
-              <h3 class="font-bold text-base text-navy mb-3 flex items-center gap-2">
-                <i data-lucide="shield-check" class="w-5 h-5 text-gold"></i> Professional Standards
-              </h3>
-              <ul id="about-standards" class="space-y-2.5 text-sm text-slate-700"></ul>
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
+              <div class="w-10 h-10 rounded-xl bg-navy text-gold flex items-center justify-center mb-3">
+                <i data-lucide="eye" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-display font-bold text-base text-navy mb-1.5">Our Vision</h3>
+              <p id="about-vision" class="text-sm text-slate-600 leading-relaxed"></p>
             </div>
           </div>
         </div>
@@ -319,252 +373,94 @@
     <!-- =================================================================== -->
     <!-- 7. OUR CERTIFICATIONS & CREDENTIALS                                 -->
     <!-- =================================================================== -->
-    <section id="certificates" class="py-14 sm:py-20 bg-surface border-b border-slate-200">
+    <section id="credentials" class="py-16 sm:py-20 bg-white border-b border-slate-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="mb-10">
-          <div class="text-xs font-bold uppercase tracking-wider text-gold mb-2">Verified Documentation</div>
-          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-navy">Our Certifications &amp; Credentials</h2>
-          <p class="text-sm text-slate-600 mt-1">Official public credentials and verified compliance documentation.</p>
+          <div class="text-xs font-bold uppercase tracking-wider text-gold-dark mb-2">Verified Documentation</div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-navy">Our Certifications &amp; Credentials</h2>
+          <p class="text-sm text-slate-600 mt-1.5">Official public credentials and compliance documentation approved for display.</p>
         </div>
+
         <div id="certificates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- 8. CAREERS & JOB APPLICATION SECTION                                -->
-    <!-- =================================================================== -->
-    <section id="careers" class="py-14 sm:py-20 bg-white border-b border-slate-200">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-10">
-          <div class="text-xs font-bold uppercase tracking-wider text-gold mb-2">Careers</div>
-          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-navy">Build Your Career with ANAR Security Enterprises</h2>
-          <p class="text-sm sm:text-base text-slate-600 mt-2 max-w-2xl mx-auto">
-            Join our growing workforce and explore employment opportunities across security, housekeeping, domestic services, and facility management.
-          </p>
-        </div>
-
-        <div class="bg-surface rounded-2xl p-6 sm:p-10 border border-slate-200">
-          <!-- Job Success Card -->
-          <div id="job-success" class="hidden text-center py-8 bg-white rounded-2xl p-6 border border-slate-200">
-            <div class="w-14 h-14 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-4">
-              <i data-lucide="check-circle-2" class="w-8 h-8"></i>
-            </div>
-            <h3 class="text-xl font-bold text-navy mb-2">Job Application Submitted</h3>
-            <p class="text-sm text-slate-600 max-w-md mx-auto mb-4">
-              Thank you for applying. Our recruitment team will review your profile and contact you if shortlisted.
-            </p>
-            <div class="inline-block px-4 py-2 rounded-xl bg-navy/5 border border-navy/15 font-mono text-sm font-bold text-navy mb-6">
-              Application ID: <span id="job-id-display"></span>
-            </div>
-            <div>
-              <button id="job-reset-btn" type="button" class="px-6 py-2.5 rounded-xl bg-navy text-white text-sm font-semibold hover:bg-navy-light">
-                Submit Another Application
-              </button>
-            </div>
-          </div>
-
-          <form id="job-application-form" class="space-y-8">
-            <div id="job-error" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm"></div>
-
-            <!-- Personal Info -->
-            <div>
-              <h3 class="text-base font-bold text-navy pb-2 border-b border-slate-200 mb-4">Personal Information</h3>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
-                  <input name="fullName" required type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Father's / Guardian's Name *</label>
-                  <input name="guardianName" required type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Date of Birth *</label>
-                  <input name="dob" required type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Gender (Optional)</label>
-                  <select name="gender" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm">
-                    <option value="">-- Select --</option>
-                    <option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number *</label>
-                  <input name="mobile" required type="tel" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp Number</label>
-                  <input name="whatsapp" type="tel" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
-                  <input name="email" type="email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Current Address *</label>
-                  <input name="address" required type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">City *</label>
-                  <input name="city" required type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">District *</label>
-                  <input name="district" required type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">State *</label>
-                  <input name="state" required type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">PIN Code *</label>
-                  <input name="pincode" required type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
-                </div>
-              </div>
-            </div>
-
-            <!-- Employment Preferences -->
-            <div>
-              <h3 class="text-base font-bold text-navy pb-2 border-b border-slate-200 mb-4">Employment Preferences</h3>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Position Applying For *</label>
-                  <select name="position" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm">
-                    <option value="">-- Select Position --</option>
-                    <option>Security Guard</option><option>Housekeeping Staff</option><option>Maid</option>
-                    <option>Cook</option><option>Driver</option><option>Office Helper</option>
-                    <option>Supervisor</option><option>Receptionist</option><option>Caretaker</option><option>Other</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Preferred Work Location *</label>
-                  <input name="preferredLocation" required type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Previous Work Experience</label>
-                  <input name="prevExperience" type="text" placeholder="e.g., 2 years at Residential Society" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Years of Experience *</label>
-                  <input name="yearsExperience" required type="number" min="0" value="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Expected Monthly Salary (INR)</label>
-                  <input name="expectedSalary" type="text" placeholder="e.g., 14,000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Availability / Joining Date *</label>
-                  <input name="joiningDate" required type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
-                </div>
-                <div class="sm:col-span-2">
-                  <label class="block text-xs font-semibold text-slate-700 mb-1">Preferred Employment Type *</label>
-                  <select name="employmentType" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm">
-                    <option>Full-Time</option><option>Part-Time</option><option>Contract</option><option>Shift-Based</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <!-- Shift Duration Selector -->
-            <div>
-              <h3 class="text-base font-bold text-navy pb-2 border-b border-slate-200 mb-3">Preferred Working Hours / Shift Duration</h3>
-              <p class="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4">
-                <strong>Disclaimer:</strong> This selection indicates your preferred availability only and is not a guaranteed work schedule. Actual shifts depend on the assigned position, client requirements, and employment terms.
-              </p>
-              <input type="hidden" name="preferredShift" id="preferred-shift-input" value="8 Hours" />
-              <div id="shift-buttons" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
-            </div>
-
-            <!-- Document Uploads -->
-            <div>
-              <h3 class="text-base font-bold text-navy pb-2 border-b border-slate-200 mb-2">Document Uploads</h3>
-              <p class="text-xs text-slate-500 mb-4">
-                Accepted formats: PDF, JPG, PNG (Max 5MB each). Please do <strong>not</strong> upload Aadhaar cards or highly sensitive personal IDs.
-              </p>
-              <div id="doc-upload-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
-              <!-- Upload Progress Bar -->
-              <div id="job-upload-progress-wrap" class="hidden mt-4">
-                <div class="flex justify-between text-xs font-semibold text-navy mb-1">
-                  <span id="job-upload-progress-label">Uploading documents...</span>
-                  <span id="job-upload-progress-pct">0%</span>
-                </div>
-                <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
-                  <div id="job-upload-progress-bar" class="h-full bg-gold transition-all duration-300" style="width: 0%"></div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Dynamic Custom Job Form Fields (from Supabase form_definitions) -->
-            <div id="job-custom-fields-wrap" class="hidden">
-              <h3 class="text-base font-bold text-navy pb-2 border-b border-slate-200 mb-4">Additional Information</h3>
-              <div id="job-custom-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
-            </div>
-
-            <button id="job-submit-btn" type="submit" class="w-full py-3.5 rounded-xl bg-navy text-white font-bold text-sm hover:bg-navy-light transition-colors shadow-sm">
-              Submit Job Application
-            </button>
-          </form>
-        </div>
       </div>
     </section>
   </main>
 
   <!-- ===================================================================== -->
-  <!-- 9. CONTACT & FOOTER SECTION                                           -->
+  <!-- 8. CONTACT & CORPORATE FOOTER                                         -->
   <!-- ===================================================================== -->
-  <footer id="contact" class="bg-navy text-slate-300 pt-14 pb-8">
+  <footer id="contact" class="bg-navy text-slate-300 pt-16 pb-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
-        <div>
-          <div class="flex items-center gap-2.5 mb-4">
-            <i data-lucide="shield-check" class="w-7 h-7 text-gold"></i>
-            <span data-bind="companyName" class="font-bold text-lg text-white">ANAR Security Enterprises</span>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+        <!-- Company Info -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/10 border border-gold/40 text-gold flex items-center justify-center font-display font-bold">
+              <i data-lucide="shield-check" class="w-5 h-5"></i>
+            </div>
+            <span data-bind="company_name" class="font-display font-bold text-lg text-white">ANAR Security Enterprises</span>
           </div>
-          <p data-bind="heroSubtext" class="text-xs text-slate-400 leading-relaxed mb-5"></p>
-          <div id="footer-socials" class="flex items-center gap-2.5"></div>
+          <p data-bind="hero_subtext" class="text-xs text-slate-400 leading-relaxed"></p>
+          <div class="flex flex-wrap gap-2.5 pt-1">
+            <button type="button" data-open-inquiry class="px-4 py-2.5 rounded-xl bg-gold text-navy font-bold text-xs hover:bg-gold-light transition-colors">
+              Request a Service
+            </button>
+            <a href="careers.html" class="px-4 py-2.5 rounded-xl border border-white/25 text-white font-semibold text-xs hover:bg-white/10 transition-colors">
+              Need a Job?
+            </a>
+          </div>
+          <div id="footer-socials" class="flex items-center gap-2 pt-2"></div>
         </div>
 
-        <div>
-          <h4 class="font-bold text-white text-sm mb-4">Quick Links</h4>
+        <!-- Navigation -->
+        <div class="lg:col-span-3">
+          <h4 class="font-display font-bold text-white text-sm mb-4">Quick Links</h4>
           <ul class="space-y-2.5 text-xs">
-            <li><a href="#about" class="hover:text-gold transition-colors">About ANAR</a></li>
+            <li><a href="#home" class="hover:text-gold transition-colors">Home</a></li>
             <li><a href="#services" class="hover:text-gold transition-colors">Our Services</a></li>
-            <li><a href="#careers" class="hover:text-gold transition-colors">Careers</a></li>
-            <li><a href="#articles" class="hover:text-gold transition-colors">Latest Articles</a></li>
-            <li><a href="#contact" class="hover:text-gold transition-colors">Contact Us</a></li>
+            <li><a href="#about" class="hover:text-gold transition-colors">About Us</a></li>
+            <li><a href="#articles" class="hover:text-gold transition-colors">Articles &amp; Updates</a></li>
+            <li><a href="#credentials" class="hover:text-gold transition-colors">Certifications</a></li>
+            <li><a href="careers.html" class="text-gold-light font-semibold hover:text-white transition-colors">Careers Portal &rarr;</a></li>
           </ul>
         </div>
 
-        <div class="lg:col-span-2">
-          <h4 class="font-bold text-white text-sm mb-4">Contact Information</h4>
+        <!-- Contact Details -->
+        <div class="lg:col-span-5">
+          <h4 class="font-display font-bold text-white text-sm mb-4">Contact Information</h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            <a id="footer-phone-link" href="tel:+919876543210" class="flex items-start gap-2.5 hover:text-gold">
+            <a id="footer-phone-link" href="tel:+919876543210" class="flex items-start gap-2.5 hover:text-gold transition-colors">
               <i data-lucide="phone" class="w-4 h-4 text-gold shrink-0 mt-0.5"></i>
               <div><div class="font-semibold text-white">Phone</div><div data-bind="phone">+91 98765 43210</div></div>
             </a>
-            <a id="footer-wa-link" href="https://wa.me/919876543210" target="_blank" rel="noreferrer" class="flex items-start gap-2.5 hover:text-emerald-400">
+            <a id="footer-wa-link" href="https://wa.me/919876543210" target="_blank" rel="noreferrer" class="flex items-start gap-2.5 hover:text-emerald-400 transition-colors">
               <i data-lucide="message-circle" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
               <div><div class="font-semibold text-white">WhatsApp</div><div>Chat with our team</div></div>
             </a>
-            <a id="footer-email-link" href="mailto:contact@anarsecurity.in" class="flex items-start gap-2.5 hover:text-gold">
+            <a id="footer-email-link" href="mailto:info@anarsecurity.com" class="flex items-start gap-2.5 hover:text-gold transition-colors">
               <i data-lucide="mail" class="w-4 h-4 text-gold shrink-0 mt-0.5"></i>
-              <div><div class="font-semibold text-white">Email</div><div data-bind="email">contact@anarsecurity.in</div></div>
+              <div><div class="font-semibold text-white">Email</div><div data-bind="email">info@anarsecurity.com</div></div>
             </a>
-            <a id="footer-maps-link" href="https://maps.google.com" target="_blank" rel="noreferrer" class="flex items-start gap-2.5 hover:text-gold">
-              <i data-lucide="map-pin" class="w-4 h-4 text-gold shrink-0 mt-0.5"></i>
-              <div><div class="font-semibold text-white">Office Address (Map)</div><div data-bind="address">Corporate Plaza, Ranchi, Jharkhand</div></div>
-            </a>
-            <div class="flex items-start gap-2.5 sm:col-span-2">
+            <div class="flex items-start gap-2.5">
               <i data-lucide="clock" class="w-4 h-4 text-gold shrink-0 mt-0.5"></i>
               <div><div class="font-semibold text-white">Business Hours</div><div data-bind="business_hours">Mon - Sat: 9:00 AM - 7:00 PM</div></div>
+            </div>
+            <div class="sm:col-span-2 flex items-start gap-2.5">
+              <i data-lucide="map-pin" class="w-4 h-4 text-gold shrink-0 mt-0.5"></i>
+              <div>
+                <div class="font-semibold text-white">Office Address</div>
+                <div data-bind="address" class="mb-2">Ranchi, Jharkhand, India</div>
+                <a id="footer-maps-link" href="https://maps.google.com/?q=Ranchi,Jharkhand" target="_blank" rel="noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-gold hover:text-navy text-xs font-semibold transition-colors">
+                  <i data-lucide="navigation" class="w-3.5 h-3.5"></i> Open in Google Maps
+                </a>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
       <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
-        <div>&copy; <span id="footer-year"></span> <span data-bind="companyName">ANAR Security Enterprises</span>. All rights reserved.</div>
+        <div id="footer-copyright">&copy; 2026 ANAR Security Enterprises. All rights reserved.</div>
         <div class="flex items-center gap-5">
           <button type="button" id="open-privacy-btn" class="hover:text-gold transition-colors">Privacy Policy</button>
           <button type="button" id="open-terms-btn" class="hover:text-gold transition-colors">Terms &amp; Conditions</button>
@@ -575,860 +471,1028 @@
 
   <!-- Floating WhatsApp Quick-Chat Button -->
   <a id="floating-wa-btn" href="https://wa.me/919876543210" target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"
-    class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-emerald-600 text-white shadow-xl hover:bg-emerald-700 flex items-center justify-center transition-transform hover:scale-105">
-    <i data-lucide="message-circle" class="w-7 h-7"></i>
+    class="fixed bottom-5 right-5 z-30 w-13 h-13 p-3.5 rounded-full bg-emerald-600 text-white shadow-xl hover:bg-emerald-700 flex items-center justify-center transition-transform hover:scale-105">
+    <i data-lucide="message-circle" class="w-6 h-6"></i>
   </a>
 
-  <!-- Generic Reusable Modal (Articles, Certificates, Legal) -->
-  <div id="app-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
-      <div class="sticky top-0 bg-white px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4 z-10">
-        <h3 id="modal-title" class="font-bold text-lg text-navy truncate"></h3>
-        <button id="modal-close-btn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+  <!-- ===================================================================== -->
+  <!-- ANIMATED CUSTOMER INQUIRY MODAL                                       -->
+  <!-- ===================================================================== -->
+  <div id="inquiry-modal" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="inquiry-modal-title">
+    <div class="modal-card bg-white rounded-t-2xl sm:rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-navy text-white flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-gold-light">Service Enquiry</div>
+          <h3 id="inquiry-modal-title" class="font-display font-bold text-lg sm:text-xl leading-tight">Tell Us What Service You Need</h3>
+        </div>
+        <button id="inquiry-modal-close" type="button" aria-label="Close modal" class="p-2 rounded-xl hover:bg-white/10 text-slate-300 hover:text-white transition-colors">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <div id="modal-body" class="p-6"></div>
+
+      <!-- Modal Body -->
+      <div class="p-5 sm:p-6 overflow-y-auto flex-1">
+        <!-- Error Banner -->
+        <div id="inquiry-error-banner" class="hidden mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-medium flex items-start gap-2">
+          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+          <span id="inquiry-error-text"></span>
+        </div>
+
+        <!-- Inquiry Form -->
+        <form id="inquiry-form" class="space-y-4" novalidate>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="inq-full-name" class="block text-xs font-semibold text-slate-700 mb-1">Full Name <span class="text-red-500">*</span></label>
+              <input id="inq-full-name" name="full_name" type="text" required placeholder="Enter your full name"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+            </div>
+            <div>
+              <label for="inq-mobile" class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number <span class="text-red-500">*</span></label>
+              <input id="inq-mobile" name="mobile" type="tel" required placeholder="10-digit mobile number"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+            </div>
+            <div>
+              <label for="inq-email" class="block text-xs font-semibold text-slate-700 mb-1">Email Address <span class="text-slate-400 font-normal">(Optional)</span></label>
+              <input id="inq-email" name="email" type="email" placeholder="name@company.com"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+            </div>
+            <div>
+              <label for="inq-city" class="block text-xs font-semibold text-slate-700 mb-1">City <span class="text-red-500">*</span></label>
+              <input id="inq-city" name="city" type="text" required placeholder="e.g., Ranchi"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="inq-location" class="block text-xs font-semibold text-slate-700 mb-1">Location / Area <span class="text-red-500">*</span></label>
+              <input id="inq-location" name="location_area" type="text" required placeholder="Colony, Sector, Building, or Landmark"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+            </div>
+
+            <!-- Grouped Service Required Dropdown -->
+            <div class="sm:col-span-2">
+              <label for="inq-service" class="block text-xs font-semibold text-slate-700 mb-1">Service Required <span class="text-red-500">*</span></label>
+              <select id="inq-service" name="service_required" required
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-navy">
+                <option value="">-- Select a Service --</option>
+                <optgroup label="Security Services">
+                  <option value="Security Guards">Security Guards</option>
+                  <option value="Armed Security Personnel">Armed Security Personnel (subject to licensing)</option>
+                  <option value="Unarmed Security Guards">Unarmed Security Guards</option>
+                  <option value="Residential Security">Residential Security</option>
+                  <option value="Commercial Security">Commercial Security</option>
+                  <option value="Event Security">Event Security</option>
+                  <option value="Office Security">Office Security</option>
+                  <option value="Industrial Security">Industrial Security</option>
+                  <option value="Society Security">Society Security</option>
+                </optgroup>
+                <optgroup label="Housekeeping Services">
+                  <option value="Housekeeping Staff">Housekeeping Staff</option>
+                  <option value="Office Housekeeping">Office Housekeeping</option>
+                  <option value="Residential Housekeeping">Residential Housekeeping</option>
+                  <option value="Commercial Cleaning Staff">Commercial Cleaning Staff</option>
+                  <option value="Deep Cleaning">Deep Cleaning</option>
+                  <option value="Facility Management">Facility Management</option>
+                  <option value="Cleaning Supervisors">Cleaning Supervisors</option>
+                  <option value="Pantry Staff">Pantry Staff</option>
+                </optgroup>
+                <optgroup label="Domestic Staffing">
+                  <option value="Maids">Maids</option>
+                  <option value="Cooks">Cooks</option>
+                  <option value="Drivers">Drivers</option>
+                  <option value="Babysitters">Babysitters</option>
+                  <option value="Caretakers">Caretakers</option>
+                  <option value="Household Helpers">Household Helpers</option>
+                  <option value="Elderly Care Assistance">Elderly Care Assistance</option>
+                </optgroup>
+                <optgroup label="Other Services">
+                  <option value="Office Support Staff">Office Support Staff</option>
+                  <option value="Receptionists">Receptionists</option>
+                  <option value="Supervisors">Supervisors</option>
+                  <option value="Helpers">Helpers</option>
+                  <option value="Other / Custom Requirement">Other / Custom Requirement</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <!-- Dynamic Conditional Fields Container -->
+            <div id="inq-conditional-box" class="hidden sm:col-span-2 p-4 rounded-xl bg-navy/5 border border-navy/15 grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+            <div>
+              <label for="inq-personnel" class="block text-xs font-semibold text-slate-700 mb-1">Number of Personnel</label>
+              <input id="inq-personnel" name="personnel_count" type="number" min="1" value="1"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+            </div>
+            <div>
+              <label for="inq-start-date" class="block text-xs font-semibold text-slate-700 mb-1">Required Start Date</label>
+              <input id="inq-start-date" name="start_date" type="date"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="inq-duration" class="block text-xs font-semibold text-slate-700 mb-1">Duration of Service</label>
+              <select id="inq-duration" name="duration"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-navy">
+                <option value="One-Time / Event">One-Time / Event</option>
+                <option value="1–3 Months">1–3 Months</option>
+                <option value="6 Months">6 Months</option>
+                <option value="Annual Contract">Annual Contract</option>
+                <option value="Ongoing / Permanent" selected>Ongoing / Permanent</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Dynamic Admin-Configured Fields (from form_definitions) -->
+          <div id="inq-admin-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1"></div>
+
+          <div>
+            <label for="inq-notes" class="block text-xs font-semibold text-slate-700 mb-1">Additional Requirements</label>
+            <textarea id="inq-notes" name="additional_requirements" rows="3" placeholder="Share any specific shift timings, site details, or instructions..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy"></textarea>
+          </div>
+
+          <div class="pt-2 flex flex-col sm:flex-row gap-2.5 sm:justify-end">
+            <button type="button" id="inq-cancel-btn" class="px-5 py-3 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50">
+              Cancel
+            </button>
+            <button type="submit" id="inq-submit-btn" class="px-6 py-3 rounded-xl bg-navy text-white font-bold text-sm hover:bg-navy-light transition-colors inline-flex items-center justify-center gap-2">
+              <span>Submit Service Enquiry</span>
+              <i data-lucide="send" class="w-4 h-4 text-gold"></i>
+            </button>
+          </div>
+        </form>
+
+        <!-- Confirmation View (Shown after successful submission) -->
+        <div id="inquiry-confirmation" class="hidden text-center py-4 space-y-5">
+          <div class="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+            <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+          </div>
+          <div>
+            <h4 class="font-display text-xl font-bold text-navy">Enquiry Submitted Successfully</h4>
+            <p class="text-sm text-slate-600 mt-1 max-w-md mx-auto">
+              Thank you for contacting ANAR Security Enterprises. Our operations team will reach out to you shortly.
+            </p>
+          </div>
+          <div class="inline-block px-4 py-2 rounded-xl bg-navy/5 border border-navy/15 font-mono text-sm font-bold text-navy">
+            Inquiry ID: <span id="conf-inquiry-id"></span>
+          </div>
+          <div id="conf-summary" class="text-left bg-surface rounded-xl p-4 border border-slate-200 text-xs space-y-1.5 max-w-md mx-auto"></div>
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+            <a id="conf-wa-btn" href="#" target="_blank" rel="noreferrer" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 inline-flex items-center justify-center gap-2">
+              <i data-lucide="message-circle" class="w-4 h-4"></i> Send Details on WhatsApp
+            </a>
+            <button id="conf-done-btn" type="button" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-navy text-white font-semibold text-sm hover:bg-navy-light">
+              Done / Submit Another
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- FIREBASE v11 MODULAR SDK & APPLICATION LOGIC                          -->
+  <!-- REUSABLE READER / LIGHTBOX MODAL (Articles, Certificates, Legal)      -->
   <!-- ===================================================================== -->
-  <!-- SUPABASE JS v2 CLIENT & APPLICATION LOGIC                             -->
+  <div id="reader-modal" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="modal-card bg-white rounded-t-2xl sm:rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-white shrink-0">
+        <h3 id="reader-modal-title" class="font-display font-bold text-base sm:text-lg text-navy truncate"></h3>
+        <button id="reader-modal-close" type="button" aria-label="Close" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="reader-modal-body" class="p-6 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT (SUPABASE + MODALS + BILINGUAL CONTENT)        -->
   <!-- ===================================================================== -->
   <script>
     (function () {
       // ---------------------------------------------------------------------
-      // 1. SUPABASE CONFIGURATION
+      // 1. SUPABASE CLIENT INITIALIZATION
       // ---------------------------------------------------------------------
-      const SUPABASE_URL = "https://khunrholwhzjqaodsuov.supabase.co";
-      const SUPABASE_ANON_KEY = "sb_publishable_x7rWv2DSjj8XVEIPQBGILw_uLubytGz";
-      const supabaseClient = window.supabase
-        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-        : null;
+      const SUPABASE_URL = 'https://khunrholwhzjqaodsuov.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_x7rWv2DSjj8XVEIPQBGILw_uLubytGz';
+      const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
       // ---------------------------------------------------------------------
-      // 2. FALLBACK DEFAULT DATA (Overridden dynamically by Supabase)
+      // 2. CORPORATE FALLBACK DATA (Overridden by Live Supabase Records)
       // ---------------------------------------------------------------------
       const DEFAULT_SETTINGS = {
-        company_name: "ANAR Security Enterprises",
-        tagline: "Trusted Corporate & Domestic Workforce Partner",
-        logo_url: "",
-        phone: "+91 98765 43210",
-        whatsapp: "919876543210",
-        email: "contact@anarsecurity.in",
-        address: "2nd Floor, Corporate Plaza, Main Road, Ranchi, Jharkhand - 834001",
-        business_hours: "Mon - Sat: 9:00 AM - 7:00 PM | 24/7 Operations Desk",
-        google_maps_url: "https://maps.google.com/?q=Ranchi,Jharkhand",
-        social_links: { facebook: "", instagram: "", linkedin: "", twitter: "" },
-        hero_headline: "Reliable Security & Complete Workforce Solutions Under One Roof.",
-        hero_subtext: "From professional security personnel to housekeeping and domestic staffing, ANAR Security Enterprises provides dependable workforce solutions tailored to your needs.",
-        hero_image_url: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80",
-        about_intro: "ANAR Security Enterprises is a professionally managed security, housekeeping, and staffing organization committed to delivering disciplined, background-verified, and reliable personnel to residential communities, corporate offices, industrial facilities, and households.",
-        about_history: "Founded with a clear focus on accountability and workforce discipline, we combine structured onboarding, regular site supervision, and responsive client support to ensure consistent service quality.",
-        mission: "To safeguard premises and elevate everyday living and working environments through trained, trustworthy, and responsive workforce solutions.",
-        vision: "To be the most respected regional partner for integrated security and facility staffing, recognized for operational integrity and client satisfaction.",
-        values_list: ["Discipline", "Integrity", "Vigilance", "Reliability", "Respect for People"],
-        why_choose_us: [
-          "Thoroughly vetted and background-checked personnel",
-          "Structured shift supervision and rapid replacement support",
-          "Tailored staffing plans for residential, commercial, and industrial sites",
-          "Transparent communication and dedicated client coordination",
-        ],
-        standards: [
-          "Strict adherence to site-specific security and hygiene protocols",
-          "Neat uniforms, punctual shift handovers, and courteous conduct",
-          "Regular refresher briefings on safety and emergency escalation",
-        ],
+        company_name: 'ANAR Security Enterprises',
+        logo_url: '',
+        hero_headline: 'Reliable Security & Complete Workforce Solutions Under One Roof.',
+        hero_subtext: 'From professional security personnel to housekeeping and domestic staffing, ANAR Security Enterprises provides dependable workforce solutions tailored to your needs.',
+        hero_image_url: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80',
+        phone: '+91 98765 43210',
+        whatsapp: '919876543210',
+        email: 'info@anarsecurity.com',
+        address: 'Ranchi, Jharkhand, India',
+        business_hours: 'Mon - Sat: 9:00 AM - 7:00 PM',
+        maps_url: 'https://maps.google.com/?q=Ranchi,Jharkhand',
+        facebook_url: '',
+        instagram_url: '',
+        linkedin_url: '',
+        about_intro: 'ANAR Security Enterprises is a professionally managed provider of trained security personnel, commercial and residential housekeeping teams, and dependable domestic staffing.',
+        about_history: '',
+        about_mission: 'To deliver disciplined, verified, and responsive workforce solutions that protect people, property, and peace of mind.',
+        about_vision: 'To be the most trusted regional leader in integrated security and facility staffing.',
+        about_values: 'Integrity, Vigilance, Discipline, Reliability, Client-First Service',
+        footer_text: '© 2026 ANAR Security Enterprises. All rights reserved.',
       };
 
-      const SERVICE_DROPDOWN_GROUPS = [
-        { label: "Security Services", items: ["Security Guards", "Armed Security Personnel (subject to applicable licensing and legal requirements)", "Unarmed Security Guards", "Residential Security", "Commercial Security", "Event Security", "Office Security", "Industrial Security", "Society Security"] },
-        { label: "Housekeeping Services", items: ["Housekeeping Staff", "Office Housekeeping", "Residential Housekeeping", "Commercial Cleaning Staff", "Deep Cleaning", "Facility Management", "Cleaning Supervisors", "Pantry Staff"] },
-        { label: "Domestic Staffing", items: ["Maids", "Cooks", "Drivers", "Babysitters", "Caretakers", "Household Helpers", "Elderly Care Assistance", "Other Domestic Staff"] },
-        { label: "Other Services", items: ["Office Support Staff", "Receptionists", "Supervisors", "Helpers", "Custom Workforce Requirements"] },
-      ];
-
       const DEFAULT_SERVICES = [
-        { id: "svc-1", category: "Security Services", title: "Residential & Society Security", description: "Trained 24/7 gatekeepers, visitor log management, and night-shift perimeter patrols for housing societies and gated communities.", icon: "shield-check" },
-        { id: "svc-2", category: "Security Services", title: "Commercial & Industrial Security", description: "Vigilant access control, asset protection, and shift-supervised security guards for offices, warehouses, and plants.", icon: "building-2" },
-        { id: "svc-3", category: "Housekeeping Services", title: "Office & Commercial Housekeeping", description: "Systematic daily sanitization, workstation upkeep, pantry support, and facility hygiene management.", icon: "sparkles" },
-        { id: "svc-4", category: "Housekeeping Services", title: "Deep Cleaning & Facility Care", description: "Scheduled deep cleaning and floor care for corporate premises, clinics, showrooms, and residences.", icon: "spray-can" },
-        { id: "svc-5", category: "Domestic Staffing", title: "Maids, Cooks & Caretakers", description: "Dependable, verified domestic staff including housemaids, homestyle cooks, babysitters, and elderly care assistants.", icon: "users" },
-        { id: "svc-6", category: "Domestic Staffing", title: "Experienced Private Drivers", description: "Courteous, licensed drivers for personal and corporate vehicles across daily commutes and outstation travel.", icon: "car" },
-        { id: "svc-7", category: "Office & Support", title: "Office Support & Receptionists", description: "Presentable front-desk receptionists, office helpers, and floor supervisors to keep daily operations running smoothly.", icon: "briefcase" },
+        { id: 's1', category: 'Security Services', title: 'Security Guards', description: 'Trained, uniformed, and background-verified security guards for round-the-clock vigilance at residential societies, offices, and commercial gates.', image_url: '' },
+        { id: 's2', category: 'Security Services', title: 'Industrial & Commercial Security', description: 'Structured access control, material gate-pass verification, and perimeter patrolling for factories, warehouses, and corporate parks.', image_url: '' },
+        { id: 's3', category: 'Housekeeping Services', title: 'Office Housekeeping', description: 'Systematic daily sanitization, workstation upkeep, washroom hygiene, and pantry support for corporate offices and clinics.', image_url: '' },
+        { id: 's4', category: 'Housekeeping Services', title: 'Deep Cleaning & Facility Management', description: 'Scheduled deep cleaning, floor care, and supervised housekeeping teams for commercial complexes and residential societies.', image_url: '' },
+        { id: 's5', category: 'Domestic Staffing', title: 'Maids, Cooks & Caretakers', description: 'Dependable, screened domestic staff including housemaids, homestyle cooks, babysitters, and elderly care assistants.', image_url: '' },
+        { id: 's6', category: 'Domestic Staffing', title: 'Drivers', description: 'Courteous, licensed private and corporate drivers experienced with manual and automatic vehicles for daily and outstation duties.', image_url: '' },
+        { id: 's7', category: 'Other Services', title: 'Office Support Staff & Receptionists', description: 'Presentable front-desk receptionists, office helpers, and floor supervisors to keep daily business operations running smoothly.', image_url: '' },
       ];
 
       const DEFAULT_ARTICLES = [
         {
-          id: "art-1",
-          category: "Security Awareness",
-          published_at: "2026-12-05",
-          status: "published",
-          cover_image: "https://images.unsplash.com/photo-1582139329536-e7284fece509?auto=format&fit=crop&w=900&q=80",
-          title_en: "5 Essential Night-Shift Security Protocols for Residential Societies",
-          summary_en: "How structured visitor verification, hourly patrols, and clear escalation protocols keep residential communities safe after sunset.",
-          content_en: "Maintaining a secure residential complex after sunset requires structured vigilance and clear operational discipline.\n\nKey protocols we train every security guard to follow include:\n- Strict visitor and delivery verification at the main gate with register logs.\n- Scheduled perimeter patrols covering parking zones and blind spots.\n- Immediate escalation procedures for unauthorized entry or emergencies.\n- Regular coordination with society management for lighting and CCTV checks.",
-          title_hi: "आवासीय सोसायटियों के लिए 5 आवश्यक नाइट-शिफ्ट सुरक्षा प्रोटोकॉल",
-          summary_hi: "सूर्यास्त के बाद आवासीय परिसरों को सुरक्षित रखने के लिए आगंतुक सत्यापन, नियमित गश्त और त्वरित कार्रवाई के प्रमुख नियम।",
-          content_hi: "सूर्यास्त के बाद किसी आवासीय परिसर को सुरक्षित बनाए रखने के लिए सुव्यवस्थित सतर्कता और अनुशासन की आवश्यकता होती है।\n\nप्रमुख सुरक्षा प्रोटोकॉल:\n- मुख्य द्वार पर आगंतुकों और डिलीवरी कर्मियों का सख्त सत्यापन।\n- पार्किंग क्षेत्र और कम रोशनी वाले हिस्सों में नियमित गश्त।\n- आपातकालीन स्थिति में त्वरित सूचना और कार्रवाई।\n- सीसीटीवी और प्रकाश व्यवस्था की नियमित जांच।",
+          id: 'demo-art-1',
+          category: 'Security Awareness',
+          publish_date: '2026-12-05',
+          title_en: '5 Essential Night-Shift Security Protocols for Residential Societies',
+          summary_en: 'How structured visitor verification, hourly patrols, and clear escalation protocols keep residential communities safe after sunset.',
+          content_en: 'Maintaining a secure residential complex after sunset requires structured vigilance and clear operational discipline.\n\nKey protocols we train every security guard to follow include:\n- Strict visitor and delivery verification at the main gate with register logs.\n- Scheduled perimeter patrols covering parking zones and blind spots.\n- Immediate escalation procedures for unauthorized entry or emergencies.\n- Regular coordination with society management for lighting and CCTV checks.',
+          title_hi: 'आवासीय सोसायटियों के लिए 5 आवश्यक नाइट-शिफ्ट सुरक्षा प्रोटोकॉल',
+          summary_hi: 'सूर्यास्त के बाद आवासीय परिसरों को सुरक्षित रखने के लिए आगंतुक सत्यापन, नियमित गश्त और त्वरित कार्रवाई के प्रमुख नियम।',
+          content_hi: 'सूर्यास्त के बाद किसी आवासीय परिसर को सुरक्षित बनाए रखने के लिए सुव्यवस्थित सतर्कता और अनुशासन की आवश्यकता होती है।\n\nप्रमुख सुरक्षा प्रोटोकॉल:\n- मुख्य द्वार पर आगंतुकों और डिलीवरी कर्मियों का सख्त सत्यापन।\n- पार्किंग क्षेत्र और कम रोशनी वाले हिस्सों में नियमित गश्त।\n- आपातकालीन स्थिति में त्वरित सूचना और कार्रवाई।\n- सीसीटीवी और प्रकाश व्यवस्था की नियमित जांच।',
+          cover_image_url: 'https://images.unsplash.com/photo-1582139329536-e7284fece509?auto=format&fit=crop&w=900&q=80',
         },
         {
-          id: "art-2",
-          category: "Housekeeping Tips",
-          published_at: "2026-12-01",
-          status: "published",
-          cover_image: "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=80",
-          title_en: "Why Professional Office Housekeeping Boosts Workplace Productivity",
-          summary_en: "A clean, sanitized workspace reduces sick days, improves morale, and leaves a lasting impression on visiting clients.",
-          content_en: "A clean, sanitized, and well-organized workspace directly impacts employee morale, health, and client impressions.\n\nOur commercial housekeeping teams follow color-coded microfiber cleaning standards to prevent cross-contamination between workstations, washrooms, and pantry areas.\n\nRegular deep cleaning schedules keep high-touch surfaces hygienic throughout the workweek.",
-          title_hi: "पेशेवर ऑफिस हाउसकीपिंग कार्यस्थल की उत्पादकता को कैसे बढ़ाती है",
-          summary_hi: "स्वच्छ और सैनिटाइज़्ड कार्यस्थल कर्मचारियों के स्वास्थ्य, मनोबल और ग्राहकों के अनुभव को बेहतर बनाता है।",
-          content_hi: "एक स्वच्छ, सैनिटाइज़्ड और सुव्यवस्थित कार्यस्थल सीधे कर्मचारियों के मनोबल, स्वास्थ्य और ग्राहकों के अनुभव को प्रभावित करता है।\n\nहमारी कमर्शियल हाउसकीपिंग टीमें वर्कस्टेशन, वॉशरूम और पैंट्री के लिए अलग-अलग सफाई मानकों का पालन करती हैं।",
+          id: 'demo-art-2',
+          category: 'Housekeeping Tips',
+          publish_date: '2026-12-01',
+          title_en: 'Why Professional Office Housekeeping Boosts Workplace Productivity',
+          summary_en: 'A clean, sanitized workspace reduces sick days, improves morale, and leaves a lasting impression on visiting clients.',
+          content_en: 'A clean, sanitized, and well-organized workspace directly impacts employee morale, health, and client impressions.\n\nOur commercial housekeeping teams follow color-coded microfiber cleaning standards to prevent cross-contamination between workstations, washrooms, and pantry areas.',
+          title_hi: 'पेशेवर ऑफिस हाउसकीपिंग कार्यस्थल की उत्पादकता को कैसे बढ़ाती है',
+          summary_hi: 'स्वच्छ और सैनिटाइज़्ड कार्यस्थल कर्मचारियों के स्वास्थ्य, मनोबल और ग्राहकों के अनुभव को बेहतर बनाता है।',
+          content_hi: 'एक स्वच्छ, सैनिटाइज़्ड और सुव्यवस्थित कार्यस्थल सीधे कर्मचारियों के मनोबल, स्वास्थ्य और ग्राहकों के अनुभव को प्रभावित करता है।\n\nहमारी कमर्शियल हाउसकीपिंग टीमें वर्कस्टेशन, वॉशरूम और पैंट्री के लिए अलग-अलग सफाई मानकों का पालन करती हैं।',
+          cover_image_url: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=80',
         },
-      ];
-
-      const BASE_INQUIRY_FIELDS = [
-        { id: "full_name", label: "Full Name", type: "text", required: true, placeholder: "Enter your full name" },
-        { id: "mobile", label: "Mobile Number", type: "tel", required: true, placeholder: "+91 98XXX XXXXX" },
-        { id: "email", label: "Email Address (Optional)", type: "email", required: false, placeholder: "name@company.com" },
-        { id: "city", label: "City", type: "text", required: true, placeholder: "e.g., Ranchi" },
-        { id: "location", label: "Location / Area", type: "text", required: true, placeholder: "Colony, Sector, or Landmark" },
-        { id: "service", label: "Service Required", type: "service_select", required: true },
-        { id: "personnel_count", label: "Number of Personnel Required", type: "number", required: true, placeholder: "e.g., 2" },
-        { id: "start_date", label: "Required Start Date", type: "date", required: true },
-        { id: "duration", label: "Duration of Service", type: "select", required: true, options: ["One-time / Event", "1 - 3 Months", "3 - 6 Months", "6 - 12 Months", "Long-Term Contract"] },
-        { id: "notes", label: "Additional Requirements", type: "textarea", required: false, placeholder: "Share any specific shift timings or instructions..." },
-      ];
-
-      const SHIFT_OPTIONS = ["2 Hours", "4 Hours", "6 Hours", "8 Hours", "10 Hours", "12 Hours", "14 Hours", "16 Hours", "18 Hours", "20 Hours", "22 Hours", "24 Hours", "Full-Time Employment"];
-      const DOC_SLOTS = [
-        { key: "photo", label: "Recent Photograph" },
-        { key: "resume", label: "Resume / CV" },
-        { key: "education", label: "Educational Certificates" },
-        { key: "experience", label: "Experience Certificates" },
-        { key: "id_proof", label: "Identity Proof (Non-Aadhaar)" },
-        { key: "other", label: "Other Supporting Documents" },
       ];
 
       // ---------------------------------------------------------------------
       // 3. STATE
       // ---------------------------------------------------------------------
-      let currentLang = localStorage.getItem("anar_lang") || "en";
+      let currentLang = localStorage.getItem('anar_lang') || 'en';
       let settings = { ...DEFAULT_SETTINGS };
-      let servicesData = [...DEFAULT_SERVICES];
-      let articlesData = [...DEFAULT_ARTICLES];
-      let certificatesData = [];
-      let extraInquiryFields = [];
-      let extraJobFields = [];
-      let activeServiceCat = "All";
-      let activeModalArticle = null;
-      const pendingFiles = {};
+      let services = [...DEFAULT_SERVICES];
+      let articles = [...DEFAULT_ARTICLES];
+      let certificates = [];
+      let adminFormDef = { version: 1, fields: [] };
+      let activeServiceCat = 'All';
 
       // ---------------------------------------------------------------------
       // 4. UTILITIES
       // ---------------------------------------------------------------------
-      function showToast(message, isError = false) {
-        const container = document.getElementById("toast-container");
-        const el = document.createElement("div");
-        el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center gap-2 transition-all ${
-          isError ? "bg-red-50 border-red-200 text-red-800" : "bg-navy border-gold/40 text-white"
+      function esc(val) {
+        return String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg, isError = false) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium flex items-center gap-2 ${
+          isError ? 'bg-red-50 border-red-200 text-red-800' : 'bg-navy border-gold/40 text-white'
         }`;
-        el.textContent = message;
+        el.textContent = msg;
         container.appendChild(el);
-        setTimeout(() => el.remove(), 4500);
+        setTimeout(() => el.remove(), 4200);
       }
 
-      function generateRefId(prefix) {
-        const d = new Date();
-        const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
-        const rand = Math.floor(1000 + Math.random() * 9000);
-        return `${prefix}-${ymd}-${rand}`;
-      }
-
-      function copyText(text) {
-        const ta = document.createElement("textarea");
+      function copyToClipboard(text) {
+        const ta = document.createElement('textarea');
         ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
         document.body.appendChild(ta);
         ta.select();
         try {
-          document.execCommand("copy");
-          showToast("Link copied to clipboard.");
+          document.execCommand('copy');
+          showToast('Link copied to clipboard.');
         } catch {
-          showToast("Unable to copy link.", true);
+          showToast('Unable to copy link.', true);
         }
         document.body.removeChild(ta);
       }
 
-      function toArray(val) {
-        if (Array.isArray(val)) return val;
-        if (typeof val === "string") return val.split(",").map((s) => s.trim()).filter(Boolean);
-        return [];
+      function generateInquiryId() {
+        const d = new Date();
+        const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+        const rand = Math.floor(1000 + Math.random() * 9000);
+        return `ANAR-INQ-${ymd}-${rand}`;
+      }
+
+      function getServiceCategory(serviceName) {
+        const s = (serviceName || '').toLowerCase();
+        if (s.includes('security')) return 'Security Services';
+        if (s.includes('housekeeping') || s.includes('cleaning') || s.includes('facility') || s.includes('pantry')) return 'Housekeeping Services';
+        if (s.includes('maid') || s.includes('cook') || s.includes('driver') || s.includes('babysitter') || s.includes('caretaker') || s.includes('household') || s.includes('elderly')) return 'Domestic Staffing';
+        return 'Other Services';
       }
 
       // ---------------------------------------------------------------------
       // 5. RENDERERS
       // ---------------------------------------------------------------------
       function renderSettings() {
-        const map = {
-          companyName: settings.company_name,
-          tagline: settings.tagline,
-          heroHeadline: settings.hero_headline,
-          heroSubtext: settings.hero_subtext,
-          phone: settings.phone,
-          email: settings.email,
-          address: settings.address,
-          business_hours: settings.business_hours,
-        };
-        document.querySelectorAll("[data-bind]").forEach((el) => {
-          const k = el.getAttribute("data-bind");
-          if (map[k] !== undefined && map[k] !== null) el.textContent = map[k];
+        document.querySelectorAll('[data-bind]').forEach((el) => {
+          const key = el.getAttribute('data-bind');
+          if (settings[key] !== undefined && settings[key] !== null && settings[key] !== '') {
+            el.textContent = settings[key];
+          }
         });
-        document.title = `${settings.company_name} | ${settings.tagline || "Security & Workforce Solutions"}`;
 
-        const telHref = `tel:${settings.phone || ""}`;
-        const mailHref = `mailto:${settings.email || ""}`;
-        const waNum = String(settings.whatsapp || "").replace(/\D/g, "");
-        const waHref = `https://wa.me/${waNum}?text=${encodeURIComponent(`Hello ${settings.company_name}, I would like to inquire about your services.`)}`;
+        document.title = `${settings.company_name} | Reliable Security & Complete Workforce Solutions`;
 
-        ["topbar-phone", "hero-call-link", "footer-phone-link"].forEach((id) => {
+        const telHref = `tel:${settings.phone || ''}`;
+        const mailHref = `mailto:${settings.email || ''}`;
+        const waDigits = String(settings.whatsapp || '').replace(/\D/g, '');
+        const waHref = `https://wa.me/${waDigits}?text=${encodeURIComponent(`Hello ${settings.company_name}, I would like to enquire about your services.`)}`;
+        const mapsHref = settings.maps_url || `https://maps.google.com/?q=${encodeURIComponent(settings.address || 'Ranchi, Jharkhand')}`;
+
+        ['hero-call-link', 'strip-phone-link', 'footer-phone-link'].forEach((id) => {
           const el = document.getElementById(id);
           if (el) el.href = telHref;
         });
-        ["topbar-email", "hero-email-link", "footer-email-link"].forEach((id) => {
+        ['strip-email-link', 'footer-email-link'].forEach((id) => {
           const el = document.getElementById(id);
           if (el) el.href = mailHref;
         });
-        ["hero-wa-link", "footer-wa-link", "floating-wa-btn"].forEach((id) => {
+        ['hero-wa-link', 'strip-wa-link', 'footer-wa-link', 'floating-wa-btn'].forEach((id) => {
           const el = document.getElementById(id);
           if (el) el.href = waHref;
         });
-        const mapsEl = document.getElementById("footer-maps-link");
-        if (mapsEl && settings.google_maps_url) mapsEl.href = settings.google_maps_url;
+        ['strip-maps-link', 'footer-maps-link'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.href = mapsHref;
+        });
 
         if (settings.logo_url) {
-          document.getElementById("brand-logo-wrap").innerHTML = `<img src="${settings.logo_url}" alt="${settings.company_name}" class="w-full h-full object-cover" />`;
+          const wrap = document.getElementById('brand-logo-wrap');
+          if (wrap) wrap.innerHTML = `<img src="${esc(settings.logo_url)}" alt="${esc(settings.company_name)}" class="w-full h-full object-cover" onerror="this.parentElement.textContent='AS'" />`;
         }
         if (settings.hero_image_url) {
-          document.getElementById("hero-bg").style.backgroundImage = `url('${settings.hero_image_url}')`;
+          const bg = document.getElementById('hero-bg');
+          if (bg) bg.style.backgroundImage = `url('${settings.hero_image_url}')`;
         }
 
         // About Us
-        document.getElementById("about-intro").textContent = settings.about_intro || "";
-        document.getElementById("about-history").textContent = settings.about_history || "";
-        document.getElementById("about-mission").textContent = settings.mission || "";
-        document.getElementById("about-vision").textContent = settings.vision || "";
+        const introEl = document.getElementById('about-intro');
+        const histEl = document.getElementById('about-history');
+        const missionEl = document.getElementById('about-mission');
+        const visionEl = document.getElementById('about-vision');
+        const valuesEl = document.getElementById('about-values');
 
-        document.getElementById("about-values").innerHTML = toArray(settings.values_list)
-          .map((v) => `<span class="px-3 py-1 rounded-lg bg-white/10 border border-gold/30 text-xs font-medium text-gold-light">${v}</span>`)
-          .join("");
-        document.getElementById("about-why").innerHTML = toArray(settings.why_choose_us)
-          .map((item) => `<li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-gold shrink-0 mt-0.5"></i><span>${item}</span></li>`)
-          .join("");
-        document.getElementById("about-standards").innerHTML = toArray(settings.standards)
-          .map((item) => `<li class="flex items-start gap-2.5"><i data-lucide="shield" class="w-4 h-4 text-navy shrink-0 mt-0.5"></i><span>${item}</span></li>`)
-          .join("");
+        if (introEl) introEl.textContent = settings.about_intro || '';
+        if (histEl) {
+          if (settings.about_history) {
+            histEl.textContent = settings.about_history;
+            histEl.classList.remove('hidden');
+          } else {
+            histEl.classList.add('hidden');
+          }
+        }
+        if (missionEl) missionEl.textContent = settings.about_mission || '';
+        if (visionEl) visionEl.textContent = settings.about_vision || '';
+        if (valuesEl) {
+          const vals = String(settings.about_values || '').split(',').map((v) => v.trim()).filter(Boolean);
+          valuesEl.innerHTML = vals.map((v) => `<span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-navy shadow-2xs">${esc(v)}</span>`).join('');
+        }
 
-        // Social Links
-        const socials = settings.social_links || {};
-        document.getElementById("footer-socials").innerHTML = Object.entries(socials)
-          .filter(([, url]) => Boolean(url))
-          .map(([name, url]) => `<a href="${url}" target="_blank" rel="noreferrer" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-gold hover:text-navy text-xs font-semibold capitalize transition-colors">${name}</a>`)
-          .join("");
+        // Footer Copyright & Socials
+        const copyEl = document.getElementById('footer-copyright');
+        if (copyEl) copyEl.textContent = settings.footer_text || `© ${new Date().getFullYear()} ${settings.company_name}. All rights reserved.`;
 
-        lucide.createIcons();
+        const socialBox = document.getElementById('footer-socials');
+        if (socialBox) {
+          const links = [
+            { label: 'Facebook', url: settings.facebook_url },
+            { label: 'Instagram', url: settings.instagram_url },
+            { label: 'LinkedIn', url: settings.linkedin_url },
+          ].filter((s) => Boolean(s.url));
+          socialBox.innerHTML = links.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noreferrer" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-gold hover:text-navy text-xs font-semibold transition-colors">${s.label}</a>`).join('');
+        }
+
+        if (window.lucide) lucide.createIcons();
       }
 
       function renderServices() {
-        const list = activeServiceCat === "All"
-          ? servicesData
-          : servicesData.filter((s) => (s.category || "").toLowerCase().includes(activeServiceCat.toLowerCase().split(" ")[0]));
+        const grid = document.getElementById('services-grid');
+        if (!grid) return;
+        const list = activeServiceCat === 'All'
+          ? services
+          : services.filter((s) => (s.category || '').toLowerCase() === activeServiceCat.toLowerCase());
 
-        const grid = document.getElementById("services-grid");
-        grid.innerHTML = list.map((s) => `
-          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs hover:border-gold transition-colors flex flex-col">
-            <div class="w-11 h-11 rounded-xl bg-navy text-gold flex items-center justify-center mb-4">
-              <i data-lucide="${s.icon || "shield-check"}" class="w-5 h-5"></i>
-            </div>
-            <div class="text-[11px] font-bold uppercase tracking-wider text-gold mb-1">${s.category || "Service"}</div>
-            <h3 class="font-bold text-lg text-navy mb-2">${s.title}</h3>
-            <p class="text-sm text-slate-600 leading-relaxed flex-1 mb-5">${s.description || ""}</p>
-            <button type="button" data-req-service="${s.title}" class="req-svc-btn w-full py-2.5 rounded-xl border border-navy text-navy font-semibold text-xs hover:bg-navy hover:text-white transition-colors">
-              Request This Service
-            </button>
-          </div>
-        `).join("");
-
-        grid.querySelectorAll(".req-svc-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const svcTitle = btn.getAttribute("data-req-service");
-            const select = document.getElementById("inq-field-service");
-            if (select) {
-              const match = Array.from(select.options).find((o) =>
-                o.value.toLowerCase().includes(svcTitle.split(" ")[0].toLowerCase())
-              );
-              select.value = match ? match.value : "Custom Workforce Requirements";
-              select.dispatchEvent(new Event("change"));
-            }
-            document.getElementById("inquiry").scrollIntoView({ behavior: "smooth" });
-          });
-        });
-        lucide.createIcons();
-      }
-
-      function renderArticles() {
-        const isHi = currentLang === "hi";
-        document.getElementById("articles-eyebrow").textContent = isHi ? "समाचार और अपडेट" : "News & Insights";
-        document.getElementById("articles-heading").textContent = isHi ? "नवीनतम लेख और घोषणाएँ" : "Latest Articles & Updates";
-        document.getElementById("articles-lang-label").textContent = isHi ? "हिंदी (Hindi)" : "English";
-
-        const grid = document.getElementById("articles-grid");
-        if (!articlesData.length) {
-          grid.innerHTML = `<p class="text-sm text-slate-500 col-span-full">No articles published yet.</p>`;
+        if (!list.length) {
+          grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 border border-slate-200 text-center text-sm text-slate-500">No services listed in this category yet.</div>`;
           return;
         }
 
-        grid.innerHTML = articlesData.map((a) => {
-          const title = isHi && a.title_hi ? a.title_hi : a.title_en;
-          const summary = isHi && a.summary_hi ? a.summary_hi : (a.summary_en || a.content_en || "");
-          const dateStr = a.published_at ? String(a.published_at).slice(0, 10) : "";
+        grid.innerHTML = list.map((s) => {
+          const icon = (s.category || '').includes('Security') ? 'shield-check'
+            : (s.category || '').includes('Housekeeping') ? 'sparkles'
+            : (s.category || '').includes('Domestic') ? 'users' : 'briefcase';
+
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:border-gold hover:shadow-md transition-all flex flex-col">
+              ${s.image_url ? `<img src="${esc(s.image_url)}" alt="${esc(s.title)}" class="w-full h-44 object-cover" onerror="this.style.display='none'" />` : ''}
+              <div class="p-6 flex-1 flex flex-col">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <div class="w-10 h-10 rounded-xl bg-navy text-gold flex items-center justify-center shrink-0">
+                    <i data-lucide="${icon}" class="w-5 h-5"></i>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg bg-surface border border-slate-200 text-[11px] font-semibold text-slate-600">${esc(s.category || 'Service')}</span>
+                </div>
+                <h3 class="font-display font-bold text-lg text-navy mb-2">${esc(s.title)}</h3>
+                <p class="text-sm text-slate-600 leading-relaxed flex-1 mb-5">${esc(s.description || '')}</p>
+                <button type="button" data-hire-service="${esc(s.title)}" class="hire-service-btn w-full py-2.5 px-4 rounded-xl border border-navy text-navy font-bold text-xs sm:text-sm hover:bg-navy hover:text-white transition-colors inline-flex items-center justify-center gap-1.5">
+                  <span>Enquire / Hire</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.hire-service-btn').forEach((btn) => {
+          btn.addEventListener('click', () => openInquiryModal(btn.getAttribute('data-hire-service')));
+        });
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderArticles() {
+        const isHi = currentLang === 'hi';
+        const eyebrow = document.getElementById('articles-eyebrow');
+        const heading = document.getElementById('articles-heading');
+        const langLbl = document.getElementById('articles-lang-label');
+        const grid = document.getElementById('articles-grid');
+
+        if (eyebrow) eyebrow.textContent = isHi ? 'समाचार और अपडेट' : 'News & Insights';
+        if (heading) heading.textContent = isHi ? 'नवीनतम लेख और घोषणाएँ' : 'Latest Articles & Updates';
+        if (langLbl) langLbl.textContent = isHi ? 'हिंदी (Hindi)' : 'English';
+        if (!grid) return;
+
+        if (!articles.length) {
+          grid.innerHTML = `<div class="col-span-full bg-surface rounded-2xl p-8 border border-slate-200 text-center text-sm text-slate-500">No articles published yet.</div>`;
+          return;
+        }
+
+        grid.innerHTML = articles.map((a) => {
+          const title = (isHi && a.title_hi) ? a.title_hi : a.title_en;
+          const summary = (isHi && a.summary_hi) ? a.summary_hi : (a.summary_en || (isHi && a.content_hi ? a.content_hi : a.content_en) || '');
+          const cover = a.cover_image_url || a.cover_image || 'https://placehold.co/800x450/0B1F3A/C8A24A?text=ANAR+Updates';
+          const dateVal = String(a.published_at || a.publish_date || '').slice(0, 10);
+
           return `
             <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition-shadow flex flex-col">
               <div class="h-48 bg-slate-100 relative overflow-hidden">
-                <img src="${a.cover_image || "https://placehold.co/800x450/0B1F3A/C8A24A?text=ANAR+Updates"}" alt="${title}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/800x450/0B1F3A/C8A24A?text=ANAR+Updates'" />
-                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-navy/90 text-white text-[11px] font-semibold">${a.category || "Update"}</span>
+                <img src="${esc(cover)}" alt="${esc(title)}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/800x450/0B1F3A/C8A24A?text=ANAR+Updates'" />
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-navy/90 text-white text-[11px] font-semibold">${esc(a.category || 'Update')}</span>
               </div>
               <div class="p-5 flex-1 flex flex-col">
-                <div class="text-xs text-slate-400 mb-2 flex items-center gap-1.5"><i data-lucide="calendar" class="w-3.5 h-3.5"></i>${dateStr}</div>
-                <h3 class="font-bold text-lg text-navy leading-snug mb-2 line-clamp-2">${title}</h3>
-                <p class="text-sm text-slate-600 line-clamp-3 mb-5 flex-1">${summary}</p>
-                <button type="button" data-article-id="${a.id}" class="read-article-btn inline-flex items-center gap-1.5 text-sm font-semibold text-navy hover:text-gold transition-colors">
-                  ${isHi ? "पूरा लेख पढ़ें" : "Read More"} <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                <div class="text-xs text-slate-400 mb-2 flex items-center gap-1.5"><i data-lucide="calendar" class="w-3.5 h-3.5"></i>${esc(dateVal)}</div>
+                <h3 class="font-display font-bold text-lg text-navy leading-snug mb-2 line-clamp-2">${esc(title)}</h3>
+                <p class="text-sm text-slate-600 line-clamp-3 mb-5 flex-1">${esc(summary)}</p>
+                <button type="button" data-read-article="${esc(a.id)}" class="read-article-btn inline-flex items-center gap-1.5 text-sm font-bold text-navy hover:text-gold-dark transition-colors">
+                  <span>${isHi ? 'पूरा लेख पढ़ें' : 'Read Article'}</span>
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
                 </button>
               </div>
             </article>
           `;
-        }).join("");
+        }).join('');
 
-        grid.querySelectorAll(".read-article-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const art = articlesData.find((x) => String(x.id) === btn.getAttribute("data-article-id"));
-            if (art) openArticleModal(art);
+        grid.querySelectorAll('.read-article-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const art = articles.find((x) => String(x.id) === btn.getAttribute('data-read-article'));
+            if (art) openArticleReader(art);
           });
         });
-        lucide.createIcons();
+        if (window.lucide) lucide.createIcons();
       }
 
       function renderCertificates() {
-        const grid = document.getElementById("certificates-grid");
-        if (!certificatesData.length) {
+        const grid = document.getElementById('certificates-grid');
+        if (!grid) return;
+
+        if (!certificates.length) {
           grid.innerHTML = `
-            <div class="col-span-full bg-white rounded-2xl p-8 border border-slate-200 text-center">
-              <i data-lucide="award" class="w-8 h-8 text-gold mx-auto mb-2"></i>
-              <p class="text-sm text-slate-600">Verified credentials and compliance documents are managed and published directly by ${settings.company_name}.</p>
+            <div class="col-span-full bg-surface rounded-2xl p-8 border border-slate-200 text-center max-w-2xl mx-auto">
+              <div class="w-12 h-12 rounded-xl bg-navy/5 text-gold-dark flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="award" class="w-6 h-6"></i>
+              </div>
+              <h3 class="font-display font-bold text-base text-navy mb-1">Verified Corporate Credentials</h3>
+              <p class="text-xs sm:text-sm text-slate-600">
+                Official registrations, licences, and compliance certificates are published here once verified and approved for public display.
+              </p>
             </div>
           `;
-          lucide.createIcons();
+          if (window.lucide) lucide.createIcons();
           return;
         }
 
-        grid.innerHTML = certificatesData.map((c) => `
-          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs flex flex-col">
-            <div class="w-10 h-10 rounded-xl bg-navy/5 text-gold flex items-center justify-center mb-3"><i data-lucide="award" class="w-5 h-5"></i></div>
-            <h3 class="font-bold text-base text-navy mb-1.5">${c.title}</h3>
-            <p class="text-xs text-slate-600 leading-relaxed flex-1 mb-4">${c.description || ""}</p>
-            <div class="text-[11px] text-slate-500 flex flex-wrap gap-3 pt-3 border-t border-slate-100 mb-3">
-              ${c.issue_date ? `<span>Issued: ${c.issue_date}</span>` : ""}
-              ${c.expiry_date ? `<span>Valid Until: ${c.expiry_date}</span>` : ""}
+        grid.innerHTML = certificates.map((c) => {
+          const docUrl = c.document_url || c.file_url || '';
+          return `
+            <div class="bg-surface rounded-2xl p-6 border border-slate-200 flex flex-col">
+              <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 text-gold-dark flex items-center justify-center mb-3">
+                <i data-lucide="award" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-display font-bold text-base text-navy mb-1.5">${esc(c.title)}</h3>
+              <p class="text-xs text-slate-600 leading-relaxed flex-1 mb-4">${esc(c.description || '')}</p>
+              <div class="text-[11px] text-slate-500 flex flex-wrap gap-3 pt-3 border-t border-slate-200/80 mb-3">
+                ${c.issue_date ? `<span>Issued: ${esc(c.issue_date)}</span>` : ''}
+                ${c.expiry_date ? `<span>Valid Until: ${esc(c.expiry_date)}</span>` : ''}
+              </div>
+              ${docUrl ? `<button type="button" data-cert-id="${esc(c.id)}" class="view-cert-btn inline-flex items-center gap-1.5 text-xs font-bold text-navy hover:text-gold-dark"><span>View Document</span><i data-lucide="external-link" class="w-3.5 h-3.5"></i></button>` : ''}
             </div>
-            ${c.file_url ? `<button type="button" data-cert-id="${c.id}" class="view-cert-btn text-xs font-semibold text-navy hover:text-gold inline-flex items-center gap-1">View Document <i data-lucide="external-link" class="w-3.5 h-3.5"></i></button>` : ""}
-          </div>
-        `).join("");
+          `;
+        }).join('');
 
-        grid.querySelectorAll(".view-cert-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const cert = certificatesData.find((x) => String(x.id) === btn.getAttribute("data-cert-id"));
+        grid.querySelectorAll('.view-cert-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const cert = certificates.find((x) => String(x.id) === btn.getAttribute('data-cert-id'));
             if (!cert) return;
-            const isPdf = (cert.file_url || "").toLowerCase().includes(".pdf");
+            const docUrl = cert.document_url || cert.file_url || '';
+            const isPdf = (cert.document_type || '').toLowerCase() === 'pdf' || docUrl.toLowerCase().includes('.pdf');
             const preview = isPdf
-              ? `<iframe src="${cert.file_url}" class="w-full h-96 rounded-xl border border-slate-200"></iframe>`
-              : `<img src="${cert.file_url}" alt="${cert.title}" class="w-full max-h-[60vh] object-contain rounded-xl border border-slate-200" />`;
-            openModal(cert.title, `
+              ? `<iframe src="${esc(docUrl)}" class="w-full h-96 rounded-xl border border-slate-200"></iframe>`
+              : `<img src="${esc(docUrl)}" alt="${esc(cert.title)}" class="w-full max-h-[60vh] object-contain rounded-xl border border-slate-200" />`;
+            openReaderModal(cert.title, `
               <div class="space-y-4">
-                <p class="text-sm text-slate-600">${cert.description || ""}</p>
+                <p class="text-sm text-slate-600">${esc(cert.description || '')}</p>
                 ${preview}
-                <a href="${cert.file_url}" target="_blank" rel="noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy text-white text-xs font-semibold">Open Original Document</a>
+                <a href="${esc(docUrl)}" target="_blank" rel="noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy text-white text-xs font-bold">Open Full Document</a>
               </div>
             `);
           });
         });
-        lucide.createIcons();
+        if (window.lucide) lucide.createIcons();
       }
 
-      function buildFieldHtml(f, prefix) {
-        const full = f.type === "textarea" || f.type === "service_select";
-        const reqAttr = f.required ? "required" : "";
-        const name = `${prefix}${f.id || f.name}`;
-        let inputHtml = "";
-
-        if (f.type === "service_select") {
-          const opts = SERVICE_DROPDOWN_GROUPS.map((g) =>
-            `<optgroup label="${g.label}">${g.items.map((i) => `<option value="${i}">${i}</option>`).join("")}</optgroup>`
-          ).join("");
-          inputHtml = `<select id="inq-field-service" name="service" ${reqAttr} class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-navy"><option value="">-- Select a Service --</option>${opts}</select>`;
-        } else if (f.type === "select") {
-          const opts = toArray(f.options).map((o) => `<option value="${o}">${o}</option>`).join("");
-          inputHtml = `<select name="${name}" ${reqAttr} class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"><option value="">-- Select --</option>${opts}</select>`;
-        } else if (f.type === "textarea") {
-          inputHtml = `<textarea name="${name}" rows="3" ${reqAttr} placeholder="${f.placeholder || ""}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"></textarea>`;
-        } else {
-          inputHtml = `<input name="${name}" type="${f.type || "text"}" ${reqAttr} placeholder="${f.placeholder || ""}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />`;
-        }
-
-        return `<div class="${full ? "sm:col-span-2" : ""}"><label class="block text-xs font-semibold text-slate-700 mb-1.5">${f.label} ${f.required ? '<span class="text-red-500">*</span>' : ""}</label>${inputHtml}</div>`;
-      }
-
-      function renderInquiryForm() {
-        const allFields = [...BASE_INQUIRY_FIELDS, ...extraInquiryFields];
-        document.getElementById("inquiry-dynamic-fields").innerHTML = allFields.map((f) => buildFieldHtml(f, "")).join("");
-        const serviceSelect = document.getElementById("inq-field-service");
-        if (serviceSelect) {
-          serviceSelect.addEventListener("change", () => updateConditionalFields(serviceSelect.value));
-        }
-      }
-
-      function renderExtraJobFields() {
-        const wrap = document.getElementById("job-custom-fields-wrap");
-        const box = document.getElementById("job-custom-fields");
-        if (!extraJobFields.length) {
-          wrap.classList.add("hidden");
+      function renderAdminCustomFields() {
+        const box = document.getElementById('inq-admin-fields');
+        if (!box) return;
+        const fields = Array.isArray(adminFormDef.fields) ? adminFormDef.fields : [];
+        if (!fields.length) {
+          box.innerHTML = '';
+          box.classList.add('hidden');
           return;
         }
-        box.innerHTML = extraJobFields.map((f) => buildFieldHtml(f, "custom_")).join("");
-        wrap.classList.remove("hidden");
+        box.innerHTML = fields.map((f) => {
+          const req = f.required ? 'required' : '';
+          const name = `custom_${f.id || f.label}`;
+          let ctrl = '';
+          if (f.type === 'select') {
+            const opts = (Array.isArray(f.options) ? f.options : []).map((o) => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
+            ctrl = `<select name="${esc(name)}" ${req} class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"><option value="">-- Select --</option>${opts}</select>`;
+          } else if (f.type === 'textarea') {
+            ctrl = `<textarea name="${esc(name)}" rows="2" ${req} class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>`;
+          } else {
+            ctrl = `<input name="${esc(name)}" type="${esc(f.type || 'text')}" ${req} class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />`;
+          }
+          return `<div class="${f.type === 'textarea' ? 'sm:col-span-2' : ''}"><label class="block text-xs font-semibold text-slate-700 mb-1">${esc(f.label)} ${f.required ? '<span class="text-red-500">*</span>' : ''}</label>${ctrl}</div>`;
+        }).join('');
+        box.classList.remove('hidden');
       }
 
+      // ---------------------------------------------------------------------
+      // 6. ANIMATED INQUIRY MODAL LOGIC & CONDITIONAL FIELDS
+      // ---------------------------------------------------------------------
       function updateConditionalFields(serviceVal) {
-        const box = document.getElementById("inquiry-conditional-fields");
-        const v = (serviceVal || "").toLowerCase();
-        let html = "";
+        const box = document.getElementById('inq-conditional-box');
+        if (!box) return;
+        const v = (serviceVal || '').toLowerCase();
+        let html = '';
 
-        if (v.includes("security")) {
+        if (v.includes('security')) {
           html = `
-            <div><label class="block text-xs font-semibold text-navy mb-1">Deployment Location Type</label><input name="cond_deployment_type" type="text" placeholder="e.g., Society Gate, Office, Plant" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" /></div>
-            <div><label class="block text-xs font-semibold text-navy mb-1">Shift Requirement</label><select name="cond_shift_req" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm"><option>8-Hour Shift</option><option>12-Hour Shift</option><option>24-Hour Rotational</option></select></div>`;
-        } else if (v.includes("housekeeping") || v.includes("cleaning") || v.includes("facility")) {
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1">Deployment Location Type</label>
+              <input name="cond_deployment_location" type="text" placeholder="e.g., Society Gate, Office, Plant" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1">Shift Requirement</label>
+              <select name="cond_shift_requirement" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                <option value="8-Hour Shift">8-Hour Shift</option>
+                <option value="12-Hour Shift">12-Hour Shift</option>
+                <option value="24x7 Rotational Coverage">24x7 Rotational Coverage</option>
+              </select>
+            </div>`;
+        } else if (v.includes('housekeeping') || v.includes('cleaning') || v.includes('facility') || v.includes('pantry')) {
           html = `
-            <div><label class="block text-xs font-semibold text-navy mb-1">Cleaning Frequency</label><select name="cond_cleaning_freq" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm"><option>Daily</option><option>Twice Daily</option><option>Weekly</option><option>One-Time Deep Clean</option></select></div>
-            <div><label class="block text-xs font-semibold text-navy mb-1">Premises Type</label><input name="cond_premises_type" type="text" placeholder="e.g., Office, Residence, Clinic" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" /></div>`;
-        } else if (v.includes("cook")) {
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1">Premises Type</label>
+              <input name="cond_premises_type" type="text" placeholder="e.g., Office, Residence, Clinic, Showroom" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1">Cleaning Frequency</label>
+              <select name="cond_cleaning_frequency" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                <option value="Daily">Daily</option>
+                <option value="Twice Daily">Twice Daily</option>
+                <option value="Weekly">Weekly</option>
+                <option value="One-Time Deep Clean">One-Time Deep Clean</option>
+              </select>
+            </div>`;
+        } else if (v.includes('cook')) {
           html = `
-            <div><label class="block text-xs font-semibold text-navy mb-1">Cuisine Preferences</label><input name="cond_cuisine" type="text" placeholder="e.g., Veg Homestyle, North Indian" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" /></div>
-            <div><label class="block text-xs font-semibold text-navy mb-1">Working Hours</label><input name="cond_working_hours" type="text" placeholder="e.g., Morning & Evening" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" /></div>`;
-        } else if (v.includes("driver")) {
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1">Cuisine Preference</label>
+              <input name="cond_cuisine" type="text" placeholder="e.g., Veg Homestyle, North Indian" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1">Meal Timings</label>
+              <input name="cond_meal_timings" type="text" placeholder="e.g., Breakfast, Lunch & Dinner" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+            </div>`;
+        } else if (v.includes('driver')) {
           html = `
-            <div><label class="block text-xs font-semibold text-navy mb-1">Vehicle Type</label><input name="cond_vehicle_type" type="text" placeholder="e.g., Automatic SUV, Sedan" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" /></div>
-            <div><label class="block text-xs font-semibold text-navy mb-1">License Requirement</label><select name="cond_licence_type" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm"><option>LMV (Personal)</option><option>Commercial / Transport</option></select></div>`;
-        } else if (v.includes("custom") || v.includes("other")) {
-          html = `<div class="sm:col-span-2"><label class="block text-xs font-semibold text-navy mb-1">Custom Requirement Specification *</label><input name="cond_custom_req" required type="text" placeholder="Please describe the workforce or service you need" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" /></div>`;
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1">Vehicle Type</label>
+              <input name="cond_vehicle_type" type="text" placeholder="e.g., Automatic SUV, Manual Sedan" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1">Duty Hours</label>
+              <input name="cond_duty_hours" type="text" placeholder="e.g., 9 AM - 7 PM / Full-Time" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+            </div>`;
+        } else if (v.includes('other') || v.includes('custom')) {
+          html = `
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-navy mb-1">Custom Requirement Description <span class="text-red-500">*</span></label>
+              <input name="cond_custom_requirement" required type="text" placeholder="Describe the specific workforce or service you need" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+            </div>`;
         }
 
         if (html) {
           box.innerHTML = html;
-          box.classList.remove("hidden");
+          box.classList.remove('hidden');
         } else {
-          box.innerHTML = "";
-          box.classList.add("hidden");
+          box.innerHTML = '';
+          box.classList.add('hidden');
         }
       }
 
-      function renderCareersControls() {
-        const shiftBox = document.getElementById("shift-buttons");
-        shiftBox.innerHTML = SHIFT_OPTIONS.map((s) => `
-          <button type="button" data-shift="${s}" class="shift-btn px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${
-            s === "8 Hours" ? "bg-navy text-white border-navy" : "bg-white text-slate-700 border-slate-200 hover:border-navy"
-          } ${s === "Full-Time Employment" ? "col-span-3 sm:col-span-2" : ""}">${s}</button>
-        `).join("");
+      function openInquiryModal(preselectService = '') {
+        const modal = document.getElementById('inquiry-modal');
+        const form = document.getElementById('inquiry-form');
+        const conf = document.getElementById('inquiry-confirmation');
+        const errBanner = document.getElementById('inquiry-error-banner');
+        const select = document.getElementById('inq-service');
 
-        shiftBox.querySelectorAll(".shift-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            document.getElementById("preferred-shift-input").value = btn.getAttribute("data-shift");
-            shiftBox.querySelectorAll(".shift-btn").forEach((b) => {
-              b.className = b.className.replace("bg-navy text-white border-navy", "bg-white text-slate-700 border-slate-200 hover:border-navy");
-            });
-            btn.className = btn.className.replace("bg-white text-slate-700 border-slate-200 hover:border-navy", "bg-navy text-white border-navy");
-          });
-        });
+        if (errBanner) errBanner.classList.add('hidden');
+        if (conf) conf.classList.add('hidden');
+        if (form) form.classList.remove('hidden');
 
-        const docGrid = document.getElementById("doc-upload-grid");
-        docGrid.innerHTML = DOC_SLOTS.map((slot) => `
-          <label class="flex items-center justify-between p-3.5 rounded-xl border border-dashed border-slate-300 bg-white hover:border-navy cursor-pointer">
-            <div class="min-w-0 pr-3">
-              <div class="text-xs font-semibold text-navy">${slot.label}</div>
-              <div id="doc-status-${slot.key}" class="text-[11px] text-slate-500 truncate mt-0.5">PDF, JPG, or PNG (Max 5MB)</div>
-            </div>
-            <i data-lucide="upload" class="w-4 h-4 text-slate-400 shrink-0"></i>
-            <input type="file" accept=".pdf,.jpg,.jpeg,.png" data-doc-key="${slot.key}" class="doc-file-input hidden" />
-          </label>
-        `).join("");
+        if (preselectService && select) {
+          const lower = preselectService.toLowerCase();
+          const match = Array.from(select.options).find(
+            (o) => o.value.toLowerCase() === lower || o.value.toLowerCase().includes(lower.split(' ')[0])
+          );
+          select.value = match ? match.value : 'Other / Custom Requirement';
+          updateConditionalFields(select.value);
+        }
 
-        docGrid.querySelectorAll(".doc-file-input").forEach((input) => {
-          input.addEventListener("change", () => {
-            const file = input.files?.[0];
-            const key = input.getAttribute("data-doc-key");
-            const statusEl = document.getElementById(`doc-status-${key}`);
-            if (!file) return;
-            if (!["application/pdf", "image/jpeg", "image/png"].includes(file.type)) {
-              showToast("Only PDF, JPG, and PNG files are allowed.", true);
-              input.value = "";
-              return;
-            }
-            if (file.size > 5 * 1024 * 1024) {
-              showToast("File exceeds 5MB limit.", true);
-              input.value = "";
-              return;
-            }
-            pendingFiles[key] = file;
-            statusEl.textContent = `Selected: ${file.name} (${Math.round(file.size / 1024)} KB)`;
-            statusEl.classList.add("text-emerald-600", "font-medium");
-          });
-        });
-        lucide.createIcons();
+        if (modal) {
+          modal.classList.add('is-open');
+          document.body.style.overflow = 'hidden';
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function closeInquiryModal() {
+        const modal = document.getElementById('inquiry-modal');
+        if (modal) modal.classList.remove('is-open');
+        document.body.style.overflow = '';
       }
 
       // ---------------------------------------------------------------------
-      // 6. MODAL HELPERS (WITH IN-MODAL LANGUAGE SWITCHER)
+      // 7. READER MODAL (ARTICLES, CERTIFICATES, LEGAL)
       // ---------------------------------------------------------------------
-      function openModal(title, bodyHtml) {
-        document.getElementById("modal-title").textContent = title;
-        document.getElementById("modal-body").innerHTML = bodyHtml;
-        document.getElementById("app-modal").classList.remove("hidden");
-        lucide.createIcons();
+      function openReaderModal(title, html) {
+        const t = document.getElementById('reader-modal-title');
+        const b = document.getElementById('reader-modal-body');
+        const m = document.getElementById('reader-modal');
+        if (t) t.textContent = title;
+        if (b) b.innerHTML = html;
+        if (m) {
+          m.classList.add('is-open');
+          document.body.style.overflow = 'hidden';
+        }
+        if (window.lucide) lucide.createIcons();
       }
 
-      function closeModal() {
-        activeModalArticle = null;
-        document.getElementById("app-modal").classList.add("hidden");
+      function closeReaderModal() {
+        const m = document.getElementById('reader-modal');
+        if (m) m.classList.remove('is-open');
+        document.body.style.overflow = '';
       }
 
-      function openArticleModal(art) {
-        activeModalArticle = art;
-        const isHi = currentLang === "hi";
-        const title = isHi && art.title_hi ? art.title_hi : art.title_en;
-        const content = isHi && art.content_hi ? art.content_hi : art.content_en;
-        const dateStr = art.published_at ? String(art.published_at).slice(0, 10) : "";
+      function openArticleReader(art) {
+        const isHi = currentLang === 'hi';
+        const title = (isHi && art.title_hi) ? art.title_hi : art.title_en;
+        const content = (isHi && art.content_hi) ? art.content_hi : art.content_en;
+        const cover = art.cover_image_url || art.cover_image || '';
+        const dateVal = String(art.published_at || art.publish_date || '').slice(0, 10);
         const shareUrl = encodeURIComponent(window.location.href);
-        const shareText = encodeURIComponent(`${title} - ${settings.company_name}`);
+        const shareText = encodeURIComponent(`${title} — ${settings.company_name}`);
 
-        openModal(title, `
+        openReaderModal(title, `
           <div class="flex items-center justify-between gap-3 mb-4">
-            <span class="text-xs text-slate-400">${art.category || "Update"} • ${dateStr}</span>
-            <div class="inline-flex bg-slate-100 rounded-lg p-0.5 text-xs">
-              <button type="button" id="modal-lang-en" class="px-2.5 py-1 rounded-md font-semibold ${!isHi ? "bg-navy text-white" : "text-slate-600"}">English</button>
-              <button type="button" id="modal-lang-hi" class="px-2.5 py-1 rounded-md font-semibold ${isHi ? "bg-navy text-white" : "text-slate-600"}">हिंदी</button>
+            <span class="text-xs text-slate-500 font-medium">${esc(art.category || 'Update')} • ${esc(dateVal)}</span>
+            <div class="inline-flex bg-slate-100 rounded-lg p-0.5 text-xs border border-slate-200">
+              <button type="button" id="reader-lang-en" class="px-2.5 py-1 rounded-md font-semibold ${!isHi ? 'bg-navy text-white' : 'text-slate-600'}">English</button>
+              <button type="button" id="reader-lang-hi" class="px-2.5 py-1 rounded-md font-semibold ${isHi ? 'bg-navy text-white' : 'text-slate-600'}">हिंदी</button>
             </div>
           </div>
-          ${art.cover_image ? `<img src="${art.cover_image}" alt="${title}" class="w-full h-56 object-cover rounded-xl mb-5" />` : ""}
-          <div class="text-sm text-slate-700 whitespace-pre-line leading-relaxed mb-6">${content}</div>
+          ${cover ? `<img src="${esc(cover)}" alt="${esc(title)}" class="w-full h-56 object-cover rounded-xl mb-5" />` : ''}
+          <div class="text-sm text-slate-700 whitespace-pre-line leading-relaxed mb-6">${esc(content)}</div>
           <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-            <span class="text-xs font-semibold text-slate-500">Share:</span>
+            <span class="text-xs font-semibold text-slate-500">Share this article:</span>
             <div class="flex flex-wrap gap-2">
-              <a href="https://wa.me/?text=${shareText}%20${shareUrl}" target="_blank" rel="noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">WhatsApp</a>
-              <a href="https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}" target="_blank" rel="noreferrer" class="px-3 py-1.5 rounded-lg bg-navy text-white text-xs font-semibold">LinkedIn</a>
-              <button type="button" id="modal-copy-link-btn" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-xs font-semibold">Copy Link</button>
+              <a href="https://wa.me/?text=${shareText}%20${shareUrl}" target="_blank" rel="noreferrer" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold inline-flex items-center gap-1.5">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
+              </a>
+              <button type="button" id="reader-copy-btn" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-surface">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Link
+              </button>
             </div>
           </div>
         `);
 
-        document.getElementById("modal-copy-link-btn")?.addEventListener("click", () => copyText(window.location.href));
-        document.getElementById("modal-lang-en")?.addEventListener("click", () => { setLang("en"); openArticleModal(art); });
-        document.getElementById("modal-lang-hi")?.addEventListener("click", () => { setLang("hi"); openArticleModal(art); });
+        document.getElementById('reader-lang-en')?.addEventListener('click', () => { setLanguage('en'); openArticleReader(art); });
+        document.getElementById('reader-lang-hi')?.addEventListener('click', () => { setLanguage('hi'); openArticleReader(art); });
+        document.getElementById('reader-copy-btn')?.addEventListener('click', () => copyToClipboard(window.location.href));
       }
 
       // ---------------------------------------------------------------------
-      // 7. SUPABASE DATA FETCHING
+      // 8. SUPABASE LIVE DATA FETCHING
       // ---------------------------------------------------------------------
-      async function loadFromSupabase() {
-        if (!supabaseClient) return;
+      async function fetchLiveData() {
+        if (!sb) return;
 
-        // 1. Site Settings
+        // 1. site_settings (row id = 'main', fallback to first row)
         try {
-          const { data, error } = await supabaseClient.from("site_settings").select("*").limit(1).maybeSingle();
-          if (!error && data) {
+          let { data, error } = await sb.from('site_settings').select('*').eq('id', 'main').maybeSingle();
+          if (error || !data) {
+            const fallbackRes = await sb.from('site_settings').select('*').limit(1).maybeSingle();
+            if (!fallbackRes.error && fallbackRes.data) data = fallbackRes.data;
+          }
+          if (data) {
             settings = { ...DEFAULT_SETTINGS, ...data };
             renderSettings();
           }
-        } catch (e) { console.warn("site_settings fallback active:", e); }
+        } catch (e) { console.warn('site_settings fetch fallback:', e); }
 
-        // 2. Services
+        // 2. services
         try {
-          const { data, error } = await supabaseClient.from("services").select("*").eq("is_active", true);
+          const { data, error } = await sb.from('services').select('*').eq('is_active', true).order('sort_order', { ascending: true });
           if (!error && data && data.length) {
-            servicesData = data;
+            services = data;
             renderServices();
           }
-        } catch (e) { console.warn("services fallback active:", e); }
+        } catch (e) { console.warn('services fetch fallback:', e); }
 
-        // 3. Articles
+        // 3. articles (Published, ordered by published_at DESC with publish_date fallback)
         try {
-          const { data, error } = await supabaseClient
-            .from("articles")
-            .select("*")
-            .eq("status", "published")
-            .order("published_at", { ascending: false });
+          let { data, error } = await sb.from('articles').select('*').ilike('status', 'published').order('published_at', { ascending: false });
+          if (error) {
+            const fb = await sb.from('articles').select('*').ilike('status', 'published').order('publish_date', { ascending: false });
+            data = fb.data; error = fb.error;
+          }
           if (!error && data && data.length) {
-            articlesData = data;
+            articles = data;
             renderArticles();
           }
-        } catch (e) { console.warn("articles fallback active:", e); }
+        } catch (e) { console.warn('articles fetch fallback:', e); }
 
-        // 4. Certificates (Public Only)
+        // 4. certificates (public only)
         try {
-          const { data, error } = await supabaseClient.from("certificates").select("*").eq("is_public", true);
+          const { data, error } = await sb.from('certificates').select('*').eq('is_public', true).order('created_at', { ascending: false });
           if (!error && data) {
-            certificatesData = data;
+            certificates = data;
             renderCertificates();
           }
-        } catch (e) { console.warn("certificates fallback active:", e); }
+        } catch (e) { console.warn('certificates fetch fallback:', e); }
 
-        // 5. Dynamic Form Definitions
+        // 5. form_definitions (customer_inquiry)
         try {
-          const { data, error } = await supabaseClient.from("form_definitions").select("*").eq("is_active", true);
-          if (!error && data && data.length) {
-            const inqDef = data.find((d) => d.form_type === "customer_inquiry");
-            if (inqDef && Array.isArray(inqDef.fields)) {
-              extraInquiryFields = inqDef.fields;
-              renderInquiryForm();
-            }
-            const jobDef = data.find((d) => d.form_type === "job_application");
-            if (jobDef && Array.isArray(jobDef.fields)) {
-              extraJobFields = jobDef.fields;
-              renderExtraJobFields();
-            }
+          const { data, error } = await sb
+            .from('form_definitions')
+            .select('*')
+            .eq('form_type', 'customer_inquiry')
+            .eq('is_active', true)
+            .order('version', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          if (!error && data) {
+            adminFormDef = data;
+            renderAdminCustomFields();
           }
-        } catch (e) { console.warn("form_definitions fallback active:", e); }
+        } catch (e) { console.warn('form_definitions fetch fallback:', e); }
       }
 
       // ---------------------------------------------------------------------
-      // 8. FORM SUBMISSIONS (SUPABASE TABLES + STORAGE)
+      // 9. INQUIRY FORM SUBMISSION TO SUPABASE `public.leads`
       // ---------------------------------------------------------------------
-      document.getElementById("customer-inquiry-form").addEventListener("submit", async (e) => {
+      document.getElementById('inquiry-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const btn = document.getElementById("inquiry-submit-btn");
-        btn.disabled = true;
-        btn.textContent = "Submitting...";
+        const form = e.target;
+        const errBanner = document.getElementById('inquiry-error-banner');
+        const errText = document.getElementById('inquiry-error-text');
+        const submitBtn = document.getElementById('inq-submit-btn');
+
+        const showFormError = (msg) => {
+          if (errText) errText.textContent = msg;
+          if (errBanner) errBanner.classList.remove('hidden');
+        };
+        if (errBanner) errBanner.classList.add('hidden');
+
+        const fd = new FormData(form);
+        const raw = Object.fromEntries(fd.entries());
+
+        const fullName = (raw.full_name || '').trim();
+        const mobileDigits = String(raw.mobile || '').replace(/\D/g, '');
+        const city = (raw.city || '').trim();
+        const locationArea = (raw.location_area || '').trim();
+        const serviceReq = (raw.service_required || '').trim();
+
+        if (!fullName) return showFormError('Please enter your full name.');
+        if (mobileDigits.length < 10) return showFormError('Please enter a valid 10-digit mobile number.');
+        if (!city || !locationArea) return showFormError('Please enter your city and location / area.');
+        if (!serviceReq) return showFormError('Please select the service you require.');
+
+        // Collect conditional & custom fields into dynamic_details JSONB
+        const dynamicDetails = {};
+        for (const [k, v] of Object.entries(raw)) {
+          if ((k.startsWith('cond_') || k.startsWith('custom_')) && String(v).trim()) {
+            dynamicDetails[k.replace(/^(cond_|custom_)/, '')] = String(v).trim();
+          }
+        }
+
+        const inquiryId = generateInquiryId();
+        const leadRecord = {
+          inquiry_id: inquiryId,
+          full_name: fullName,
+          mobile: raw.mobile.trim(),
+          email: (raw.email || '').trim(),
+          city,
+          location_area: locationArea,
+          service_category: getServiceCategory(serviceReq),
+          service_required: serviceReq,
+          personnel_count: Math.max(1, parseInt(raw.personnel_count, 10) || 1),
+          start_date: raw.start_date || null,
+          duration: raw.duration || 'Ongoing / Permanent',
+          additional_requirements: (raw.additional_requirements || '').trim(),
+          dynamic_details: dynamicDetails,
+          form_version: adminFormDef.version || 1,
+          status: 'New',
+        };
+
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<span class="spinner"></span><span>Submitting...</span>`;
 
         try {
-          const fd = new FormData(e.target);
-          const payload = Object.fromEntries(fd.entries());
-          const inquiryId = generateRefId("ANAR-INQ");
+          if (!sb) throw new Error('Database client is not initialized.');
+          const { error } = await sb.from('leads').insert([leadRecord]);
+          if (error) throw error;
 
-          const record = {
-            inquiry_id: inquiryId,
-            full_name: payload.full_name || "",
-            mobile: payload.mobile || "",
-            email: payload.email || null,
-            city: payload.city || "",
-            location: payload.location || "",
-            service_required: payload.service || "",
-            personnel_count: Number(payload.personnel_count) || 1,
-            start_date: payload.start_date || null,
-            duration: payload.duration || "",
-            additional_notes: payload.notes || "",
-            extra_details: payload,
-            status: "New",
-          };
+          // Populate Confirmation View
+          document.getElementById('conf-inquiry-id').textContent = inquiryId;
+          document.getElementById('conf-summary').innerHTML = `
+            <div><span class="text-slate-400">Name:</span> <strong class="text-navy">${esc(leadRecord.full_name)}</strong></div>
+            <div><span class="text-slate-400">Service:</span> <strong class="text-navy">${esc(leadRecord.service_required)} (${leadRecord.personnel_count} Personnel)</strong></div>
+            <div><span class="text-slate-400">Location:</span> <strong class="text-navy">${esc(leadRecord.location_area)}, ${esc(leadRecord.city)}</strong></div>
+            <div><span class="text-slate-400">Duration:</span> <strong class="text-navy">${esc(leadRecord.duration)}</strong></div>
+          `;
 
-          let savedToDb = false;
-          if (supabaseClient) {
-            const { error } = await supabaseClient.from("leads").insert([record]);
-            if (!error) savedToDb = true;
-            else console.warn("Supabase leads insert warning:", error.message);
-          }
+          const waNum = String(settings.whatsapp || '').replace(/\D/g, '');
+          const waText = encodeURIComponent(
+            `Hello ${settings.company_name},\nI submitted a Service Enquiry.\nInquiry ID: ${inquiryId}\nName: ${leadRecord.full_name}\nService: ${leadRecord.service_required} (${leadRecord.personnel_count})\nLocation: ${leadRecord.location_area}, ${leadRecord.city}`
+          );
+          document.getElementById('conf-wa-btn').href = `https://wa.me/${waNum}?text=${waText}`;
 
-          const waNum = String(settings.whatsapp || "").replace(/\D/g, "");
-          const waMsg = encodeURIComponent(`Hello ${settings.company_name}, I submitted Service Inquiry ${inquiryId} for ${record.service_required} (${record.personnel_count} personnel) in ${record.city}.`);
-          document.getElementById("inquiry-wa-share-btn").href = `https://wa.me/${waNum}?text=${waMsg}`;
-
-          document.getElementById("inquiry-id-display").textContent = inquiryId;
-          document.getElementById("customer-inquiry-form").classList.add("hidden");
-          document.getElementById("inquiry-success").classList.remove("hidden");
-          showToast(savedToDb ? `Inquiry ${inquiryId} saved successfully!` : `Inquiry ${inquiryId} recorded! You can also share it via WhatsApp.`);
+          form.classList.add('hidden');
+          document.getElementById('inquiry-confirmation').classList.remove('hidden');
+          showToast(`Enquiry ${inquiryId} submitted!`);
         } catch (err) {
-          console.error(err);
-          showToast("Unable to submit inquiry. Please try again.", true);
+          console.error('Lead insert error:', err);
+          showFormError(`Could not submit enquiry: ${err.message || 'Please try again or contact us via WhatsApp.'}`);
         } finally {
-          btn.disabled = false;
-          btn.innerHTML = `<span>Submit Service Inquiry</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`;
-          lucide.createIcons();
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = `<span>Submit Service Enquiry</span><i data-lucide="send" class="w-4 h-4 text-gold"></i>`;
+          if (window.lucide) lucide.createIcons();
         }
       });
 
-      document.getElementById("inquiry-reset-btn").addEventListener("click", () => {
-        document.getElementById("customer-inquiry-form").reset();
-        updateConditionalFields("");
-        document.getElementById("inquiry-success").classList.add("hidden");
-        document.getElementById("customer-inquiry-form").classList.remove("hidden");
-      });
-
-      document.getElementById("job-application-form").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const btn = document.getElementById("job-submit-btn");
-        const progWrap = document.getElementById("job-upload-progress-wrap");
-        const progBar = document.getElementById("job-upload-progress-bar");
-        const progPct = document.getElementById("job-upload-progress-pct");
-        const progLabel = document.getElementById("job-upload-progress-label");
-
-        btn.disabled = true;
-        btn.textContent = "Submitting Application...";
-
-        try {
-          const fd = new FormData(e.target);
-          const payload = Object.fromEntries(fd.entries());
-          const appId = generateRefId("ANAR-APP");
-          const uploadedDocs = [];
-          const fileEntries = Object.entries(pendingFiles);
-
-          if (fileEntries.length > 0 && supabaseClient) {
-            progWrap.classList.remove("hidden");
-            let done = 0;
-            for (const [docType, file] of fileEntries) {
-              progLabel.textContent = `Uploading ${file.name}...`;
-              const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-              const filePath = `${appId}/${docType}_${safeName}`;
-              const { error: upErr } = await supabaseClient.storage
-                .from("applicant-documents")
-                .upload(filePath, file, { upsert: true });
-
-              if (!upErr) {
-                uploadedDocs.push({ type: docType, name: file.name, storage_path: filePath });
-                const stEl = document.getElementById(`doc-status-${docType}`);
-                if (stEl) stEl.textContent = `Uploaded: ${file.name}`;
-              } else {
-                console.warn(`Storage upload warning (${docType}):`, upErr.message);
-                uploadedDocs.push({ type: docType, name: file.name, status: "pending_storage_bucket" });
-              }
-              done++;
-              const pct = Math.round((done / fileEntries.length) * 100);
-              progBar.style.width = `${pct}%`;
-              progPct.textContent = `${pct}%`;
-            }
-          }
-
-          const record = {
-            application_id: appId,
-            full_name: payload.fullName || "",
-            guardian_name: payload.guardianName || "",
-            dob: payload.dob || null,
-            gender: payload.gender || null,
-            mobile: payload.mobile || "",
-            whatsapp: payload.whatsapp || payload.mobile || "",
-            email: payload.email || null,
-            address: payload.address || "",
-            city: payload.city || "",
-            district: payload.district || "",
-            state: payload.state || "",
-            pincode: payload.pincode || "",
-            position: payload.position || "",
-            preferred_location: payload.preferredLocation || "",
-            previous_experience: payload.prevExperience || "",
-            years_experience: Number(payload.yearsExperience) || 0,
-            expected_salary: payload.expectedSalary || "",
-            joining_date: payload.joiningDate || null,
-            employment_type: payload.employmentType || "",
-            preferred_shift: payload.preferredShift || "8 Hours",
-            documents: uploadedDocs,
-            extra_details: payload,
-            status: "New Application",
-          };
-
-          if (supabaseClient) {
-            const { error } = await supabaseClient.from("job_applications").insert([record]);
-            if (error) console.warn("Supabase job_applications insert warning:", error.message);
-          }
-
-          document.getElementById("job-id-display").textContent = appId;
-          document.getElementById("job-application-form").classList.add("hidden");
-          document.getElementById("job-success").classList.remove("hidden");
-          showToast(`Application ${appId} submitted successfully!`);
-        } catch (err) {
-          console.error(err);
-          showToast("Unable to submit application. Please try again.", true);
-        } finally {
-          btn.disabled = false;
-          btn.textContent = "Submit Job Application";
-          progWrap.classList.add("hidden");
-        }
-      });
-
-      document.getElementById("job-reset-btn").addEventListener("click", () => {
-        document.getElementById("job-application-form").reset();
-        Object.keys(pendingFiles).forEach((k) => delete pendingFiles[k]);
-        renderCareersControls();
-        document.getElementById("job-success").classList.add("hidden");
-        document.getElementById("job-application-form").classList.remove("hidden");
-      });
-
       // ---------------------------------------------------------------------
-      // 9. UI EVENT LISTENERS & LANGUAGE PERSISTENCE
+      // 10. LANGUAGE & UI EVENT WIRING
       // ---------------------------------------------------------------------
-      document.getElementById("footer-year").textContent = new Date().getFullYear();
-      document.getElementById("modal-close-btn").addEventListener("click", closeModal);
-      document.getElementById("app-modal").addEventListener("click", (e) => {
-        if (e.target.id === "app-modal") closeModal();
-      });
-
-      document.getElementById("mobile-menu-btn").addEventListener("click", () => {
-        document.getElementById("mobile-menu").classList.toggle("hidden");
-      });
-      document.querySelectorAll(".mobile-nav-link").forEach((a) => {
-        a.addEventListener("click", () => document.getElementById("mobile-menu").classList.add("hidden"));
-      });
-
-      function setLang(lang) {
+      function setLanguage(lang) {
         currentLang = lang;
-        localStorage.setItem("anar_lang", lang);
-        const enBtn = document.getElementById("lang-en-btn");
-        const hiBtn = document.getElementById("lang-hi-btn");
-        enBtn.className = lang === "en" ? "px-2.5 py-0.5 rounded-md text-xs font-semibold bg-gold text-navy" : "px-2.5 py-0.5 rounded-md text-xs font-semibold text-slate-200 hover:text-white";
-        hiBtn.className = lang === "hi" ? "px-2.5 py-0.5 rounded-md text-xs font-semibold bg-gold text-navy" : "px-2.5 py-0.5 rounded-md text-xs font-semibold text-slate-200 hover:text-white";
+        localStorage.setItem('anar_lang', lang);
+
+        const activeDesk = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-navy text-white transition-colors';
+        const idleDesk = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy transition-colors';
+        const activeMob = 'px-3 py-1 rounded-md text-xs font-semibold bg-navy text-white';
+        const idleMob = 'px-3 py-1 rounded-md text-xs font-semibold text-slate-600';
+
+        const enD = document.getElementById('lang-en-btn');
+        const hiD = document.getElementById('lang-hi-btn');
+        const enM = document.getElementById('mob-lang-en-btn');
+        const hiM = document.getElementById('mob-lang-hi-btn');
+
+        if (enD) enD.className = lang === 'en' ? activeDesk : idleDesk;
+        if (hiD) hiD.className = lang === 'hi' ? activeDesk : idleDesk;
+        if (enM) enM.className = lang === 'en' ? activeMob : idleMob;
+        if (hiM) hiM.className = lang === 'hi' ? activeMob : idleMob;
+
         renderArticles();
       }
-      document.getElementById("lang-en-btn").addEventListener("click", () => setLang("en"));
-      document.getElementById("lang-hi-btn").addEventListener("click", () => setLang("hi"));
 
-      document.querySelectorAll(".service-tab").forEach((tab) => {
-        tab.addEventListener("click", () => {
-          activeServiceCat = tab.getAttribute("data-cat");
-          document.querySelectorAll(".service-tab").forEach((t) => {
-            t.className = "service-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:border-navy";
+      document.getElementById('lang-en-btn')?.addEventListener('click', () => setLanguage('en'));
+      document.getElementById('lang-hi-btn')?.addEventListener('click', () => setLanguage('hi'));
+      document.getElementById('mob-lang-en-btn')?.addEventListener('click', () => setLanguage('en'));
+      document.getElementById('mob-lang-hi-btn')?.addEventListener('click', () => setLanguage('hi'));
+
+      // Mobile Menu
+      document.getElementById('mobile-menu-btn')?.addEventListener('click', () => {
+        document.getElementById('mobile-menu')?.classList.toggle('hidden');
+      });
+      document.querySelectorAll('.mobile-nav-link').forEach((el) => {
+        el.addEventListener('click', () => document.getElementById('mobile-menu')?.classList.add('hidden'));
+      });
+
+      // Service Category Tabs
+      document.querySelectorAll('.service-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeServiceCat = tab.getAttribute('data-cat');
+          document.querySelectorAll('.service-tab').forEach((t) => {
+            t.className = 'service-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:border-navy transition-colors';
           });
-          tab.className = "service-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-navy text-white";
+          tab.className = 'service-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-navy text-white transition-colors';
           renderServices();
         });
       });
 
-      document.getElementById("open-privacy-btn").addEventListener("click", () => {
-        openModal("Privacy Policy", `<p class="text-sm text-slate-600 leading-relaxed">We collect only the contact, service inquiry, and employment application details you voluntarily submit. Your personal information and uploaded documents are kept confidential and used strictly to respond to service requests or evaluate job applications. We never sell or publicly expose applicant documents.</p>`);
+      // Global Inquiry Modal Triggers
+      document.querySelectorAll('[data-open-inquiry]').forEach((btn) => {
+        btn.addEventListener('click', () => openInquiryModal(''));
       });
-      document.getElementById("open-terms-btn").addEventListener("click", () => {
-        openModal("Terms & Conditions", `<p class="text-sm text-slate-600 leading-relaxed">All security, housekeeping, and staffing deployments are subject to formal service agreements, site verification, and applicable statutory regulations. Submitting a service inquiry or job application does not constitute a binding contract or guaranteed employment schedule.</p>`);
+      document.getElementById('inq-service')?.addEventListener('change', (e) => updateConditionalFields(e.target.value));
+      document.getElementById('inquiry-modal-close')?.addEventListener('click', closeInquiryModal);
+      document.getElementById('inq-cancel-btn')?.addEventListener('click', closeInquiryModal);
+      document.getElementById('inquiry-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'inquiry-modal') closeInquiryModal();
+      });
+      document.getElementById('conf-done-btn')?.addEventListener('click', () => {
+        document.getElementById('inquiry-form')?.reset();
+        updateConditionalFields('');
+        closeInquiryModal();
+      });
+
+      // Reader Modal Close
+      document.getElementById('reader-modal-close')?.addEventListener('click', closeReaderModal);
+      document.getElementById('reader-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'reader-modal') closeReaderModal();
+      });
+
+      // Escape key closes active modal
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeInquiryModal();
+          closeReaderModal();
+        }
+      });
+
+      // Legal Modals
+      document.getElementById('open-privacy-btn')?.addEventListener('click', () => {
+        openReaderModal('Privacy Policy', `<p class="text-sm text-slate-600 leading-relaxed">We collect only the contact and service enquiry details you voluntarily submit. Your information is kept strictly confidential and used solely to respond to your service requests and operational enquiries. We never sell or share customer data with third parties.</p>`);
+      });
+      document.getElementById('open-terms-btn')?.addEventListener('click', () => {
+        openReaderModal('Terms & Conditions', `<p class="text-sm text-slate-600 leading-relaxed">All security, housekeeping, and staffing deployments are subject to formal service agreements, site assessment, and applicable statutory regulations. Submitting an online service enquiry does not constitute a binding contract.</p>`);
       });
 
       // ---------------------------------------------------------------------
-      // 10. INITIALIZE PAGE
+      // 11. BOOTSTRAP
       // ---------------------------------------------------------------------
-      setLang(currentLang);
+      setLanguage(currentLang);
       renderSettings();
       renderServices();
       renderArticles();
       renderCertificates();
-      renderInquiryForm();
-      renderCareersControls();
-      loadFromSupabase();
+      fetchLiveData();
     })();
   </script>
 </body>
