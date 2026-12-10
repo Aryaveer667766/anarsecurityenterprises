@@ -3,62 +3,1749 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Dashboard — ANAR Security Enterprises</title>
+  <title>Admin Dashboard | ANAR Security Enterprises</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { DEFAULT: '#0B1F3A', light: '#143159', dark: '#071529' },
+            gold: { DEFAULT: '#C8A24A', light: '#DFC178', dark: '#A68332' },
+            surface: '#F4F6F9',
+            ink: '#1E293B',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Lucide Icons, Chart.js, and Supabase JS v2 -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    .touch-btn { min-height: 44px; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+    }
+  </style>
 </head>
-<body>
-  <div class="admin-shell">
-    <aside class="admin-sidebar no-print" id="admin-sidebar">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid rgba(255,255,255,0.12);">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <img src="/images/anar-crest.svg" alt="ANAR" style="width:36px;height:36px;border-radius:8px;" />
-          <div>
-            <strong id="sidebar-company" style="font-size:0.86rem;color:#fff;display:block;">ANAR Security</strong>
-            <small style="color:#e4c678;font-size:0.7rem;">Admin Command</small>
-          </div>
-        </div>
-        <button type="button" id="close-sidebar-btn" class="btn btn-sm mobile-toggle" style="width:32px;height:32px;background:rgba(255,255,255,0.1);color:#fff;border:0;">✕</button>
-      </div>
-      <nav id="admin-nav-list" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:4px;"></nav>
-      <div style="padding:14px;border-top:1px solid rgba(255,255,255,0.12);font-size:0.78rem;">
-        <div id="sidebar-user" style="background:rgba(255,255,255,0.06);padding:9px 11px;border-radius:9px;margin-bottom:8px;"></div>
-        <div style="display:flex;gap:8px;">
-          <a href="/" target="_blank" class="btn btn-sm" style="flex:1;background:rgba(255,255,255,0.1);color:#fff;">Website</a>
-          <button type="button" id="admin-logout-btn" class="btn btn-sm" style="flex:1;background:rgba(220,38,38,0.28);color:#fecaca;">Logout</button>
-        </div>
-      </div>
-    </aside>
+<body class="bg-surface text-ink font-sans antialiased selection:bg-gold/30">
 
-    <div class="admin-main">
-      <header class="admin-topbar no-print">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <button type="button" id="open-sidebar-btn" class="mobile-toggle">☰</button>
-          <div>
-            <strong id="topbar-title" style="color:var(--navy);font-size:1rem;">Dashboard</strong>
-            <small id="topbar-user-mobile" style="display:block;font-size:0.72rem;color:var(--muted);"></small>
-          </div>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <button type="button" class="btn btn-sm btn-outline" id="quick-search-btn">🔍 Search All</button>
-          <a href="/" target="_blank" class="btn btn-sm btn-navy">View Site ↗</a>
-        </div>
-      </header>
+  <!-- Toast Container -->
+  <div id="toast-container" class="no-print fixed top-4 right-4 z-[120] flex flex-col gap-2 pointer-events-none max-w-sm"></div>
 
-      <main class="container" style="padding:20px 18px;" id="admin-content">
-        <p style="color:var(--muted);">Loading Admin Dashboard...</p>
-      </main>
+  <!-- Custom Confirmation Modal -->
+  <div id="confirm-modal" class="no-print hidden fixed inset-0 z-[110] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <h3 id="confirm-title" class="text-lg font-bold text-navy mb-2">Confirm Action</h3>
+      <p id="confirm-msg" class="text-sm text-slate-600 mb-6"></p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel-btn" type="button" class="touch-btn px-4 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50">Cancel</button>
+        <button id="confirm-ok-btn" type="button" class="touch-btn px-5 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700">Confirm</button>
+      </div>
     </div>
   </div>
 
-  <nav class="mobile-bottom-nav no-print" id="mobile-bottom-nav"></nav>
-  <div id="admin-drawer-root"></div>
-  <div id="admin-toast" class="toast hidden"></div>
+  <!-- Generic Detail / Editor Modal -->
+  <div id="app-modal" class="no-print hidden fixed inset-0 z-[100] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-white shrink-0">
+        <h3 id="modal-title" class="font-bold text-base sm:text-lg text-navy truncate">Details</h3>
+        <button id="modal-close-btn" type="button" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
 
-  <script src="/js/common.js"></script>
-  <script src="/js/admin.js"></script>
-  <script src="/js/admin-cms.js"></script>
+  <!-- ===================================================================== -->
+  <!-- LOGIN SCREEN (Supabase Auth + Demo Preview Mode)                      -->
+  <!-- ===================================================================== -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-navy">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 rounded-xl bg-navy text-gold flex items-center justify-center border border-gold/40 shrink-0">
+          <i data-lucide="shield-check" class="w-7 h-7"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-xl text-navy leading-tight">ANAR Security Enterprises</h1>
+          <p class="text-xs text-slate-500 font-medium">Administrator Management Console</p>
+        </div>
+      </div>
+
+      <div id="login-error" class="hidden mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium"></div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Admin Email</label>
+          <input id="login-email" type="email" required placeholder="admin@anarsecurity.in"
+            class="touch-btn w-full px-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
+          <input id="login-password" type="password" required placeholder="Enter your password"
+            class="touch-btn w-full px-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
+        </div>
+        <button id="login-submit-btn" type="submit"
+          class="touch-btn w-full rounded-xl bg-navy text-white font-bold text-sm hover:bg-navy-light transition-colors flex items-center justify-center gap-2">
+          <i data-lucide="lock" class="w-4 h-4 text-gold"></i>
+          <span>Sign In to Live Dashboard</span>
+        </button>
+      </form>
+
+      <div class="relative my-6">
+        <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
+        <div class="relative flex justify-center text-xs"><span class="bg-white px-3 text-slate-400">or evaluate immediately</span></div>
+      </div>
+
+      <button id="demo-login-btn" type="button"
+        class="touch-btn w-full rounded-xl border-2 border-navy/15 bg-surface text-navy font-bold text-sm hover:border-gold transition-colors flex items-center justify-center gap-2">
+        <i data-lucide="play-circle" class="w-4 h-4 text-gold-dark"></i>
+        <span>Preview Demo Dashboard</span>
+      </button>
+
+      <p class="mt-5 text-[11px] text-slate-400 text-center leading-relaxed">
+        Secured via Supabase Authentication. Create your first admin user in Supabase Auth &rarr; Users to sign in live.
+      </p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN ADMIN APPLICATION SHELL                                          -->
+  <!-- ===================================================================== -->
+  <div id="admin-shell" class="hidden min-h-screen flex flex-col lg:flex-row pb-20 lg:pb-0">
+
+    <!-- Desktop Left Sidebar -->
+    <aside class="no-print hidden lg:flex lg:flex-col w-64 bg-navy text-white shrink-0 sticky top-0 h-screen">
+      <div class="p-5 border-b border-white/10 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gold text-navy flex items-center justify-center shrink-0">
+          <i data-lucide="shield-check" class="w-6 h-6"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-bold text-sm truncate">ANAR Admin</div>
+          <div id="sidebar-mode-badge" class="text-[11px] text-gold-light font-medium truncate">Live Supabase</div>
+        </div>
+      </div>
+
+      <nav id="desktop-nav" class="flex-1 p-3 space-y-1 overflow-y-auto"></nav>
+
+      <div class="p-4 border-t border-white/10 space-y-2">
+        <a href="index.html" target="_blank" class="touch-btn w-full rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold flex items-center justify-center gap-2">
+          <i data-lucide="external-link" class="w-4 h-4 text-gold"></i> Open Public Website
+        </a>
+        <button id="desktop-logout-btn" type="button" class="touch-btn w-full rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-200 text-xs font-semibold flex items-center justify-center gap-2">
+          <i data-lucide="log-out" class="w-4 h-4"></i> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Sticky Top Header with Global Search -->
+      <header class="no-print sticky top-0 z-30 bg-white border-b border-slate-200 px-3 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 lg:hidden shrink-0">
+          <div class="w-8 h-8 rounded-lg bg-navy text-gold flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <span id="mobile-mode-pill" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-navy/10 text-navy">Live</span>
+        </div>
+
+        <!-- Global Search Everything -->
+        <div class="relative flex-1 max-w-lg">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="global-search-input" type="text" placeholder="Search leads, candidates, staff, articles, certificates..."
+            class="touch-btn w-full pl-10 pr-9 rounded-xl bg-surface border border-slate-200 focus:bg-white focus:border-navy text-xs sm:text-sm focus:outline-none" />
+          <button id="global-search-clear" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+          <!-- Search Dropdown -->
+          <div id="global-search-results" class="hidden absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl shadow-2xl border border-slate-200 p-3 z-50 max-h-96 overflow-y-auto space-y-3 text-xs"></div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="refresh-data-btn" type="button" title="Refresh Data" class="touch-btn px-3 rounded-xl border border-slate-200 text-navy hover:bg-surface inline-flex items-center gap-1.5 text-xs font-semibold">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Sync</span>
+          </button>
+          <button id="mobile-logout-btn" type="button" title="Sign Out" class="lg:hidden touch-btn px-3 rounded-xl border border-red-200 text-red-600 hover:bg-red-50">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Active Tab Content Container -->
+      <main id="main-content" class="p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto flex-1"></main>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar (Smartphone-First) -->
+    <nav class="no-print lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 px-1 py-1.5 flex items-center justify-around shadow-lg">
+      <button type="button" data-tab="overview" class="mobile-bottom-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-semibold text-navy">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i><span>Dashboard</span>
+      </button>
+      <button type="button" data-tab="leads" class="mobile-bottom-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-semibold text-slate-500">
+        <i data-lucide="clipboard-list" class="w-5 h-5"></i><span>Leads</span>
+      </button>
+      <button type="button" data-tab="recruitment" class="mobile-bottom-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-semibold text-slate-500">
+        <i data-lucide="briefcase" class="w-5 h-5"></i><span>Jobs</span>
+      </button>
+      <button type="button" data-tab="articles" class="mobile-bottom-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-semibold text-slate-500">
+        <i data-lucide="file-text" class="w-5 h-5"></i><span>Articles</span>
+      </button>
+      <button type="button" id="mobile-more-btn" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-semibold text-slate-500">
+        <i data-lucide="menu" class="w-5 h-5"></i><span>More</span>
+      </button>
+    </nav>
+
+    <!-- Mobile "More" Slide-Over Drawer -->
+    <div id="mobile-more-drawer" class="no-print hidden lg:hidden fixed inset-0 z-50 bg-slate-900/50 flex items-end">
+      <div class="bg-white w-full rounded-t-2xl p-5 space-y-2 shadow-2xl">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">More Management Tools</span>
+          <button id="mobile-more-close" type="button" class="p-1.5 rounded-lg text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <button type="button" data-tab="formBuilder" class="drawer-tab-btn touch-btn w-full flex items-center gap-3 px-4 rounded-xl bg-surface text-sm font-semibold text-navy">
+          <i data-lucide="sliders" class="w-5 h-5 text-gold-dark"></i> Dynamic Form Builder
+        </button>
+        <button type="button" data-tab="staff" class="drawer-tab-btn touch-btn w-full flex items-center gap-3 px-4 rounded-xl bg-surface text-sm font-semibold text-navy">
+          <i data-lucide="users" class="w-5 h-5 text-gold-dark"></i> Staff Management
+        </button>
+        <button type="button" data-tab="certificates" class="drawer-tab-btn touch-btn w-full flex items-center gap-3 px-4 rounded-xl bg-surface text-sm font-semibold text-navy">
+          <i data-lucide="award" class="w-5 h-5 text-gold-dark"></i> Certificates &amp; Credentials
+        </button>
+        <button type="button" data-tab="settings" class="drawer-tab-btn touch-btn w-full flex items-center gap-3 px-4 rounded-xl bg-surface text-sm font-semibold text-navy">
+          <i data-lucide="settings" class="w-5 h-5 text-gold-dark"></i> Website &amp; Company Settings
+        </button>
+        <button type="button" data-tab="logs" class="drawer-tab-btn touch-btn w-full flex items-center gap-3 px-4 rounded-xl bg-surface text-sm font-semibold text-navy">
+          <i data-lucide="activity" class="w-5 h-5 text-gold-dark"></i> Activity Logs &amp; Backup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ADMIN DASHBOARD APPLICATION LOGIC                                     -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      // ---------------------------------------------------------------------
+      // 1. SUPABASE CLIENT & CONSTANTS
+      // ---------------------------------------------------------------------
+      const SUPABASE_URL = "https://khunrholwhzjqaodsuov.supabase.co";
+      const SUPABASE_ANON_KEY = "sb_publishable_x7rWv2DSjj8XVEIPQBGILw_uLubytGz";
+      const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+      const LEAD_STATUSES = [
+        "New", "Contacted", "Follow-up Required", "Quotation Sent",
+        "Negotiation", "Converted", "Not Interested", "Closed"
+      ];
+      const APP_STATUSES = [
+        "New Application", "Under Review", "Contacted", "Interview Scheduled",
+        "Shortlisted", "Selected", "Rejected", "On Hold"
+      ];
+      const NAV_ITEMS = [
+        { id: "overview", label: "Dashboard", icon: "layout-dashboard" },
+        { id: "leads", label: "Leads CRM", icon: "clipboard-list" },
+        { id: "recruitment", label: "Recruitment", icon: "briefcase" },
+        { id: "articles", label: "Articles & AI", icon: "file-text" },
+        { id: "formBuilder", label: "Form Builder", icon: "sliders" },
+        { id: "staff", label: "Staff", icon: "users" },
+        { id: "certificates", label: "Certificates", icon: "award" },
+        { id: "settings", label: "Site Settings", icon: "settings" },
+        { id: "logs", label: "Logs & Backup", icon: "activity" },
+      ];
+
+      // ---------------------------------------------------------------------
+      // 2. FALLBACK DEMO DATA (Used only if Demo Mode or tables empty)
+      // ---------------------------------------------------------------------
+      const DEMO_STATE = {
+        settings: {
+          id: 1,
+          company_name: "ANAR Security Enterprises",
+          tagline: "Trusted Corporate & Domestic Workforce Partner",
+          logo_url: "",
+          phone: "+91 98765 43210",
+          whatsapp: "919876543210",
+          email: "contact@anarsecurity.in",
+          address: "2nd Floor, Corporate Plaza, Main Road, Ranchi, Jharkhand - 834001",
+          business_hours: "Mon - Sat: 9:00 AM - 7:00 PM | 24/7 Operations Desk",
+          google_maps_url: "https://maps.google.com/?q=Ranchi,Jharkhand",
+          social_links: { facebook: "", instagram: "", linkedin: "", twitter: "" },
+          hero_headline: "Reliable Security & Complete Workforce Solutions Under One Roof.",
+          hero_subtext: "From professional security personnel to housekeeping and domestic staffing, ANAR Security Enterprises provides dependable workforce solutions tailored to your needs.",
+          hero_image_url: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80",
+          about_intro: "ANAR Security Enterprises is a professionally managed security, housekeeping, and staffing organization.",
+          about_history: "Built on structured onboarding, regular site supervision, and responsive client support.",
+          mission: "To safeguard premises and elevate everyday living and working environments.",
+          vision: "To be the most respected regional partner for integrated security and facility staffing.",
+          values_list: ["Discipline", "Integrity", "Vigilance", "Reliability"],
+          section_visibility: { inquiry: true, articles: true, services: true, about: true, certificates: true },
+        },
+        services: [
+          { id: "svc-1", category: "Security Services", title: "Residential & Society Security", description: "24/7 trained gatekeepers and night-shift perimeter patrols.", icon: "shield-check", is_active: true },
+          { id: "svc-2", category: "Housekeeping Services", title: "Office & Commercial Housekeeping", description: "Daily sanitization, workstation upkeep, and pantry support.", icon: "sparkles", is_active: true },
+          { id: "svc-3", category: "Domestic Staffing", title: "Maids, Cooks & Drivers", description: "Verified domestic staff for households and families.", icon: "users", is_active: true },
+        ],
+        staff: [
+          { id: "stf-1", staff_code: "ANAR-STF-01", full_name: "Rajesh Kumar Verma", phone: "+91 98351 11223", email: "rajesh@anarsecurity.in", designation: "Operations Manager", department: "Security Operations", joining_date: "2023-04-12", responsibilities: "Lead follow-ups & guard deployment", permissions: ["leads", "applications"], status: "Active" },
+          { id: "stf-2", staff_code: "ANAR-STF-02", full_name: "Priya Sharma", phone: "+91 98351 44556", email: "priya@anarsecurity.in", designation: "HR Coordinator", department: "Human Resources", joining_date: "2024-01-15", responsibilities: "Candidate screening & interviews", permissions: ["applications"], status: "Active" },
+        ],
+        leads: [
+          { id: "l-1", inquiry_id: "ANAR-INQ-20261208-1041", full_name: "Vikramaditya Singh", mobile: "+91 94311 22334", email: "vikram@greenvalley.in", city: "Ranchi", location: "Kanke Road, Green Valley", service_required: "Society Security", personnel_count: 6, start_date: "2026-12-20", duration: "Long-Term Contract", additional_notes: "3 guards per shift (Day & Night).", extra_details: { cond_deployment_type: "Main Gate & Tower B", cond_shift_req: "12-Hour Shift" }, status: "Follow-up Required", assigned_staff_id: "stf-1", follow_up_date: "2026-12-13", created_at: "2026-12-08T10:30:00Z", notes: [{ date: "2026-12-09 14:15", text: "Site inspection scheduled with RWA Secretary.", by: "Admin" }] },
+          { id: "l-2", inquiry_id: "ANAR-INQ-20261209-1042", full_name: "Ananya Chatterjee", mobile: "+91 98350 77889", email: "ananya@apexmed.in", city: "Ranchi", location: "Lalpur Commercial Complex", service_required: "Office Housekeeping", personnel_count: 4, start_date: "2026-12-18", duration: "6 - 12 Months", additional_notes: "Daily clinic sanitization.", extra_details: { cond_cleaning_freq: "Twice Daily", cond_premises_type: "Diagnostic Clinic" }, status: "Quotation Sent", assigned_staff_id: "stf-1", follow_up_date: "2026-12-14", created_at: "2026-12-09T15:20:00Z", notes: [] },
+          { id: "l-3", inquiry_id: "ANAR-INQ-20261210-1043", full_name: "Dr. Rameshwar Prasad", mobile: "+91 91234 55667", email: "", city: "Ranchi", location: "Morabadi", service_required: "Drivers", personnel_count: 1, start_date: "2026-12-15", duration: "Long-Term Contract", additional_notes: "Automatic SUV family driver.", extra_details: { cond_vehicle_type: "Automatic SUV", cond_licence_type: "LMV (Personal)" }, status: "New", assigned_staff_id: "", follow_up_date: "2026-12-12", created_at: "2026-12-10T09:10:00Z", notes: [] },
+        ],
+        applications: [
+          { id: "a-1", application_id: "ANAR-APP-20261207-2081", full_name: "Sandeep Kumar Mahto", guardian_name: "Maheshwar Mahto", dob: "1994-06-15", gender: "Male", mobile: "+91 99341 88990", whatsapp: "+91 99341 88990", email: "sandeep@example.com", address: "Hehal, Near ITI Bus Stand", city: "Ranchi", district: "Ranchi", state: "Jharkhand", pincode: "834005", position: "Security Guard", preferred_location: "Ranchi Urban", previous_experience: "3 years at Corporate Tech Park", years_experience: 3, expected_salary: "15,000", joining_date: "2026-12-20", employment_type: "Full-Time", preferred_shift: "12 Hours", documents: [{ type: "resume", name: "Sandeep_CV.pdf", storage_path: "" }], status: "Shortlisted", assigned_staff_id: "stf-2", interview_date: "2026-12-15", created_at: "2026-12-07T11:45:00Z", notes: [{ date: "2026-12-09 16:00", text: "Good physical fitness and clear communication.", by: "Admin" }] },
+          { id: "a-2", application_id: "ANAR-APP-20261210-2082", full_name: "Sunita Devi", guardian_name: "Ramesh Oraon", dob: "1991-03-22", gender: "Female", mobile: "+91 82104 33445", whatsapp: "+91 82104 33445", email: "", address: "Bariatu Housing Colony", city: "Ranchi", district: "Ranchi", state: "Jharkhand", pincode: "834009", position: "Housekeeping Staff", preferred_location: "Bariatu / Lalpur", previous_experience: "2 years hospital housekeeping", years_experience: 2, expected_salary: "11,500", joining_date: "2026-12-16", employment_type: "Full-Time", preferred_shift: "8 Hours", documents: [], status: "New Application", assigned_staff_id: "stf-2", interview_date: "", created_at: "2026-12-10T08:15:00Z", notes: [] },
+        ],
+        articles: [
+          { id: "art-1", category: "Security Awareness", published_at: "2026-12-05", status: "published", cover_image: "https://images.unsplash.com/photo-1582139329536-e7284fece509?auto=format&fit=crop&w=900&q=80", title_en: "5 Essential Night-Shift Security Protocols for Residential Societies", content_en: "Maintaining a secure residential complex after sunset requires structured vigilance.\n\n- Strict visitor verification at the main gate.\n- Scheduled perimeter patrols every 60 minutes.\n- Clear emergency escalation procedures.", title_hi: "आवासीय सोसायटियों के लिए 5 आवश्यक नाइट-शिफ्ट सुरक्षा प्रोटोकॉल", content_hi: "सूर्यास्त के बाद किसी आवासीय परिसर को सुरक्षित बनाए रखने के लिए सुव्यवस्थित सतर्कता आवश्यक है।\n\n- मुख्य द्वार पर आगंतुकों का सख्त सत्यापन।\n- हर 60 मिनट में नियमित गश्त।\n- आपातकालीन स्थिति में त्वरित कार्रवाई।" },
+        ],
+        certificates: [
+          { id: "cert-1", title: "Sample Registration Credential (Demo)", description: "Replace with your verified company registration document.", issue_date: "2024-01-10", expiry_date: "2029-01-09", is_public: true, file_url: "" },
+        ],
+        formDefinitions: {
+          customer_inquiry: { id: "fd-inq", form_type: "customer_inquiry", version: 1, fields: [{ id: "landmark", label: "Nearest Landmark", type: "text", required: false, trigger: "" }] },
+          job_application: { id: "fd-job", form_type: "job_application", version: 1, fields: [{ id: "languages", label: "Languages Known", type: "text", required: false, trigger: "" }] },
+        },
+        activityLogs: [
+          { id: "log-1", created_at: "2026-12-10T09:15:00Z", actor: "System", action: "Admin Dashboard initialized." },
+        ],
+      };
+
+      // ---------------------------------------------------------------------
+      // 3. APPLICATION STATE
+      // ---------------------------------------------------------------------
+      let isDemoMode = false;
+      let currentUserEmail = "Demo Admin";
+      let activeTab = "overview";
+      let state = JSON.parse(JSON.stringify(DEMO_STATE));
+      let chartInstances = { monthly: null, services: null };
+
+      // Filters
+      let leadFilter = { q: "", status: "All", service: "All" };
+      let appFilter = { q: "", status: "All", position: "All" };
+      let fbTarget = "customer_inquiry";
+      let articleEditing = null;
+
+      // ---------------------------------------------------------------------
+      // 4. UI UTILITIES (Toast, Modal, Confirm, CSV, Gemini Translation)
+      // ---------------------------------------------------------------------
+      function showToast(msg, isError = false) {
+        const box = document.getElementById("toast-container");
+        const el = document.createElement("div");
+        el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium flex items-center gap-2 ${
+          isError ? "bg-red-50 border-red-200 text-red-800" : "bg-navy border-gold/40 text-white"
+        }`;
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 4200);
+      }
+
+      function openModal(title, html) {
+        document.getElementById("modal-title").textContent = title;
+        document.getElementById("modal-body").innerHTML = html;
+        document.getElementById("app-modal").classList.remove("hidden");
+        lucide.createIcons();
+      }
+
+      function closeModal() {
+        document.getElementById("app-modal").classList.add("hidden");
+      }
+
+      let confirmCallback = null;
+      function askConfirm(title, message, onConfirm) {
+        document.getElementById("confirm-title").textContent = title;
+        document.getElementById("confirm-msg").textContent = message;
+        confirmCallback = onConfirm;
+        document.getElementById("confirm-modal").classList.remove("hidden");
+      }
+
+      function exportCSV(filename, rows) {
+        if (!rows || !rows.length) {
+          showToast("No records available to export.", true);
+          return;
+        }
+        const headers = Object.keys(rows[0]);
+        const csv = [
+          headers.join(","),
+          ...rows.map((r) => headers.map((h) => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(",")),
+        ].join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`Exported ${filename}`);
+      }
+
+      function exportJSON(filename, data) {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`Exported ${filename}`);
+      }
+
+      async function logAudit(action) {
+        const entry = {
+          id: "log-" + Date.now(),
+          created_at: new Date().toISOString(),
+          actor: currentUserEmail,
+          action,
+        };
+        state.activityLogs.unshift(entry);
+        if (!isDemoMode && sb) {
+          try { await sb.from("activity_logs").insert([{ actor: entry.actor, action: entry.action }]); } catch {}
+        }
+      }
+
+      // Gemini API English-to-Hindi Translation with Exponential Backoff
+      async function translateToHindiAI(titleEn, contentEn) {
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const payload = {
+          contents: [{
+            parts: [{
+              text: `Translate the following corporate article from English into natural, professional Hindi (Devanagari script). Preserve all paragraph breaks, headings, and bullet lists. Avoid awkward literal translations.\n\nTitle: ${titleEn}\n\nContent:\n${contentEn}`,
+            }],
+          }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                title_hi: { type: "STRING" },
+                content_hi: { type: "STRING" },
+              },
+              required: ["title_hi", "content_hi"],
+            },
+          },
+        };
+
+        let delay = 1000;
+        for (let i = 0; i < 4; i++) {
+          try {
+            const res = await fetch(apiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+            });
+            if (!res.ok) {
+              if (res.status === 429 || res.status >= 500) {
+                await new Promise((r) => setTimeout(r, delay));
+                delay *= 2;
+                continue;
+              }
+              throw new Error(`HTTP ${res.status}`);
+            }
+            const data = await res.json();
+            const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!txt) throw new Error("Empty AI response");
+            return JSON.parse(txt);
+          } catch (err) {
+            if (i === 3) throw err;
+            await new Promise((r) => setTimeout(r, delay));
+            delay *= 2;
+          }
+        }
+      }
+
+      async function uploadToSiteAssets(file, folder) {
+        if (isDemoMode || !sb) {
+          return URL.createObjectURL(file);
+        }
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const path = `${folder}/${Date.now()}_${safeName}`;
+        const { error } = await sb.storage.from("site-assets").upload(path, file, { upsert: true });
+        if (error) throw error;
+        const { data } = sb.storage.from("site-assets").getPublicUrl(path);
+        return data.publicUrl;
+      }
+
+      // ---------------------------------------------------------------------
+      // 5. SUPABASE DATA SYNC
+      // ---------------------------------------------------------------------
+      async function syncAllData() {
+        if (isDemoMode || !sb) {
+          renderActiveTab();
+          return;
+        }
+        try {
+          const [leadsRes, appsRes, staffRes, artRes, certRes, svcRes, setRes, fdRes, logRes] = await Promise.all([
+            sb.from("leads").select("*").order("created_at", { ascending: false }),
+            sb.from("job_applications").select("*").order("created_at", { ascending: false }),
+            sb.from("staff").select("*").order("created_at", { ascending: false }),
+            sb.from("articles").select("*").order("published_at", { ascending: false }),
+            sb.from("certificates").select("*").order("created_at", { ascending: false }),
+            sb.from("services").select("*"),
+            sb.from("site_settings").select("*").limit(1).maybeSingle(),
+            sb.from("form_definitions").select("*"),
+            sb.from("activity_logs").select("*").order("created_at", { ascending: false }).limit(50),
+          ]);
+
+          if (!leadsRes.error && leadsRes.data?.length) state.leads = leadsRes.data;
+          if (!appsRes.error && appsRes.data?.length) state.applications = appsRes.data;
+          if (!staffRes.error && staffRes.data?.length) state.staff = staffRes.data;
+          if (!artRes.error && artRes.data?.length) state.articles = artRes.data;
+          if (!certRes.error && certRes.data?.length) state.certificates = certRes.data;
+          if (!svcRes.error && svcRes.data?.length) state.services = svcRes.data;
+          if (!setRes.error && setRes.data) state.settings = { ...DEMO_STATE.settings, ...setRes.data };
+          if (!fdRes.error && fdRes.data?.length) {
+            fdRes.data.forEach((d) => { state.formDefinitions[d.form_type] = d; });
+          }
+          if (!logRes.error && logRes.data?.length) state.activityLogs = logRes.data;
+
+          renderSidebar();
+          renderActiveTab();
+        } catch (err) {
+          console.warn("Supabase sync partial fallback:", err);
+          renderActiveTab();
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // 6. NAVIGATION & SHELL RENDERING
+      // ---------------------------------------------------------------------
+      function renderSidebar() {
+        const newLeads = state.leads.filter((l) => l.status === "New").length;
+        const newApps = state.applications.filter((a) => a.status === "New Application").length;
+        const nav = document.getElementById("desktop-nav");
+        nav.innerHTML = NAV_ITEMS.map((item) => {
+          const active = activeTab === item.id;
+          const badge = item.id === "leads" ? newLeads : item.id === "recruitment" ? newApps : 0;
+          return `
+            <button type="button" data-tab="${item.id}" class="desktop-nav-btn touch-btn w-full flex items-center justify-between px-3.5 rounded-xl text-sm font-medium transition-colors ${
+              active ? "bg-gold text-navy font-bold" : "text-slate-300 hover:bg-white/10"
+            }">
+              <span class="flex items-center gap-3"><i data-lucide="${item.icon}" class="w-4 h-4"></i>${item.label}</span>
+              ${badge > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${active ? "bg-navy text-white" : "bg-gold text-navy"}">${badge}</span>` : ""}
+            </button>
+          `;
+        }).join("");
+
+        nav.querySelectorAll(".desktop-nav-btn").forEach((btn) => {
+          btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+        });
+
+        document.querySelectorAll(".mobile-bottom-btn").forEach((btn) => {
+          const isAct = btn.getAttribute("data-tab") === activeTab;
+          btn.className = `mobile-bottom-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-semibold ${
+            isAct ? "text-navy bg-navy/5" : "text-slate-500"
+          }`;
+        });
+        lucide.createIcons();
+      }
+
+      function switchTab(tabId) {
+        activeTab = tabId;
+        articleEditing = null;
+        document.getElementById("mobile-more-drawer").classList.add("hidden");
+        renderSidebar();
+        renderActiveTab();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function renderActiveTab() {
+        const container = document.getElementById("main-content");
+        if (activeTab === "overview") renderOverview(container);
+        else if (activeTab === "leads") renderLeadsCRM(container);
+        else if (activeTab === "recruitment") renderRecruitmentCRM(container);
+        else if (activeTab === "articles") renderArticlesModule(container);
+        else if (activeTab === "formBuilder") renderFormBuilder(container);
+        else if (activeTab === "staff") renderStaffModule(container);
+        else if (activeTab === "certificates") renderCertificatesModule(container);
+        else if (activeTab === "settings") renderSettingsModule(container);
+        else if (activeTab === "logs") renderLogsModule(container);
+        lucide.createIcons();
+      }
+
+      // ---------------------------------------------------------------------
+      // MODULE 1: DASHBOARD OVERVIEW & CHART.JS REPORTS
+      // ---------------------------------------------------------------------
+      function renderOverview(el) {
+        const L = state.leads;
+        const A = state.applications;
+        const kpis = [
+          { label: "Total Inquiries", val: L.length, accent: "bg-navy text-white" },
+          { label: "New Inquiries", val: L.filter((x) => x.status === "New").length, accent: "bg-white text-navy" },
+          { label: "Under Discussion", val: L.filter((x) => ["Contacted", "Follow-up Required", "Quotation Sent", "Negotiation"].includes(x.status)).length, accent: "bg-white text-navy" },
+          { label: "Converted Leads", val: L.filter((x) => x.status === "Converted").length, accent: "bg-white text-emerald-700" },
+          { label: "Total Job Apps", val: A.length, accent: "bg-white text-navy" },
+          { label: "Pending Apps", val: A.filter((x) => ["New Application", "Under Review"].includes(x.status)).length, accent: "bg-white text-navy" },
+          { label: "Shortlisted", val: A.filter((x) => x.status === "Shortlisted").length, accent: "bg-white text-navy" },
+          { label: "Hired / Selected", val: A.filter((x) => x.status === "Selected").length, accent: "bg-white text-emerald-700" },
+          { label: "Active Staff", val: state.staff.filter((s) => s.status === "Active").length, accent: "bg-white text-navy" },
+          { label: "Published Articles", val: state.articles.filter((a) => a.status === "published").length, accent: "bg-white text-navy" },
+        ];
+
+        const followUps = L.filter((l) => l.follow_up_date && !["Converted", "Closed", "Not Interested"].includes(l.status));
+
+        el.innerHTML = `
+          <div class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 class="text-2xl font-bold text-navy">Dashboard Overview</h1>
+                <p class="text-xs text-slate-500">Live business snapshot for ${state.settings.company_name}.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-qa="articles" class="qa-btn touch-btn px-4 rounded-xl bg-navy text-white text-xs font-bold inline-flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4 text-gold"></i> New Article</button>
+                <button type="button" data-qa="leads" class="qa-btn touch-btn px-4 rounded-xl bg-white border border-slate-300 text-navy text-xs font-bold">View New Leads</button>
+                <button type="button" data-qa="settings" class="qa-btn touch-btn px-4 rounded-xl bg-white border border-slate-300 text-navy text-xs font-bold">Edit Contact Info</button>
+                <button type="button" data-qa="certificates" class="qa-btn touch-btn px-4 rounded-xl bg-white border border-slate-300 text-navy text-xs font-bold">Add Certificate</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+              ${kpis.map((k) => `
+                <div class="p-4 rounded-2xl border border-slate-200 shadow-xs ${k.accent}">
+                  <div class="text-[11px] font-semibold opacity-75">${k.label}</div>
+                  <div class="text-2xl sm:text-3xl font-extrabold mt-1">${k.val}</div>
+                </div>
+              `).join("")}
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                <h3 class="font-bold text-sm text-navy mb-4">Monthly Inquiries</h3>
+                <div class="h-60"><canvas id="chart-monthly"></canvas></div>
+              </div>
+              <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                <h3 class="font-bold text-sm text-navy mb-4">Service-Wise Inquiry Distribution</h3>
+                <div class="h-60"><canvas id="chart-services"></canvas></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                <h3 class="font-bold text-sm text-navy mb-3 flex items-center gap-2"><i data-lucide="bell" class="w-4 h-4 text-gold"></i> Upcoming Follow-Up Reminders</h3>
+                ${followUps.length === 0 ? `<p class="text-xs text-slate-500">No pending follow-ups scheduled.</p>` : `
+                  <div class="space-y-2.5">
+                    ${followUps.map((f) => `
+                      <div class="p-3 rounded-xl bg-surface border border-slate-200 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                          <div class="font-bold text-xs text-navy truncate">${f.full_name} — ${f.service_required}</div>
+                          <div class="text-[11px] text-slate-500">Due: ${f.follow_up_date} • ${f.status}</div>
+                        </div>
+                        <a href="tel:${f.mobile}" class="touch-btn px-3.5 rounded-xl bg-navy text-white text-xs font-bold inline-flex items-center gap-1 shrink-0"><i data-lucide="phone" class="w-3.5 h-3.5"></i> Call</a>
+                      </div>
+                    `).join("")}
+                  </div>
+                `}
+              </div>
+
+              <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                <h3 class="font-bold text-sm text-navy mb-3 flex items-center gap-2"><i data-lucide="activity" class="w-4 h-4 text-gold"></i> Recent Activity Feed</h3>
+                <div class="space-y-2.5 max-h-60 overflow-y-auto">
+                  ${state.activityLogs.slice(0, 8).map((log) => `
+                    <div class="text-xs border-b border-slate-100 pb-2">
+                      <span class="font-bold text-navy">${log.actor}:</span> ${log.action}
+                      <div class="text-[10px] text-slate-400 mt-0.5">${String(log.created_at || "").slice(0, 16).replace("T", " ")}</div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        el.querySelectorAll(".qa-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.getAttribute("data-qa"))));
+
+        // Render Chart.js Charts
+        if (window.Chart) {
+          if (chartInstances.monthly) chartInstances.monthly.destroy();
+          if (chartInstances.services) chartInstances.services.destroy();
+
+          const monthCounts = {};
+          L.forEach((l) => {
+            const m = String(l.created_at || "2026-12").slice(0, 7);
+            monthCounts[m] = (monthCounts[m] || 0) + 1;
+          });
+          const mLabels = Object.keys(monthCounts).sort();
+          chartInstances.monthly = new Chart(document.getElementById("chart-monthly"), {
+            type: "bar",
+            data: { labels: mLabels.length ? mLabels : ["2026-12"], datasets: [{ label: "Inquiries", data: mLabels.length ? mLabels.map((k) => monthCounts[k]) : [0], backgroundColor: "#0B1F3A", borderRadius: 8 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } },
+          });
+
+          const svcCounts = {};
+          L.forEach((l) => {
+            const s = (l.service_required || "Other").split(" ")[0];
+            svcCounts[s] = (svcCounts[s] || 0) + 1;
+          });
+          const sLabels = Object.keys(svcCounts);
+          chartInstances.services = new Chart(document.getElementById("chart-services"), {
+            type: "doughnut",
+            data: { labels: sLabels.length ? sLabels : ["None"], datasets: [{ data: sLabels.length ? sLabels.map((k) => svcCounts[k]) : [1], backgroundColor: ["#0B1F3A", "#C8A24A", "#334155", "#0D9488", "#64748B"] }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } },
+          });
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // MODULE 2: LEAD MANAGEMENT CRM
+      // ---------------------------------------------------------------------
+      function renderLeadsCRM(el) {
+        const filtered = state.leads.filter((l) => {
+          const matchQ = !leadFilter.q || `${l.inquiry_id} ${l.full_name} ${l.mobile} ${l.location} ${l.service_required}`.toLowerCase().includes(leadFilter.q.toLowerCase());
+          const matchS = leadFilter.status === "All" || l.status === leadFilter.status;
+          return matchQ && matchS;
+        });
+
+        el.innerHTML = `
+          <div class="space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 class="text-2xl font-bold text-navy">Lead Management CRM</h1>
+                <p class="text-xs text-slate-500">Track customer service inquiries, follow-ups, and staff assignments.</p>
+              </div>
+              <button id="export-leads-btn" type="button" class="touch-btn px-4 rounded-xl bg-white border border-slate-300 text-navy text-xs font-bold inline-flex items-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i> Export Leads CSV
+              </button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input id="lead-search" type="text" value="${leadFilter.q}" placeholder="Search by name, phone, ID, location..." class="touch-btn flex-1 px-4 rounded-xl border border-slate-300 bg-white text-sm" />
+              <select id="lead-status-filter" class="touch-btn px-4 rounded-xl border border-slate-300 bg-white text-sm font-medium">
+                <option value="All">All Statuses</option>
+                ${LEAD_STATUSES.map((s) => `<option value="${s}" ${leadFilter.status === s ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${filtered.length === 0 ? `<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center text-sm text-slate-500">No inquiries match your filter.</div>` : filtered.map((l) => {
+                const staffName = state.staff.find((s) => s.id === l.assigned_staff_id)?.full_name || "Unassigned";
+                return `
+                  <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <div class="font-mono text-xs font-bold text-gold-dark">${l.inquiry_id}</div>
+                        <h3 class="font-bold text-base text-navy">${l.full_name}</h3>
+                        <div class="text-xs text-slate-500">${l.service_required} • ${l.personnel_count || 1} Personnel</div>
+                      </div>
+                      <span class="px-2.5 py-1 rounded-lg bg-navy/5 text-navy text-[11px] font-bold">${l.status}</span>
+                    </div>
+                    <div class="text-xs text-slate-600 flex flex-wrap gap-x-4 gap-y-1">
+                      <span><i data-lucide="map-pin" class="w-3.5 h-3.5 inline text-slate-400"></i> ${l.location}, ${l.city}</span>
+                      <span><i data-lucide="user" class="w-3.5 h-3.5 inline text-slate-400"></i> ${staffName}</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100">
+                      <a href="tel:${l.mobile}" class="touch-btn rounded-xl bg-navy text-white text-xs font-bold flex items-center justify-center gap-1"><i data-lucide="phone" class="w-3.5 h-3.5"></i> Call</a>
+                      <a href="https://wa.me/${String(l.mobile || "").replace(/\D/g, "")}" target="_blank" rel="noreferrer" class="touch-btn rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp</a>
+                      <button type="button" data-lead-id="${l.id}" class="open-lead-btn touch-btn rounded-xl border border-slate-300 text-navy text-xs font-bold">Manage</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+
+        document.getElementById("lead-search").addEventListener("input", (e) => { leadFilter.q = e.target.value; renderLeadsCRM(el); });
+        document.getElementById("lead-status-filter").addEventListener("change", (e) => { leadFilter.status = e.target.value; renderLeadsCRM(el); });
+        document.getElementById("export-leads-btn").addEventListener("click", () => {
+          exportCSV("ANAR_Leads.csv", filtered.map((l) => ({
+            InquiryID: l.inquiry_id, Name: l.full_name, Mobile: l.mobile, Email: l.email || "",
+            City: l.city, Location: l.location, Service: l.service_required, Personnel: l.personnel_count,
+            Status: l.status, FollowUp: l.follow_up_date || "",
+          })));
+        });
+        el.querySelectorAll(".open-lead-btn").forEach((btn) => {
+          btn.addEventListener("click", () => openLeadDetailModal(btn.getAttribute("data-lead-id")));
+        });
+      }
+
+      function openLeadDetailModal(leadId) {
+        const l = state.leads.find((x) => String(x.id) === String(leadId));
+        if (!l) return;
+
+        const extraEntries = Object.entries(l.extra_details || {}).filter(([k]) => k.startsWith("cond_") || k.startsWith("custom_"));
+        openModal(`Inquiry ${l.inquiry_id}`, `
+          <div class="space-y-5">
+            <div class="grid grid-cols-2 gap-3 text-xs bg-surface p-4 rounded-xl border border-slate-200">
+              <div><span class="text-slate-400">Customer:</span><strong class="block text-navy text-sm">${l.full_name}</strong></div>
+              <div><span class="text-slate-400">Mobile:</span><strong class="block text-navy">${l.mobile}</strong></div>
+              <div><span class="text-slate-400">Service:</span><strong class="block text-navy">${l.service_required} (${l.personnel_count})</strong></div>
+              <div><span class="text-slate-400">Location:</span><strong class="block text-navy">${l.location}, ${l.city}</strong></div>
+              <div><span class="text-slate-400">Start Date:</span><strong class="block text-navy">${l.start_date || "TBD"}</strong></div>
+              <div><span class="text-slate-400">Duration:</span><strong class="block text-navy">${l.duration || "TBD"}</strong></div>
+              ${l.additional_notes ? `<div class="col-span-2"><span class="text-slate-400">Customer Notes:</span><p class="text-slate-700 mt-0.5">${l.additional_notes}</p></div>` : ""}
+              ${extraEntries.map(([k, v]) => `<div><span class="text-slate-400">${k.replace(/^(cond_|custom_)/, "").replace(/_/g, " ")}:</span><strong class="block text-navy">${v}</strong></div>`).join("")}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Lead Status</label>
+                <select id="md-lead-status" class="touch-btn w-full px-3 rounded-xl border border-slate-300 text-xs font-semibold">
+                  ${LEAD_STATUSES.map((s) => `<option value="${s}" ${l.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Assign Staff</label>
+                <select id="md-lead-staff" class="touch-btn w-full px-3 rounded-xl border border-slate-300 text-xs font-semibold">
+                  <option value="">Unassigned</option>
+                  ${state.staff.map((s) => `<option value="${s.id}" ${l.assigned_staff_id === s.id ? "selected" : ""}>${s.full_name}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Follow-up Date</label>
+                <input id="md-lead-followup" type="date" value="${l.follow_up_date || ""}" class="touch-btn w-full px-3 rounded-xl border border-slate-300 text-xs font-semibold" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-navy mb-2">Internal Notes &amp; Activity Timeline</label>
+              <div class="flex gap-2 mb-3">
+                <input id="md-lead-note-input" type="text" placeholder="Add internal note..." class="touch-btn flex-1 px-3 rounded-xl border border-slate-300 text-xs" />
+                <button id="md-lead-note-btn" type="button" class="touch-btn px-4 rounded-xl bg-navy text-white text-xs font-bold">Add</button>
+              </div>
+              <div class="space-y-2 max-h-40 overflow-y-auto">
+                ${(l.notes || []).length === 0 ? `<p class="text-xs text-slate-400">No internal notes yet.</p>` : (l.notes || []).map((n) => `
+                  <div class="p-2.5 rounded-xl bg-surface border border-slate-200 text-xs">
+                    <div>${n.text}</div>
+                    <div class="text-[10px] text-slate-400 mt-0.5">${n.date} • ${n.by}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200">
+              <button id="md-lead-delete" type="button" class="touch-btn px-4 rounded-xl text-red-600 hover:bg-red-50 text-xs font-bold inline-flex items-center gap-1"><i data-lucide="trash-2" class="w-4 h-4"></i> Delete</button>
+              <div class="flex gap-2">
+                ${l.email ? `<a href="mailto:${l.email}" class="touch-btn px-4 rounded-xl border border-slate-300 text-navy text-xs font-bold inline-flex items-center gap-1"><i data-lucide="mail" class="w-4 h-4"></i> Email</a>` : ""}
+                <button id="md-lead-save" type="button" class="touch-btn px-5 rounded-xl bg-navy text-white text-xs font-bold">Save Changes</button>
+              </div>
+            </div>
+          </div>
+        `);
+
+        document.getElementById("md-lead-save").addEventListener("click", async () => {
+          l.status = document.getElementById("md-lead-status").value;
+          l.assigned_staff_id = document.getElementById("md-lead-staff").value || null;
+          l.follow_up_date = document.getElementById("md-lead-followup").value || null;
+          if (!isDemoMode && sb) {
+            await sb.from("leads").update({ status: l.status, assigned_staff_id: l.assigned_staff_id, follow_up_date: l.follow_up_date }).eq("id", l.id);
+          }
+          await logAudit(`Updated lead ${l.inquiry_id} (${l.status})`);
+          showToast("Lead updated.");
+          closeModal();
+          renderSidebar();
+          renderActiveTab();
+        });
+
+        document.getElementById("md-lead-note-btn").addEventListener("click", async () => {
+          const txt = document.getElementById("md-lead-note-input").value.trim();
+          if (!txt) return;
+          l.notes = [{ date: new Date().toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" }), text: txt, by: currentUserEmail }, ...(l.notes || [])];
+          if (!isDemoMode && sb) {
+            await sb.from("leads").update({ notes: l.notes }).eq("id", l.id);
+          }
+          await logAudit(`Added note to lead ${l.inquiry_id}`);
+          openLeadDetailModal(l.id);
+        });
+
+        document.getElementById("md-lead-delete").addEventListener("click", () => {
+          askConfirm("Delete Inquiry?", `Permanently delete ${l.inquiry_id}?`, async () => {
+            state.leads = state.leads.filter((x) => x.id !== l.id);
+            if (!isDemoMode && sb) await sb.from("leads").delete().eq("id", l.id);
+            await logAudit(`Deleted lead ${l.inquiry_id}`);
+            showToast("Lead deleted.");
+            closeModal();
+            renderSidebar();
+            renderActiveTab();
+          });
+        });
+      }
+
+      // ---------------------------------------------------------------------
+      // MODULE 3: RECRUITMENT MANAGEMENT CRM
+      // ---------------------------------------------------------------------
+      function renderRecruitmentCRM(el) {
+        const filtered = state.applications.filter((a) => {
+          const matchQ = !appFilter.q || `${a.application_id} ${a.full_name} ${a.position} ${a.city} ${a.mobile}`.toLowerCase().includes(appFilter.q.toLowerCase());
+          const matchS = appFilter.status === "All" || a.status === appFilter.status;
+          return matchQ && matchS;
+        });
+
+        el.innerHTML = `
+          <div class="space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 class="text-2xl font-bold text-navy">Recruitment Management</h1>
+                <p class="text-xs text-slate-500">Screen candidates, verify private documents, and schedule interviews.</p>
+              </div>
+              <button id="export-apps-btn" type="button" class="touch-btn px-4 rounded-xl bg-white border border-slate-300 text-navy text-xs font-bold inline-flex items-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i> Export Candidates CSV
+              </button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input id="app-search" type="text" value="${appFilter.q}" placeholder="Search candidate name, position, city, ID..." class="touch-btn flex-1 px-4 rounded-xl border border-slate-300 bg-white text-sm" />
+              <select id="app-status-filter" class="touch-btn px-4 rounded-xl border border-slate-300 bg-white text-sm font-medium">
+                <option value="All">All Statuses</option>
+                ${APP_STATUSES.map((s) => `<option value="${s}" ${appFilter.status === s ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${filtered.length === 0 ? `<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center text-sm text-slate-500">No applications found.</div>` : filtered.map((a) => `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="font-mono text-xs font-bold text-gold-dark">${a.application_id}</div>
+                      <h3 class="font-bold text-base text-navy">${a.full_name}</h3>
+                      <div class="text-xs text-slate-500">${a.position} • ${a.years_experience || 0} yrs exp • Shift: ${a.preferred_shift}</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-navy/5 text-navy text-[11px] font-bold">${a.status}</span>
+                  </div>
+                  <div class="text-xs text-slate-600">${a.city}, ${a.state} • ${(a.documents || []).length} Private Docs</div>
+                  <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100">
+                    <a href="tel:${a.mobile}" class="touch-btn rounded-xl bg-navy text-white text-xs font-bold flex items-center justify-center gap-1"><i data-lucide="phone" class="w-3.5 h-3.5"></i> Call</a>
+                    <a href="https://wa.me/${String(a.mobile || "").replace(/\D/g, "")}" target="_blank" rel="noreferrer" class="touch-btn rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp</a>
+                    <button type="button" data-app-id="${a.id}" class="open-app-btn touch-btn rounded-xl border border-slate-300 text-navy text-xs font-bold">Review</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+
+        document.getElementById("app-search").addEventListener("input", (e) => { appFilter.q = e.target.value; renderRecruitmentCRM(el); });
+        document.getElementById("app-status-filter").addEventListener("change", (e) => { appFilter.status = e.target.value; renderRecruitmentCRM(el); });
+        document.getElementById("export-apps-btn").addEventListener("click", () => {
+          exportCSV("ANAR_Job_Applications.csv", filtered.map((a) => ({
+            ApplicationID: a.application_id, Name: a.full_name, Position: a.position, Mobile: a.mobile,
+            City: a.city, Experience: a.years_experience, PreferredShift: a.preferred_shift, Status: a.status,
+          })));
+        });
+        el.querySelectorAll(".open-app-btn").forEach((btn) => {
+          btn.addEventListener("click", () => openAppDetailModal(btn.getAttribute("data-app-id")));
+        });
+      }
+
+      function openAppDetailModal(appId) {
+        const a = state.applications.find((x) => String(x.id) === String(appId));
+        if (!a) return;
+
+        openModal(`Candidate ${a.application_id}`, `
+          <div class="space-y-5">
+            <div class="grid grid-cols-2 gap-3 text-xs bg-surface p-4 rounded-xl border border-slate-200">
+              <div><span class="text-slate-400">Name:</span><strong class="block text-navy text-sm">${a.full_name}</strong></div>
+              <div><span class="text-slate-400">Position:</span><strong class="block text-navy">${a.position}</strong></div>
+              <div><span class="text-slate-400">Preferred Shift:</span><strong class="block text-navy">${a.preferred_shift}</strong></div>
+              <div><span class="text-slate-400">Experience:</span><strong class="block text-navy">${a.years_experience} Years</strong></div>
+              <div><span class="text-slate-400">Expected Salary:</span><strong class="block text-navy">₹${a.expected_salary || "N/A"}</strong></div>
+              <div><span class="text-slate-400">Joining Date:</span><strong class="block text-navy">${a.joining_date || "Immediate"}</strong></div>
+              <div class="col-span-2"><span class="text-slate-400">Address:</span><strong class="block text-navy">${a.address}, ${a.city}, ${a.state} - ${a.pincode}</strong></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Application Status</label>
+                <select id="md-app-status" class="touch-btn w-full px-3 rounded-xl border border-slate-300 text-xs font-semibold">
+                  ${APP_STATUSES.map((s) => `<option value="${s}" ${a.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Assign Staff</label>
+                <select id="md-app-staff" class="touch-btn w-full px-3 rounded-xl border border-slate-300 text-xs font-semibold">
+                  <option value="">Unassigned</option>
+                  ${state.staff.map((s) => `<option value="${s.id}" ${a.assigned_staff_id === s.id ? "selected" : ""}>${s.full_name}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Interview Date</label>
+                <input id="md-app-interview" type="date" value="${a.interview_date || ""}" class="touch-btn w-full px-3 rounded-xl border border-slate-300 text-xs font-semibold" />
+              </div>
+            </div>
+
+            <div>
+              <div class="text-xs font-bold text-navy mb-2">Private Uploaded Documents (Signed Access)</div>
+              ${(a.documents || []).length === 0 ? `<p class="text-xs text-slate-400">No documents uploaded.</p>` : `
+                <div class="space-y-2">
+                  ${a.documents.map((d, idx) => `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-surface border border-slate-200 text-xs">
+                      <span class="truncate pr-2"><strong class="capitalize">${d.type}:</strong> ${d.name}</span>
+                      <button type="button" data-doc-idx="${idx}" class="dl-doc-btn px-3 py-1.5 rounded-lg bg-navy text-white text-[11px] font-bold shrink-0">Download</button>
+                    </div>
+                  `).join("")}
+                </div>
+              `}
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200">
+              <button id="md-app-delete" type="button" class="touch-btn px-4 rounded-xl text-red-600 hover:bg-red-50 text-xs font-bold">Delete</button>
+              <div class="flex gap-2">
+                <button id="md-app-print" type="button" class="touch-btn px-4 rounded-xl border border-slate-300 text-navy text-xs font-bold inline-flex items-center gap-1"><i data-lucide="printer" class="w-4 h-4"></i> Print</button>
+                <button id="md-app-save" type="button" class="touch-btn px-5 rounded-xl bg-navy text-white text-xs font-bold">Save Changes</button>
+              </div>
+            </div>
+          </div>
+        `);
+
+        document.querySelectorAll(".dl-doc-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const docObj = a.documents[Number(btn.getAttribute("data-doc-idx"))];
+            if (!docObj?.storage_path || isDemoMode || !sb) {
+              showToast("Document download requires a live Supabase Storage file.", true);
+              return;
+            }
+            const { data, error } = await sb.storage.from("applicant-documents").createSignedUrl(docObj.storage_path, 300);
+            if (error || !data?.signedUrl) showToast("Unable to generate signed URL.", true);
+            else window.open(data.signedUrl, "_blank");
+          });
+        });
+
+        document.getElementById("md-app-print").addEventListener("click", () => window.print());
+        document.getElementById("md-app-save").addEventListener("click", async () => {
+          a.status = document.getElementById("md-app-status").value;
+          a.assigned_staff_id = document.getElementById("md-app-staff").value || null;
+          a.interview_date = document.getElementById("md-app-interview").value || null;
+          if (!isDemoMode && sb) {
+            await sb.from("job_applications").update({ status: a.status, assigned_staff_id: a.assigned_staff_id, interview_date: a.interview_date }).eq("id", a.id);
+          }
+          await logAudit(`Updated application ${a.application_id} (${a.status})`);
+          showToast("Application updated.");
+          closeModal();
+          renderSidebar();
+          renderActiveTab();
+        });
+
+        document.getElementById("md-app-delete").addEventListener("click", () => {
+          askConfirm("Delete Application?", `Remove candidate ${a.full_name}?`, async () => {
+            state.applications = state.applications.filter((x) => x.id !== a.id);
+            if (!isDemoMode && sb) await sb.from("job_applications").delete().eq("id", a.id);
+            await logAudit(`Deleted application ${a.application_id}`);
+            showToast("Application deleted.");
+            closeModal();
+            renderSidebar();
+            renderActiveTab();
+          });
+        });
+      }
+
+      // ---------------------------------------------------------------------
+      // MODULE 4: ARTICLES & AI ENGLISH-TO-HINDI TRANSLATION
+      // ---------------------------------------------------------------------
+      function renderArticlesModule(el) {
+        if (articleEditing) {
+          const art = articleEditing;
+          el.innerHTML = `
+            <div class="space-y-5">
+              <div class="flex items-center justify-between">
+                <h1 class="text-xl sm:text-2xl font-bold text-navy">${art.id ? "Edit Article" : "New Article"}</h1>
+                <button id="art-back-btn" type="button" class="touch-btn px-4 rounded-xl border border-slate-300 text-xs font-bold">Back to List</button>
+              </div>
+
+              <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Category</label>
+                    <select id="art-cat" class="touch-btn w-full px-3 rounded-xl border border-slate-300 text-xs">
+                      ${["Company News", "Security Awareness", "Housekeeping Tips", "Recruitment Updates", "Important Notices"].map((c) => `<option ${art.category === c ? "selected" : ""}>${c}</option>`).join("")}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Publish Date</label>
+                    <input id="art-date" type="date" value="${art.published_at || new Date().toISOString().slice(0, 10)}" class="touch-btn w-full px-3 rounded-xl border border-slate-300 text-xs" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Featured Image</label>
+                    <input id="art-img-file" type="file" accept="image/*" class="w-full text-xs pt-2" />
+                  </div>
+                </div>
+
+                <div class="space-y-3">
+                  <label class="block text-xs font-bold text-navy">English Article (Source)</label>
+                  <input id="art-title-en" type="text" value="${art.title_en || ""}" placeholder="Article Title (English)" class="touch-btn w-full px-4 rounded-xl border border-slate-300 text-sm font-semibold" />
+                  <textarea id="art-content-en" rows="6" placeholder="Write your article content in English..." class="w-full p-4 rounded-xl border border-slate-300 text-sm">${art.content_en || ""}</textarea>
+                </div>
+
+                <!-- AI Translation Bar -->
+                <div class="p-4 rounded-xl bg-navy/5 border border-navy/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="text-xs text-navy">
+                    <strong>Automatic English-to-Hindi Translation:</strong> Generates natural, well-formatted Hindi preserving paragraphs and lists.
+                  </div>
+                  <button id="art-translate-btn" type="button" class="touch-btn px-5 rounded-xl bg-gold text-navy font-bold text-xs inline-flex items-center justify-center gap-2 hover:bg-gold-light shrink-0">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>Generate Hindi Translation</span>
+                  </button>
+                </div>
+
+                <!-- Preview & Edit Tabs -->
+                <div>
+                  <div class="flex gap-2 mb-3">
+                    <button id="tab-prev-en" type="button" class="touch-btn px-4 rounded-xl bg-navy text-white text-xs font-bold">English Preview</button>
+                    <button id="tab-prev-hi" type="button" class="touch-btn px-4 rounded-xl bg-surface text-slate-600 text-xs font-bold">Hindi Preview &amp; Edit (हिंदी)</button>
+                  </div>
+
+                  <div id="panel-prev-en" class="p-4 rounded-xl bg-surface border border-slate-200 space-y-2">
+                    <div id="prev-en-title" class="font-bold text-base text-navy">${art.title_en || "Untitled"}</div>
+                    <div id="prev-en-body" class="text-xs text-slate-700 whitespace-pre-line">${art.content_en || "No content yet."}</div>
+                  </div>
+
+                  <div id="panel-prev-hi" class="hidden space-y-3">
+                    <input id="art-title-hi" type="text" value="${art.title_hi || ""}" placeholder="हिंदी शीर्षक (Generated or edit manually)" class="touch-btn w-full px-4 rounded-xl border border-slate-300 text-sm font-semibold" />
+                    <textarea id="art-content-hi" rows="6" placeholder="हिंदी सामग्री (Generated or edit manually)" class="w-full p-4 rounded-xl border border-slate-300 text-sm">${art.content_hi || ""}</textarea>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap justify-end gap-2 pt-3 border-t border-slate-200">
+                  <button id="art-save-draft" type="button" class="touch-btn px-5 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">Save Draft</button>
+                  <button id="art-publish-btn" type="button" class="touch-btn px-6 rounded-xl bg-navy text-white text-xs font-bold">Publish Article</button>
+                </div>
+              </div>
+            </div>
+          `;
+
+          const showPrev = (lang) => {
+            document.getElementById("prev-en-title").textContent = document.getElementById("art-title-en").value || "Untitled";
+            document.getElementById("prev-en-body").textContent = document.getElementById("art-content-en").value || "No content yet.";
+            document.getElementById("panel-prev-en").classList.toggle("hidden", lang !== "en");
+            document.getElementById("panel-prev-hi").classList.toggle("hidden", lang !== "hi");
+            document.getElementById("tab-prev-en").className = `touch-btn px-4 rounded-xl text-xs font-bold ${lang === "en" ? "bg-navy text-white" : "bg-surface text-slate-600"}`;
+            document.getElementById("tab-prev-hi").className = `touch-btn px-4 rounded-xl text-xs font-bold ${lang === "hi" ? "bg-navy text-white" : "bg-surface text-slate-600"}`;
+          };
+          document.getElementById("tab-prev-en").addEventListener("click", () => showPrev("en"));
+          document.getElementById("tab-prev-hi").addEventListener("click", () => showPrev("hi"));
+          document.getElementById("art-back-btn").addEventListener("click", () => { articleEditing = null; renderArticlesModule(el); });
+
+          document.getElementById("art-translate-btn").addEventListener("click", async () => {
+            const titleEn = document.getElementById("art-title-en").value.trim();
+            const contentEn = document.getElementById("art-content-en").value.trim();
+            if (!titleEn || !contentEn) {
+              showToast("Enter both English Title and Content first.", true);
+              return;
+            }
+            const btn = document.getElementById("art-translate-btn");
+            btn.disabled = true;
+            btn.innerHTML = `<span>Translating to Hindi...</span>`;
+            try {
+              const res = await translateToHindiAI(titleEn, contentEn);
+              document.getElementById("art-title-hi").value = res.title_hi || "";
+              document.getElementById("art-content-hi").value = res.content_hi || "";
+              showPrev("hi");
+              showToast("Hindi translation generated! Review or edit before publishing.");
+            } catch (err) {
+              showToast("Translation failed. Save as Draft and retry later.", true);
+            } finally {
+              btn.disabled = false;
+              btn.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4"></i><span>Generate Hindi Translation</span>`;
+              lucide.createIcons();
+            }
+          });
+
+          const persistArticle = async (status) => {
+            const title_en = document.getElementById("art-title-en").value.trim();
+            if (!title_en) { showToast("English title is required.", true); return; }
+            let cover_image = art.cover_image || "";
+            const file = document.getElementById("art-img-file").files?.[0];
+            if (file) {
+              try { cover_image = await uploadToSiteAssets(file, "articles"); } catch { showToast("Image upload failed, saving without new image.", true); }
+            }
+            const record = {
+              id: art.id || "art-" + Date.now(),
+              category: document.getElementById("art-cat").value,
+              published_at: document.getElementById("art-date").value,
+              cover_image,
+              title_en,
+              content_en: document.getElementById("art-content-en").value.trim(),
+              title_hi: document.getElementById("art-title-hi").value.trim(),
+              content_hi: document.getElementById("art-content-hi").value.trim(),
+              status,
+            };
+            const idx = state.articles.findIndex((x) => x.id === record.id);
+            if (idx >= 0) state.articles[idx] = record; else state.articles.unshift(record);
+            if (!isDemoMode && sb) {
+              const { id, ...dbPayload } = record;
+              if (art.id) await sb.from("articles").update(dbPayload).eq("id", art.id);
+              else await sb.from("articles").insert([dbPayload]);
+            }
+            await logAudit(`${status === "published" ? "Published" : "Saved draft"} article "${title_en}"`);
+            showToast(`Article ${status === "published" ? "published" : "saved as draft"}!`);
+            articleEditing = null;
+            renderArticlesModule(el);
+          };
+
+          document.getElementById("art-save-draft").addEventListener("click", () => persistArticle("draft"));
+          document.getElementById("art-publish-btn").addEventListener("click", () => persistArticle("published"));
+          lucide.createIcons();
+          return;
+        }
+
+        el.innerHTML = `
+          <div class="space-y-5">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <h1 class="text-2xl font-bold text-navy">Articles &amp; AI Translation</h1>
+                <p class="text-xs text-slate-500">Publish bilingual English &amp; Hindi updates to your homepage.</p>
+              </div>
+              <button id="new-article-btn" type="button" class="touch-btn px-5 rounded-xl bg-navy text-white text-xs font-bold inline-flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4 text-gold"></i> New Article
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${state.articles.map((a) => `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between gap-3">
+                  <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="text-[11px] font-bold text-gold-dark">${a.category}</span>
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${a.status === "published" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}">${a.status}</span>
+                    </div>
+                    <h3 class="font-bold text-sm text-navy">${a.title_en}</h3>
+                    ${a.title_hi ? `<div class="text-xs text-slate-500 mt-1">हिंदी: ${a.title_hi}</div>` : `<div class="text-[11px] text-amber-600 mt-1">No Hindi translation yet</div>`}
+                  </div>
+                  <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" data-art-edit="${a.id}" class="art-edit-btn touch-btn px-3.5 rounded-xl border border-slate-200 text-xs font-bold text-navy">Edit</button>
+                    <button type="button" data-art-del="${a.id}" class="art-del-btn touch-btn px-3.5 rounded-xl text-red-600 hover:bg-red-50 text-xs font-bold">Delete</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+
+        document.getElementById("new-article-btn").addEventListener("click", () => {
+          articleEditing = { category: "Company News", published_at: new Date().toISOString().slice(0, 10), status: "draft", title_en: "", content_en: "", title_hi: "", content_hi: "" };
+          renderArticlesModule(el);
+        });
+        el.querySelectorAll(".art-edit-btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            articleEditing = { ...state.articles.find((x) => String(x.id) === b.getAttribute("data-art-edit")) };
+            renderArticlesModule(el);
+          });
+        });
+        el.querySelectorAll(".art-del-btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            const id = b.getAttribute("data-art-del");
+            askConfirm("Delete Article?", "Remove this article from the website?", async () => {
+              state.articles = state.articles.filter((x) => String(x.id) !== id);
+              if (!isDemoMode && sb) await sb.from("articles").delete().eq("id", id);
+              await logAudit(`Deleted article ${id}`);
+              showToast("Article deleted.");
+              renderArticlesModule(el);
+            });
+          });
+        });
+      }
+
+      // ---------------------------------------------------------------------
+      // MODULE 5: DYNAMIC FORM BUILDER
+      // ---------------------------------------------------------------------
+      function renderFormBuilder(el) {
+        const def = state.formDefinitions[fbTarget] || { form_type: fbTarget, version: 1, fields: [] };
+        el.innerHTML = `
+          <div class="space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 class="text-2xl font-bold text-navy">Dynamic Form Builder</h1>
+                <p class="text-xs text-slate-500">Add, edit, or reorder fields on public forms with automatic version tracking.</p>
+              </div>
+              <div class="flex gap-2">
+                <button id="fb-preview-btn" type="button" class="touch-btn px-4 rounded-xl border border-slate-300 bg-white text-navy text-xs font-bold">Preview Form</button>
+                <button id="fb-publish-btn" type="button" class="touch-btn px-5 rounded-xl bg-navy text-white text-xs font-bold">Publish Changes (v${(def.version || 1) + 1})</button>
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <button type="button" id="fb-tab-inq" class="touch-btn px-4 rounded-xl text-xs font-bold ${fbTarget === "customer_inquiry" ? "bg-navy text-white" : "bg-white border border-slate-200 text-slate-600"}">Customer Inquiry Form</button>
+              <button type="button" id="fb-tab-job" class="touch-btn px-4 rounded-xl text-xs font-bold ${fbTarget === "job_application" ? "bg-navy text-white" : "bg-white border border-slate-200 text-slate-600"}">Job Application Form</button>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-3">
+              <h3 class="font-bold text-sm text-navy">Add New Field</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <input id="fb-new-label" type="text" placeholder="Field Label" class="touch-btn px-3 rounded-xl border border-slate-300 text-xs" />
+                <select id="fb-new-type" class="touch-btn px-3 rounded-xl border border-slate-300 text-xs">
+                  <option value="text">Text</option><option value="tel">Phone</option><option value="email">Email</option>
+                  <option value="number">Number</option><option value="date">Date</option><option value="select">Dropdown</option>
+                  <option value="checkbox">Checkbox</option><option value="radio">Radio</option><option value="file">File Upload</option>
+                </select>
+                <input id="fb-new-opts" type="text" placeholder="Options (comma separated)" class="touch-btn px-3 rounded-xl border border-slate-300 text-xs" />
+                <div class="flex items-center justify-between gap-2">
+                  <label class="text-xs font-semibold flex items-center gap-1.5"><input id="fb-new-req" type="checkbox" /> Mandatory</label>
+                  <button id="fb-add-btn" type="button" class="touch-btn px-4 rounded-xl bg-gold text-navy text-xs font-bold">+ Add</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
+              ${def.fields.length === 0 ? `<div class="p-6 text-center text-xs text-slate-400">No custom fields added yet.</div>` : def.fields.map((f, i) => `
+                <div class="p-4 flex items-center justify-between gap-3">
+                  <div>
+                    <div class="font-bold text-sm text-navy">${f.label} ${f.required ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-red-50 text-red-600">Required</span>` : ""}</div>
+                    <div class="text-[11px] text-slate-400">Type: ${f.type} ${f.options?.length ? `• Options: ${f.options.join(", ")}` : ""}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-mv-up="${i}" class="fb-up p-2 rounded-lg border border-slate-200"><i data-lucide="arrow-up" class="w-4 h-4"></i></button>
+                    <button type="button" data-mv-dn="${i}" class="fb-dn p-2 rounded-lg border border-slate-200"><i data-lucide="arrow-down" class="w-4 h-4"></i></button>
+                    <button type="button" data-rm="${i}" class="fb-rm p-2 rounded-lg text-red-600 hover:bg-red-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+
+        document.getElementById("fb-tab-inq").addEventListener("click", () => { fbTarget = "customer_inquiry"; renderFormBuilder(el); });
+        document.getElementById("fb-tab-job").addEventListener("click", () => { fbTarget = "job_application"; renderFormBuilder(el); });
+
+        document.getElementById("fb-add-btn").addEventListener("click", () => {
+          const label = document.getElementById("fb-new-label").value.trim();
+          if (!label) { showToast("Enter a field label.", true); return; }
+          const type = document.getElementById("fb-new-type").value;
+          const options = document.getElementById("fb-new-opts").value.split(",").map((s) => s.trim()).filter(Boolean);
+          const required = document.getElementById("fb-new-req").checked;
+          def.fields.push({ id: "f_" + Date.now(), label, type, required, options });
+          state.formDefinitions[fbTarget] = def;
+          renderFormBuilder(el);
+        });
+
+        el.querySelectorAll(".fb-up").forEach((b) => b.addEventListener("click", () => {
+          const i = Number(b.getAttribute("data-mv-up"));
+          if (i > 0) { [def.fields[i - 1], def.fields[i]] = [def.fields[i], def.fields[i - 1]]; renderFormBuilder(el); }
+        }));
+        el.querySelectorAll(".fb-dn").forEach((b) => b.addEventListener("click", () => {
+          const i = Number(b.getAttribute("data-mv-dn"));
+          if (i < def.fields.length - 1) { [def.fields[i + 1], def.fields[i]] = [def.fields[i], def.fields[i + 1]]; renderFormBuilder(el); }
+        }));
+        el.querySelectorAll(".fb-rm").forEach((b) => b.addEventListener("click", () => {
+          def.fields.splice(Number(b.getAttribute("data-rm")), 1);
+          renderFormBuilder(el);
+        }));
+
+        document.getElementById("fb-preview-btn").addEventListener("click", () => {
+          openModal(`Form Preview (${fbTarget})`, `
+            <div class="space-y-3">
+              ${def.fields.length === 0 ? `<p class="text-xs text-slate-400">No custom fields configured.</p>` : def.fields.map((f) => `
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">${f.label} ${f.required ? "*" : ""}</label>
+                  <input type="${f.type === "select" ? "text" : f.type}" disabled placeholder="${f.type} field" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-surface text-xs" />
+                </div>
+              `).join("")}
+            </div>
+          `);
+        });
+
+        document.getElementById("fb-publish-btn").addEventListener("click", async () => {
+          def.version = (def.version || 1) + 1;
+          if (!isDemoMode && sb) {
+            await sb.from("form_definitions").upsert({ form_type: fbTarget, version: def.version, fields: def.fields, is_active: true }, { onConflict: "form_type" });
+          }
+          await logAudit(`Published ${fbTarget} form v${def.version}`);
+          showToast(`Form v${def.version} published to live website!`);
+          renderFormBuilder(el);
+        });
+      }
+
+      // ---------------------------------------------------------------------
+      // MODULE 6: STAFF MANAGEMENT
+      // ---------------------------------------------------------------------
+      function renderStaffModule(el) {
+        el.innerHTML = `
+          <div class="space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 class="text-2xl font-bold text-navy">Staff Management</h1>
+                <p class="text-xs text-slate-500">Manage employees, roles, and portal permissions.</p>
+              </div>
+              <div class="flex gap-2">
+                <button id="export-staff-btn" type="button" class="touch-btn px-4 rounded-xl bg-white border border-slate-300 text-navy text-xs font-bold">Export CSV</button>
+                <button id="add-staff-btn" type="button" class="touch-btn px-4 rounded-xl bg-navy text-white text-xs font-bold inline-flex items-center gap-1.5"><i data-lucide="user-plus" class="w-4 h-4 text-gold"></i> Add Staff</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${state.staff.map((s) => `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-2">
+                  <div class="flex items-start justify-between">
+                    <div>
+                      <div class="font-mono text-[11px] font-bold text-gold-dark">${s.staff_code}</div>
+                      <h3 class="font-bold text-base text-navy">${s.full_name}</h3>
+                      <div class="text-xs text-slate-500">${s.designation} • ${s.department}</div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold ${s.status === "Active" ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}">${s.status}</span>
+                  </div>
+                  <div class="text-xs text-slate-600">${s.phone} • ${s.email}</div>
+                  <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" data-stf-toggle="${s.id}" class="stf-toggle-btn touch-btn px-3 rounded-xl border border-slate-200 text-xs font-bold text-navy">${s.status === "Active" ? "Deactivate" : "Activate"}</button>
+                    <button type="button" data-stf-edit="${s.id}" class="stf-edit-btn touch-btn px-3 rounded-xl bg-surface text-xs font-bold text-navy">Edit</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+
+        const openStaffModal = (stf = null) => {
+          const s = stf || { staff_code: `ANAR-STF-0${state.staff.length + 1}`, full_name: "", phone: "", email: "", designation: "", department: "", joining_date: new Date().toISOString().slice(0, 10), responsibilities: "", status: "Active" };
+          openModal(stf ? "Edit Staff Member" : "Add Staff Member", `
+            <form id="staff-modal-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <input name="full_name" required value="${s.full_name}" placeholder="Full Name *" class="touch-btn px-3 rounded-xl border border-slate-300" />
+              <input name="phone" required value="${s.phone}" placeholder="Phone *" class="touch-btn px-3 rounded-xl border border-slate-300" />
+              <input name="email" type="email" value="${s.email}" placeholder="Email" class="touch-btn px-3 rounded-xl border border-slate-300" />
+              <input name="designation" required value="${s.designation}" placeholder="Designation *" class="touch-btn px-3 rounded-xl border border-slate-300" />
+              <input name="department" value="${s.department}" placeholder="Department" class="touch-btn px-3 rounded-xl border border-slate-300" />
+              <input name="joining_date" type="date" value="${s.joining_date || ""}" class="touch-btn px-3 rounded-xl border border-slate-300" />
+              <textarea name="responsibilities" placeholder="Assigned Responsibilities" class="sm:col-span-2 p-3 rounded-xl border border-slate-300">${s.responsibilities || ""}</textarea>
+              <div class="sm:col-span-2 flex justify-end pt-2">
+                <button type="submit" class="touch-btn px-6 rounded-xl bg-navy text-white font-bold">Save Staff</button>
+              </div>
+            </form>
+          `);
+          document.getElementById("staff-modal-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const fd = Object.fromEntries(new FormData(e.target).entries());
+            const rec = { ...s, ...fd, id: s.id || "stf-" + Date.now() };
+            const idx = state.staff.findIndex((x) => x.id === rec.id);
+            if (idx >= 0) state.staff[idx] = rec; else state.staff.unshift(rec);
+            if (!isDemoMode && sb) {
+              const { id, ...dbRec } = rec;
+              if (stf) await sb.from("staff").update(dbRec).eq("id", stf.id);
+              else await sb.from("staff").insert([dbRec]);
+            }
+            await logAudit(`Saved staff member ${rec.full_name}`);
+            showToast("Staff saved.");
+            closeModal();
+            renderStaffModule(el);
+          });
+        };
+
+        document.getElementById("add-staff-btn").addEventListener("click", () => openStaffModal(null));
+        document.getElementById("export-staff-btn").addEventListener("click", () => exportCSV("ANAR_Staff.csv", state.staff));
+        el.querySelectorAll(".stf-edit-btn").forEach((b) => b.addEventListener("click", () => openStaffModal(state.staff.find((x) => String(x.id) === b.getAttribute("data-stf-edit")))));
+        el.querySelectorAll(".stf-toggle-btn").forEach((b) => b.addEventListener("click", async () => {
+          const s = state.staff.find((x) => String(x.id) === b.getAttribute("data-stf-toggle"));
+          s.status = s.status === "Active" ? "Inactive" : "Active";
+          if (!isDemoMode && sb) await sb.from("staff").update({ status: s.status }).eq("id", s.id);
+          await logAudit(`Set staff ${s.full_name} to ${s.status}`);
+          renderStaffModule(el);
+        }));
+      }
+
+      // ---------------------------------------------------------------------
+      // MODULE 7: CERTIFICATES & CREDENTIALS
+      // ---------------------------------------------------------------------
+      function renderCertificatesModule(el) {
+        el.innerHTML = `
+          <div class="space-y-5">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <h1 class="text-2xl font-bold text-navy">Certificates &amp; Credentials</h1>
+                <p class="text-xs text-slate-500">Toggle public visibility so only verified credentials appear on your website.</p>
+              </div>
+              <button id="add-cert-btn" type="button" class="touch-btn px-4 rounded-xl bg-navy text-white text-xs font-bold inline-flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4 text-gold"></i> Add Certificate</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${state.certificates.map((c) => `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <h3 class="font-bold text-sm text-navy">${c.title}</h3>
+                    <button type="button" data-cert-vis="${c.id}" class="cert-vis-btn px-2.5 py-1 rounded-lg text-[10px] font-bold ${c.is_public ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}">
+                      ${c.is_public ? "Public" : "Private"}
+                    </button>
+                  </div>
+                  <p class="text-xs text-slate-500">${c.description || ""}</p>
+                  <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" data-cert-del="${c.id}" class="cert-del-btn touch-btn px-3 rounded-xl text-red-600 hover:bg-red-50 text-xs font-bold">Delete</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+
+        document.getElementById("add-cert-btn").addEventListener("click", () => {
+          openModal("Add Certificate / Credential", `
+            <form id="cert-form" class="space-y-3 text-xs">
+              <input name="title" required placeholder="Document Title *" class="touch-btn w-full px-3 rounded-xl border border-slate-300" />
+              <textarea name="description" placeholder="Short Description" class="w-full p-3 rounded-xl border border-slate-300"></textarea>
+              <div class="grid grid-cols-2 gap-3">
+                <input name="issue_date" type="date" class="touch-btn px-3 rounded-xl border border-slate-300" />
+                <input name="expiry_date" type="date" class="touch-btn px-3 rounded-xl border border-slate-300" />
+              </div>
+              <input id="cert-file" type="file" accept=".pdf,image/*" class="w-full text-xs" />
+              <label class="flex items-center gap-2 font-semibold"><input name="is_public" type="checkbox" checked /> Display Publicly on Website</label>
+              <div class="flex justify-end pt-2"><button type="submit" class="touch-btn px-6 rounded-xl bg-navy text-white font-bold">Save Certificate</button></div>
+            </form>
+          `);
+          document.getElementById("cert-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            let file_url = "";
+            const file = document.getElementById("cert-file").files?.[0];
+            if (file) { try { file_url = await uploadToSiteAssets(file, "certificates"); } catch {} }
+            const rec = {
+              id: "cert-" + Date.now(),
+              title: fd.get("title"),
+              description: fd.get("description"),
+              issue_date: fd.get("issue_date") || null,
+              expiry_date: fd.get("expiry_date") || null,
+              is_public: fd.get("is_public") === "on",
+              file_url,
+            };
+            state.certificates.unshift(rec);
+            if (!isDemoMode && sb) {
+              const { id, ...dbRec } = rec;
+              await sb.from("certificates").insert([dbRec]);
+            }
+            await logAudit(`Added certificate "${rec.title}"`);
+            showToast("Certificate saved.");
+            closeModal();
+            renderCertificatesModule(el);
+          });
+        });
+
+        el.querySelectorAll(".cert-vis-btn").forEach((b) => b.addEventListener("click", async () => {
+          const c = state.certificates.find((x) => String(x.id) === b.getAttribute("data-cert-vis"));
+          c.is_public = !c.is_public;
+          if (!isDemoMode && sb) await sb.from("certificates").update({ is_public: c.is_public }).eq("id", c.id);
+          await logAudit(`Changed visibility of "${c.title}" to ${c.is_public ? "Public" : "Private"}`);
+          renderCertificatesModule(el);
+        }));
+
+        el.querySelectorAll(".cert-del-btn").forEach((b) => b.addEventListener("click", () => {
+          const id = b.getAttribute("data-cert-del");
+          askConfirm("Delete Certificate?", "Permanently remove this certificate?", async () => {
+            state.certificates = state.certificates.filter((x) => String(x.id) !== id);
+            if (!isDemoMode && sb) await sb.from("certificates").delete().eq("id", id);
+            await logAudit(`Deleted certificate ${id}`);
+            renderCertificatesModule(el);
+          });
+        }));
+      }
+
+      // ---------------------------------------------------------------------
+      // MODULE 8: WEBSITE & COMPANY SETTINGS
+      // ---------------------------------------------------------------------
+      function renderSettingsModule(el) {
+        const s = state.settings;
+        el.innerHTML = `
+          <form id="settings-form" class="space-y-6">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <h1 class="text-2xl font-bold text-navy">Website &amp; Company Settings</h1>
+                <p class="text-xs text-slate-500">Changes here update your public website (index.html) immediately.</p>
+              </div>
+              <button type="submit" class="touch-btn px-6 rounded-xl bg-navy text-white text-xs font-bold">Save All Settings</button>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div><label class="block font-bold mb-1">Company Name</label><input name="company_name" value="${s.company_name || ""}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
+              <div><label class="block font-bold mb-1">Phone Number</label><input name="phone" value="${s.phone || ""}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
+              <div><label class="block font-bold mb-1">WhatsApp Number (digits)</label><input name="whatsapp" value="${s.whatsapp || ""}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
+              <div><label class="block font-bold mb-1">Email Address</label><input name="email" value="${s.email || ""}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
+              <div><label class="block font-bold mb-1">Business Hours</label><input name="business_hours" value="${s.business_hours || ""}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
+              <div><label class="block font-bold mb-1">Google Maps URL</label><input name="google_maps_url" value="${s.google_maps_url || ""}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
+              <div class="sm:col-span-2"><label class="block font-bold mb-1">Office Address</label><input name="address" value="${s.address || ""}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
+              <div class="sm:col-span-2"><label class="block font-bold mb-1">Hero Headline</label><input name="hero_headline" value="${s.hero_headline || ""}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
+              <div class="sm:col-span-2"><label class="block font-bold mb-1">Hero Subtext</label><textarea name="hero_subtext" rows="2" class="w-full p-3 rounded-xl border border-slate-300">${s.hero_subtext || ""}</textarea></div>
+              <div class="sm:col-span-2"><label class="block font-bold mb-1">About Us Introduction</label><textarea name="about_intro" rows="3" class="w-full p-3 rounded-xl border border-slate-300">${s.about_intro || ""}</textarea></div>
+              <div><label class="block font-bold mb-1">Mission</label><textarea name="mission" rows="2" class="w-full p-3 rounded-xl border border-slate-300">${s.mission || ""}</textarea></div>
+              <div><label class="block font-bold mb-1">Vision</label><textarea name="vision" rows="2" class="w-full p-3 rounded-xl border border-slate-300">${s.vision || ""}</textarea></div>
+              <div><label class="block font-bold mb-1">Upload Company Logo</label><input id="set-logo-file" type="file" accept="image/*" class="w-full pt-1" /></div>
+              <div><label class="block font-bold mb-1">Upload Hero Banner</label><input id="set-hero-file" type="file" accept="image/*" class="w-full pt-1" /></div>
+            </div>
+          </form>
+        `;
+
+        document.getElementById("settings-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const fd = Object.fromEntries(new FormData(e.target).entries());
+          const logoFile = document.getElementById("set-logo-file").files?.[0];
+          const heroFile = document.getElementById("set-hero-file").files?.[0];
+          if (logoFile) { try { fd.logo_url = await uploadToSiteAssets(logoFile, "branding"); } catch {} }
+          if (heroFile) { try { fd.hero_image_url = await uploadToSiteAssets(heroFile, "branding"); } catch {} }
+          state.settings = { ...state.settings, ...fd };
+          if (!isDemoMode && sb) {
+            await sb.from("site_settings").upsert({ id: state.settings.id || 1, ...state.settings });
+          }
+          await logAudit("Updated Website & Company Settings");
+          showToast("Settings saved and published!");
+        });
+      }
+
+      // ---------------------------------------------------------------------
+      // MODULE 9: ACTIVITY LOGS & DATA BACKUP
+      // ---------------------------------------------------------------------
+      function renderLogsModule(el) {
+        el.innerHTML = `
+          <div class="space-y-6">
+            <h1 class="text-2xl font-bold text-navy">Activity Logs &amp; Data Export</h1>
+
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 space-y-3">
+              <div class="font-bold text-sm text-amber-900">Backup &amp; Disaster Recovery Reminder</div>
+              <p class="text-xs text-amber-800 leading-relaxed">
+                Exporting CSV or JSON files is useful for reporting, but it is <strong>not a substitute for automated database backups</strong>. Always enable scheduled PostgreSQL backups in your Supabase Dashboard &rarr; Database &rarr; Backups.
+              </p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button id="bk-json-all" type="button" class="touch-btn px-4 rounded-xl bg-navy text-white text-xs font-bold">Export Full JSON Snapshot</button>
+                <button id="bk-csv-leads" type="button" class="touch-btn px-4 rounded-xl bg-white border border-amber-300 text-amber-900 text-xs font-bold">Export Leads CSV</button>
+                <button id="bk-csv-apps" type="button" class="touch-btn px-4 rounded-xl bg-white border border-amber-300 text-amber-900 text-xs font-bold">Export Applications CSV</button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <h3 class="font-bold text-sm text-navy mb-3">System Audit Trail</h3>
+              <div class="divide-y divide-slate-100">
+                ${state.activityLogs.map((l) => `
+                  <div class="py-2.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                    <div><strong class="text-navy">${l.actor}</strong> — ${l.action}</div>
+                    <div class="text-[11px] text-slate-400 font-mono">${String(l.created_at || "").slice(0, 19).replace("T", " ")}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("bk-json-all").addEventListener("click", () => exportJSON("ANAR_Full_Snapshot.json", state));
+        document.getElementById("bk-csv-leads").addEventListener("click", () => exportCSV("ANAR_Leads.csv", state.leads));
+        document.getElementById("bk-csv-apps").addEventListener("click", () => exportCSV("ANAR_Applications.csv", state.applications));
+      }
+
+      // ---------------------------------------------------------------------
+      // 7. GLOBAL SEARCH, AUTH & EVENT WIRING
+      // ---------------------------------------------------------------------
+      function enterDashboard(demo, email) {
+        isDemoMode = demo;
+        currentUserEmail = email;
+        document.getElementById("login-screen").classList.add("hidden");
+        document.getElementById("admin-shell").classList.remove("hidden");
+        document.getElementById("sidebar-mode-badge").textContent = demo ? "Demo Mode / Local Preview" : "Live Supabase";
+        document.getElementById("mobile-mode-pill").textContent = demo ? "Demo" : "Live";
+        renderSidebar();
+        syncAllData();
+      }
+
+      document.getElementById("login-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById("login-error");
+        const btn = document.getElementById("login-submit-btn");
+        errEl.classList.add("hidden");
+        btn.disabled = true;
+        btn.textContent = "Signing in...";
+
+        try {
+          const email = document.getElementById("login-email").value.trim();
+          const password = document.getElementById("login-password").value;
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          enterDashboard(false, data.user?.email || email);
+          showToast("Signed in to Live Supabase Dashboard.");
+        } catch (err) {
+          errEl.textContent = err.message || "Invalid login credentials.";
+          errEl.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = `<i data-lucide="lock" class="w-4 h-4 text-gold"></i><span>Sign In to Live Dashboard</span>`;
+          lucide.createIcons();
+        }
+      });
+
+      document.getElementById("demo-login-btn").addEventListener("click", () => {
+        enterDashboard(true, "Demo Administrator");
+        showToast("Entered Demo Mode (Local Preview).");
+      });
+
+      const handleLogout = async () => {
+        if (!isDemoMode && sb) await sb.auth.signOut();
+        document.getElementById("admin-shell").classList.add("hidden");
+        document.getElementById("login-screen").classList.remove("hidden");
+        showToast("Signed out.");
+      };
+      document.getElementById("desktop-logout-btn").addEventListener("click", handleLogout);
+      document.getElementById("mobile-logout-btn").addEventListener("click", handleLogout);
+      document.getElementById("refresh-data-btn").addEventListener("click", () => { syncAllData(); showToast("Data synced."); });
+
+      // Global Search Everything
+      const searchInput = document.getElementById("global-search-input");
+      const searchClear = document.getElementById("global-search-clear");
+      const searchBox = document.getElementById("global-search-results");
+
+      searchInput.addEventListener("input", () => {
+        const q = searchInput.value.trim().toLowerCase();
+        searchClear.classList.toggle("hidden", !q);
+        if (!q) { searchBox.classList.add("hidden"); return; }
+
+        const mLeads = state.leads.filter((l) => `${l.inquiry_id} ${l.full_name} ${l.service_required} ${l.mobile}`.toLowerCase().includes(q));
+        const mApps = state.applications.filter((a) => `${a.application_id} ${a.full_name} ${a.position} ${a.mobile}`.toLowerCase().includes(q));
+        const mStaff = state.staff.filter((s) => `${s.full_name} ${s.designation} ${s.phone}`.toLowerCase().includes(q));
+        const mArt = state.articles.filter((a) => `${a.title_en} ${a.title_hi || ""}`.toLowerCase().includes(q));
+
+        searchBox.innerHTML = `
+          ${mLeads.length ? `<div><div class="font-bold text-gold-dark uppercase mb-1">Leads (${mLeads.length})</div>${mLeads.slice(0, 3).map((l) => `<button type="button" data-go="leads" class="gs-item block w-full text-left p-2 rounded-lg hover:bg-surface">${l.inquiry_id} — ${l.full_name}</button>`).join("")}</div>` : ""}
+          ${mApps.length ? `<div><div class="font-bold text-gold-dark uppercase mb-1">Applications (${mApps.length})</div>${mApps.slice(0, 3).map((a) => `<button type="button" data-go="recruitment" class="gs-item block w-full text-left p-2 rounded-lg hover:bg-surface">${a.application_id} — ${a.full_name}</button>`).join("")}</div>` : ""}
+          ${mStaff.length ? `<div><div class="font-bold text-gold-dark uppercase mb-1">Staff (${mStaff.length})</div>${mStaff.slice(0, 3).map((s) => `<button type="button" data-go="staff" class="gs-item block w-full text-left p-2 rounded-lg hover:bg-surface">${s.full_name} (${s.designation})</button>`).join("")}</div>` : ""}
+          ${mArt.length ? `<div><div class="font-bold text-gold-dark uppercase mb-1">Articles (${mArt.length})</div>${mArt.slice(0, 3).map((a) => `<button type="button" data-go="articles" class="gs-item block w-full text-left p-2 rounded-lg hover:bg-surface">${a.title_en}</button>`).join("")}</div>` : ""}
+          ${!mLeads.length && !mApps.length && !mStaff.length && !mArt.length ? `<div class="text-slate-400 text-center py-2">No matching records found.</div>` : ""}
+        `;
+        searchBox.classList.remove("hidden");
+        searchBox.querySelectorAll(".gs-item").forEach((b) => b.addEventListener("click", () => {
+          searchBox.classList.add("hidden");
+          switchTab(b.getAttribute("data-go"));
+        }));
+      });
+
+      searchClear.addEventListener("click", () => {
+        searchInput.value = "";
+        searchClear.classList.add("hidden");
+        searchBox.classList.add("hidden");
+      });
+
+      // Mobile Bottom Nav & Drawer
+      document.querySelectorAll(".mobile-bottom-btn, .drawer-tab-btn").forEach((b) => {
+        b.addEventListener("click", () => switchTab(b.getAttribute("data-tab")));
+      });
+      document.getElementById("mobile-more-btn").addEventListener("click", () => document.getElementById("mobile-more-drawer").classList.remove("hidden"));
+      document.getElementById("mobile-more-close").addEventListener("click", () => document.getElementById("mobile-more-drawer").classList.add("hidden"));
+      document.getElementById("mobile-more-drawer").addEventListener("click", (e) => {
+        if (e.target.id === "mobile-more-drawer") document.getElementById("mobile-more-drawer").classList.add("hidden");
+      });
+
+      // Modal & Confirm Listeners
+      document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+      document.getElementById("app-modal").addEventListener("click", (e) => { if (e.target.id === "app-modal") closeModal(); });
+      document.getElementById("confirm-cancel-btn").addEventListener("click", () => document.getElementById("confirm-modal").classList.add("hidden"));
+      document.getElementById("confirm-ok-btn").addEventListener("click", () => {
+        document.getElementById("confirm-modal").classList.add("hidden");
+        if (confirmCallback) confirmCallback();
+      });
+
+      // Check existing Supabase session on load
+      (async () => {
+        lucide.createIcons();
+        if (sb) {
+          const { data } = await sb.auth.getSession();
+          if (data?.session?.user) {
+            enterDashboard(false, data.session.user.email);
+          }
+        }
+      })();
+    })();
+  </script>
 </body>
 </html>
