@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Careers — ANAR Security Enterprises</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body style="background:var(--surface);">
+  <header id="site-header"></header>
+
+  <main>
+    <section class="hero" style="padding:52px 0;">
+      <div class="container">
+        <span class="eyebrow">Workforce Recruitment Portal</span>
+        <h1>Build Your Career with ANAR Security Enterprises</h1>
+        <p class="hero-sub">Join our growing workforce and explore employment opportunities across security, housekeeping, domestic services and facility management.</p>
+        <div class="hero-actions">
+          <a href="#apply" class="btn btn-gold">Apply for a Job ↓</a>
+        </div>
+        <div class="grid-3" style="margin-top:30px;">
+          <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:16px;">
+            <strong>Verified &amp; Dignified Work</strong>
+            <p style="font-size:0.8rem;color:#cbd5e1;margin-top:4px;">Placements across corporate offices, residential societies, and households.</p>
+          </div>
+          <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:16px;">
+            <strong>Flexible Shift Preferences</strong>
+            <p style="font-size:0.8rem;color:#cbd5e1;margin-top:4px;">Indicate your preferred working hours from 2 hours up to full-time employment.</p>
+          </div>
+          <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:16px;">
+            <strong>Instant Application ID</strong>
+            <p style="font-size:0.8rem;color:#cbd5e1;margin-top:4px;">Receive a tracking reference immediately with private document security.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="apply">
+      <div class="container" style="max-width:980px;">
+        <div style="margin-bottom:22px;">
+          <h2 class="section-title">Online Job Application Form</h2>
+          <p class="section-desc">Complete all required details below and upload your supporting documents securely.</p>
+        </div>
+
+        <div id="app-success" class="alert alert-success hidden"></div>
+        <div id="app-error" class="alert alert-error hidden"></div>
+
+        <form id="job-application-form" class="form-card">
+          <input type="text" id="app-honeypot" class="hidden" tabindex="-1" autocomplete="off" />
+
+          <h3 style="color:var(--navy);border-bottom:1px solid var(--border);padding-bottom:8px;margin-bottom:14px;">1. Personal Information</h3>
+          <div class="form-grid">
+            <div><label class="field-label">Full Name <span class="req">*</span></label><input class="input" id="app-name" required /></div>
+            <div><label class="field-label">Father's / Guardian's Name <span class="req">*</span></label><input class="input" id="app-guardian" required /></div>
+            <div><label class="field-label">Date of Birth <span class="req">*</span></label><input class="input" id="app-dob" type="date" required /></div>
+            <div><label class="field-label">Gender (Optional)</label><select class="select" id="app-gender"><option value="">Prefer not to say</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></div>
+            <div><label class="field-label">Mobile Number <span class="req">*</span></label><input class="input" id="app-mobile" type="tel" required placeholder="+91 98XXXXXXXX" /></div>
+            <div><label class="field-label">WhatsApp Number</label><input class="input" id="app-wa" type="tel" /></div>
+            <div><label class="field-label">Email Address (Optional)</label><input class="input" id="app-email" type="email" /></div>
+            <div class="col-span-2"><label class="field-label">Current Address <span class="req">*</span></label><input class="input" id="app-address" required /></div>
+            <div><label class="field-label">City <span class="req">*</span></label><input class="input" id="app-city" required /></div>
+            <div><label class="field-label">District <span class="req">*</span></label><input class="input" id="app-district" required /></div>
+            <div><label class="field-label">State <span class="req">*</span></label><input class="input" id="app-state" required /></div>
+            <div><label class="field-label">PIN Code <span class="req">*</span></label><input class="input" id="app-pin" required placeholder="e.g. 201301" /></div>
+          </div>
+
+          <h3 style="color:var(--navy);border-bottom:1px solid var(--border);padding-bottom:8px;margin:26px 0 14px;">2. Employment Preferences</h3>
+          <div class="form-grid">
+            <div><label class="field-label">Position Applying For <span class="req">*</span></label><select class="select" id="app-pos"></select></div>
+            <div><label class="field-label">Preferred Work Location <span class="req">*</span></label><input class="input" id="app-workloc" required placeholder="e.g. Noida, Delhi" /></div>
+            <div><label class="field-label">Years of Experience</label><input class="input" id="app-years" type="number" min="0" max="50" step="0.5" value="0" /></div>
+            <div><label class="field-label">Expected Salary</label><input class="input" id="app-salary" placeholder="e.g. ₹18,000 / month" /></div>
+            <div><label class="field-label">Availability / Joining Date</label><input class="input" id="app-avail" type="date" /></div>
+            <div><label class="field-label">Preferred Employment Type <span class="req">*</span></label>
+              <select class="select" id="app-emptype">
+                <option value="Full-Time">Full-Time</option>
+                <option value="Part-Time">Part-Time</option>
+                <option value="Live-In Domestic">Live-In Domestic</option>
+                <option value="Contract / Event Basis">Contract / Event Basis</option>
+              </select>
+            </div>
+            <div class="col-span-3"><label class="field-label">Previous Work Experience</label><textarea class="textarea" id="app-prev" rows="2" placeholder="Briefly describe previous employers or roles"></textarea></div>
+          </div>
+
+          <h3 style="color:var(--navy);border-bottom:1px solid var(--border);padding-bottom:8px;margin:26px 0 10px;">3. Preferred Working Hours / Shift Availability <span class="req">*</span></h3>
+          <div class="alert alert-warn" style="margin-bottom:12px;">
+            <strong>Important Notice:</strong> Selecting a shift duration reflects your <strong>preferred availability</strong>, not a guaranteed work schedule. Actual shifts depend on the assigned position, client requirements, and employment terms.
+          </div>
+          <div class="shift-grid" id="shift-grid"></div>
+
+          <div id="app-dynamic-fields" class="dynamic-box hidden"></div>
+
+          <h3 style="color:var(--navy);border-bottom:1px solid var(--border);padding-bottom:8px;margin:26px 0 10px;">4. Document Uploads (Private &amp; Secure)</h3>
+          <p id="upload-rules-note" style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;"></p>
+          <div class="grid-2" id="doc-upload-grid"></div>
+
+          <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+            <span style="font-size:0.78rem;color:var(--muted);">🔒 Uploaded documents are stored privately and never accessible publicly.</span>
+            <button type="submit" id="app-submit-btn" class="btn btn-navy">Submit Job Application →</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/careers.js"></script>
+</body>
+</html>

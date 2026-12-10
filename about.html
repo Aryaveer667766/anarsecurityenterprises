@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Us — ANAR Security Enterprises</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header id="site-header"></header>
+  <main id="about-root"></main>
+  <footer id="site-footer"></footer>
+
+  <script src="/js/common.js"></script>
+  <script>
+    (async function () {
+      const { escapeHtml, formatDate, renderSiteChrome } = window.AnarCommon;
+      const res = await fetch("/api/public/bootstrap");
+      const { settings, certificates } = await res.json();
+      renderSiteChrome(settings);
+
+      const about = settings.aboutContent || {};
+      document.getElementById("about-root").innerHTML = `
+        <section class="hero" style="padding:48px 0;">
+          <div class="container">
+            <span class="eyebrow">Corporate Profile</span>
+            <h1>About ${escapeHtml(settings.companyName)}</h1>
+            <p class="hero-sub">${escapeHtml(about.introduction || "")}</p>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="container grid-2" style="align-items:center;gap:32px;">
+            <img src="${escapeHtml(settings.aboutImageUrl || "/images/about-workforce.svg")}" alt="ANAR Workforce" style="border-radius:16px;border:1px solid var(--border);" />
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <h2 class="section-title">Our Story &amp; Operational Standards</h2>
+              <p style="color:var(--muted);">${escapeHtml(about.history || "")}</p>
+              <div class="card" style="background:#f8fafc;">
+                <h3 style="color:var(--navy);font-size:1rem;">Professional Standards</h3>
+                <p style="margin-top:6px;font-size:0.88rem;color:var(--muted);">${escapeHtml(about.standards || "")}</p>
+              </div>
+              <div class="card" style="background:#fffbeb;border-color:#fde68a;">
+                <h3 style="color:var(--navy);font-size:1rem;">Verified Achievements &amp; Milestones</h3>
+                <p style="margin-top:6px;font-size:0.88rem;color:#78350f;">${escapeHtml(about.achievements || "")}</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section section-grey">
+          <div class="container">
+            <div class="grid-3">
+              <div class="card"><h3 style="color:var(--navy);">Our Mission</h3><p style="margin-top:8px;font-size:0.88rem;color:var(--muted);">${escapeHtml(about.mission || "")}</p></div>
+              <div class="card"><h3 style="color:var(--navy);">Our Vision</h3><p style="margin-top:8px;font-size:0.88rem;color:var(--muted);">${escapeHtml(about.vision || "")}</p></div>
+              <div class="card"><h3 style="color:var(--navy);">Core Values</h3><ul style="margin:8px 0 0;padding-left:18px;font-size:0.88rem;color:var(--muted);">${(about.values || []).map((v) => `<li>${escapeHtml(v)}</li>`).join("")}</ul></div>
+            </div>
+            <div class="card" style="margin-top:24px;">
+              <h2 style="color:var(--navy);font-size:1.3rem;">Why Choose Us</h2>
+              <div class="grid-2" style="margin-top:14px;">
+                ${(about.whyChooseUs || []).map((item) => `<div style="background:#f8fafc;padding:12px 14px;border-radius:10px;font-size:0.88rem;font-weight:600;">✓ ${escapeHtml(item)}</div>`).join("")}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="container">
+            <h2 class="section-title">Our Certifications &amp; Credentials</h2>
+            <p class="section-desc">Only verified records approved for public display by the administrator are listed.</p>
+            <div class="grid-3" style="margin-top:22px;">
+              ${certificates
+                .map(
+                  (c) => `
+                <div class="card" style="background:#f8fafc;">
+                  <span class="badge badge-navy">${escapeHtml(c.category)}</span>
+                  <h3 style="margin-top:10px;font-size:1rem;color:var(--navy);">${escapeHtml(c.title)}</h3>
+                  <p style="margin-top:6px;font-size:0.82rem;color:var(--muted);">${escapeHtml(c.description)}</p>
+                  ${c.issueDate ? `<p style="margin-top:6px;font-size:0.75rem;color:#64748b;">Issued: ${formatDate(c.issueDate)}</p>` : ""}
+                  <a href="${escapeHtml(c.documentUrl)}" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px;font-size:0.8rem;font-weight:700;color:var(--navy);">View Document ↗</a>
+                </div>`
+                )
+                .join("")}
+            </div>
+          </div>
+        </section>
+      `;
+    })();
+  </script>
+</body>
+</html>

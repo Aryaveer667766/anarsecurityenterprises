@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Login — ANAR Security Enterprises</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body style="background:var(--navy);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;">
+  <div style="max-width:430px;width:100%;">
+    <a href="/" style="display:inline-block;margin-bottom:12px;font-size:0.8rem;color:#cbd5e1;">← Back to Public Website</a>
+    <div class="card" style="padding:28px;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+        <img src="/images/anar-crest.svg" alt="ANAR" style="width:44px;height:44px;border-radius:9px;" />
+        <div>
+          <h1 style="font-size:1.2rem;color:var(--navy);">Admin &amp; Staff Portal</h1>
+          <p style="font-size:0.78rem;color:var(--muted);">Sign in with your assigned role credentials</p>
+        </div>
+      </div>
+
+      <div id="setup-notice" class="alert alert-warn hidden">
+        <strong>First-Time Setup Required:</strong> No administrator exists yet.
+        <div style="margin-top:8px;"><a href="/setup.html" class="btn btn-sm btn-navy">Initialize Super Admin</a></div>
+      </div>
+
+      <div id="login-err" class="alert alert-error hidden"></div>
+
+      <form id="login-form" style="display:flex;flex-direction:column;gap:14px;">
+        <div><label class="field-label">Email Address</label><input class="input" id="l-email" type="email" required placeholder="name@anarsecurity.com" /></div>
+        <div><label class="field-label">Password</label><input class="input" id="l-pass" type="password" required /></div>
+        <button type="submit" id="l-btn" class="btn btn-navy" style="width:100%;">Sign In Securely</button>
+      </form>
+      <p style="margin-top:16px;text-align:center;font-size:0.76rem;color:var(--muted);">Staff accounts are routed automatically to the restricted Staff Portal.</p>
+    </div>
+  </div>
+
+  <script>
+    (async function () {
+      const sRes = await fetch("/api/auth/setup");
+      const sData = await sRes.json();
+      if (sData.setupRequired) {
+        document.getElementById("setup-notice").classList.remove("hidden");
+      }
+
+      document.getElementById("login-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const err = document.getElementById("login-err");
+        const btn = document.getElementById("l-btn");
+        err.classList.add("hidden");
+        btn.disabled = true;
+        btn.textContent = "Signing In...";
+        try {
+          const res = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              email: document.getElementById("l-email").value,
+              password: document.getElementById("l-pass").value,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            err.textContent = data.error || "Invalid credentials.";
+            err.classList.remove("hidden");
+            return;
+          }
+          window.location.href = data.redirectTo || "/admin.html";
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Sign In Securely";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

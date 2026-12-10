@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Portal — ANAR Security Enterprises</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body style="background:var(--surface);">
+  <header style="background:var(--navy);color:#fff;">
+    <div class="container" style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <img src="/images/anar-crest.svg" alt="ANAR" style="width:36px;height:36px;border-radius:8px;" />
+        <div>
+          <strong style="display:block;font-size:0.95rem;">Staff Operations Portal</strong>
+          <small id="staff-subtitle" style="color:#e4c678;font-size:0.75rem;"></small>
+        </div>
+      </div>
+      <button type="button" id="staff-logout-btn" class="btn btn-sm" style="background:rgba(255,255,255,0.12);color:#fff;">Sign Out</button>
+    </div>
+    <div class="container" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;" id="staff-tabs"></div>
+  </header>
+
+  <main class="container" style="padding:24px 18px;" id="staff-main"></main>
+  <div id="staff-toast" class="toast hidden"></div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/staff.js"></script>
+</body>
+</html>

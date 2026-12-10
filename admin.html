@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — ANAR Security Enterprises</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="admin-sidebar no-print" id="admin-sidebar">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid rgba(255,255,255,0.12);">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <img src="/images/anar-crest.svg" alt="ANAR" style="width:36px;height:36px;border-radius:8px;" />
+          <div>
+            <strong id="sidebar-company" style="font-size:0.86rem;color:#fff;display:block;">ANAR Security</strong>
+            <small style="color:#e4c678;font-size:0.7rem;">Admin Command</small>
+          </div>
+        </div>
+        <button type="button" id="close-sidebar-btn" class="btn btn-sm mobile-toggle" style="width:32px;height:32px;background:rgba(255,255,255,0.1);color:#fff;border:0;">✕</button>
+      </div>
+      <nav id="admin-nav-list" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:4px;"></nav>
+      <div style="padding:14px;border-top:1px solid rgba(255,255,255,0.12);font-size:0.78rem;">
+        <div id="sidebar-user" style="background:rgba(255,255,255,0.06);padding:9px 11px;border-radius:9px;margin-bottom:8px;"></div>
+        <div style="display:flex;gap:8px;">
+          <a href="/" target="_blank" class="btn btn-sm" style="flex:1;background:rgba(255,255,255,0.1);color:#fff;">Website</a>
+          <button type="button" id="admin-logout-btn" class="btn btn-sm" style="flex:1;background:rgba(220,38,38,0.28);color:#fecaca;">Logout</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="admin-topbar no-print">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button type="button" id="open-sidebar-btn" class="mobile-toggle">☰</button>
+          <div>
+            <strong id="topbar-title" style="color:var(--navy);font-size:1rem;">Dashboard</strong>
+            <small id="topbar-user-mobile" style="display:block;font-size:0.72rem;color:var(--muted);"></small>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-sm btn-outline" id="quick-search-btn">🔍 Search All</button>
+          <a href="/" target="_blank" class="btn btn-sm btn-navy">View Site ↗</a>
+        </div>
+      </header>
+
+      <main class="container" style="padding:20px 18px;" id="admin-content">
+        <p style="color:var(--muted);">Loading Admin Dashboard...</p>
+      </main>
+    </div>
+  </div>
+
+  <nav class="mobile-bottom-nav no-print" id="mobile-bottom-nav"></nav>
+  <div id="admin-drawer-root"></div>
+  <div id="admin-toast" class="toast hidden"></div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/admin.js"></script>
+  <script src="/js/admin-cms.js"></script>
+</body>
+</html>

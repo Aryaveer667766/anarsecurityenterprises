@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Initial Admin Setup — ANAR Security Enterprises</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body style="background:var(--navy);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;">
+  <div class="card" style="max-width:440px;width:100%;padding:28px;">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+      <img src="/images/anar-crest.svg" alt="ANAR" style="width:44px;height:44px;border-radius:9px;" />
+      <div>
+        <h1 style="font-size:1.2rem;color:var(--navy);">Initial Administrator Setup</h1>
+        <p style="font-size:0.78rem;color:var(--muted);">ANAR Security Enterprises Platform</p>
+      </div>
+    </div>
+
+    <div id="setup-locked" class="hidden">
+      <div class="alert alert-warn">An administrator account already exists. Initial setup is locked.</div>
+      <a href="/login.html" class="btn btn-navy" style="width:100%;">Go to Portal Login</a>
+    </div>
+
+    <form id="setup-form" class="hidden" style="display:flex;flex-direction:column;gap:13px;">
+      <div class="alert alert-warn" style="margin:0;font-size:0.8rem;">
+        No administrator exists yet. Create your primary Super Administrator account below.
+      </div>
+      <div id="setup-err" class="alert alert-error hidden" style="margin:0;"></div>
+      <div><label class="field-label">Full Name</label><input class="input" id="s-name" required placeholder="Managing Director / Admin Name" /></div>
+      <div><label class="field-label">Administrator Email</label><input class="input" id="s-email" type="email" required placeholder="admin@anarsecurity.com" /></div>
+      <div><label class="field-label">Phone (Optional)</label><input class="input" id="s-phone" type="tel" /></div>
+      <div><label class="field-label">Password (min 8 chars)</label><input class="input" id="s-pass" type="password" minlength="8" required /></div>
+      <div><label class="field-label">Confirm Password</label><input class="input" id="s-pass2" type="password" minlength="8" required /></div>
+      <div id="s-token-wrap" class="hidden"><label class="field-label">Admin Setup Token</label><input class="input" id="s-token" type="password" /></div>
+      <button type="submit" class="btn btn-navy" style="width:100%;">Create Super Admin Account</button>
+    </form>
+  </div>
+
+  <script>
+    (async function () {
+      const form = document.getElementById("setup-form");
+      const locked = document.getElementById("setup-locked");
+      const err = document.getElementById("setup-err");
+      const res = await fetch("/api/auth/setup");
+      const data = await res.json();
+      if (!data.setupRequired) {
+        locked.classList.remove("hidden");
+        return;
+      }
+      form.classList.remove("hidden");
+      if (data.requiresSetupToken) {
+        document.getElementById("s-token-wrap").classList.remove("hidden");
+      }
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        err.classList.add("hidden");
+        const p1 = document.getElementById("s-pass").value;
+        const p2 = document.getElementById("s-pass2").value;
+        if (p1 !== p2) {
+          err.textContent = "Passwords do not match.";
+          err.classList.remove("hidden");
+          return;
+        }
+        const post = await fetch("/api/auth/setup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fullName: document.getElementById("s-name").value,
+            email: document.getElementById("s-email").value,
+            phone: document.getElementById("s-phone").value,
+            password: p1,
+            setupToken: document.getElementById("s-token").value || undefined,
+          }),
+        });
+        const out = await post.json();
+        if (!post.ok) {
+          err.textContent = out.error || "Setup failed.";
+          err.classList.remove("hidden");
+          return;
+        }
+        window.location.href = "/admin.html";
+      });
+    })();
+  </script>
+</body>
+</html>
