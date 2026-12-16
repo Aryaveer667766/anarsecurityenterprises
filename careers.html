@@ -681,11 +681,36 @@
   <script>
     (function () {
       // ---------------------------------------------------------------------
-      // 1. SUPABASE CLIENT INITIALIZATION
+      // 1. SAFE STORAGE & SUPABASE CLIENT INITIALIZATION
       // ---------------------------------------------------------------------
+      function safeGetStorage(key, fallback) {
+        try {
+          return window.localStorage.getItem(key) || fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function safeSetStorage(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+        } catch {
+          // Ignore storage restrictions in sandboxed preview iframes
+        }
+      }
+
       const SUPABASE_URL = 'https://khunrholwhzjqaodsuov.supabase.co';
       const SUPABASE_ANON_KEY = 'sb_publishable_x7rWv2DSjj8XVEIPQBGILw_uLubytGz';
-      const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+      let sb = null;
+      try {
+        if (window.supabase && typeof window.supabase.createClient === 'function') {
+          sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+            auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+          });
+        }
+      } catch (err) {
+        console.warn('Supabase client init warning:', err);
+      }
 
       // ---------------------------------------------------------------------
       // 2. CONSTANTS & DEFAULTS
@@ -765,7 +790,7 @@
       // ---------------------------------------------------------------------
       // 3. STATE
       // ---------------------------------------------------------------------
-      let currentLang = localStorage.getItem('anar_lang') || 'en';
+      let currentLang = safeGetStorage('anar_lang', 'en');
       let settings = { ...DEFAULT_SETTINGS };
       let adminFormDef = { version: 1, fields: [] };
       let currentStep = 1;
@@ -1135,7 +1160,7 @@
         submitBtn.innerHTML = `<span class="spinner"></span><span>Submitting...</span>`;
 
         const applicationId = generateApplicationId();
-        const uploadedDocs = {};
+        const uploadedDocs = [];
         const fileEntries = Object.entries(selectedFiles);
 
         try {
@@ -1146,7 +1171,7 @@
             progWrap.classList.remove('hidden');
             for (let i = 0; i < fileEntries.length; i++) {
               const [docKey, file] = fileEntries[i];
-              const pct = Math.round(((i) / fileEntries.length) * 100);
+              const pct = Math.round((i / fileEntries.length) * 100);
               progLabel.textContent = `Uploading ${file.name} (${i + 1}/${fileEntries.length})...`;
               progPct.textContent = `${pct}%`;
               progBar.style.width = `${pct}%`;
@@ -1158,7 +1183,14 @@
               if (upErr) {
                 showToast(`Upload warning for ${docKey}: ${upErr.message}`, true);
               } else {
-                uploadedDocs[docKey] = storagePath;
+                const slotMeta = DOC_SLOTS.find((s) => s.key === docKey);
+                uploadedDocs.push({
+                  type: slotMeta ? slotMeta.label : docKey,
+                  key: docKey,
+                  name: file.name,
+                  size: formatBytes(file.size),
+                  storage_path: storagePath,
+                });
               }
             }
             progLabel.textContent = 'Saving application record...';
@@ -1181,7 +1213,7 @@
           }
 
           const finalPosition = raw.position === 'Other' && raw.custom_position
-            ? `Other: ${raw.custom_position.trim()}`
+            ? raw.custom_position.trim()
             : raw.position;
 
           const record = {
@@ -1212,46 +1244,71 @@
             status: 'New Application',
           };
 
-          const { error: insErr } = await sb.from('job_applications').insert([record]);
+          // 3. Insert into Supabase `job_applications` (with schema fallback for pincode/numeric years_experience)
+          let { error: insErr } = await sb.from('job_applications').insert([record]);
+          if (insErr) {
+            const yearsNum = parseInt(String(record.years_experience).replace(/\D/g, ''), 10) || 0;
+            const fallbackRecord = {
+              application_id: record.application_id,
+              full_name: record.full_name,
+              guardian_name: record.guardian_name,
+              dob: record.dob,
+              gender: record.gender,
+              mobile: record.mobile,
+              whatsapp: record.whatsapp,
+              email: record.email,
+              address: record.address,
+              city: record.city,
+              district: record.district,
+              state: record.state,
+              pincode: record.pin_code,
+              position: record.position,
+              preferred_location: record.preferred_location,
+              previous_experience: record.previous_experience,
+              years_experience: yearsNum,
+              expected_salary: record.expected_salary,
+              joining_date: record.joining_date,
+              employment_type: record.employment_type,
+              preferred_shift: record.preferred_shift,
+              documents: uploadedDocs,
+              extra_details: dynamicDetails,
+              status: 'New Application',
+            };
+            const fbRes = await sb.from('job_applications').insert([fallbackRecord]);
+            insErr = fbRes.error;
+          }
           if (insErr) throw insErr;
-
-          // 3. Fail-silent Activity Log
-          try {
-            await sb.from('activity_logs').insert([{
-              actor_name: record.full_name,
-              actor_role: 'applicant',
-              action: 'New Job Application Submitted',
-              entity_type: 'job_application',
-              entity_id: applicationId,
-              details: `Applied for ${finalPosition} (${selectedShift})`,
-            }]);
-          } catch {}
 
           // 4. Show Confirmation Screen
           lastAppId = applicationId;
           formDirty = false;
           document.getElementById('conf-app-id').textContent = applicationId;
           document.getElementById('conf-summary').innerHTML = `
-            <div><span class="text-slate-400">Applicant:</span> <strong class="text-navy">${esc(record.full_name)}</strong></div>
-            <div><span class="text-slate-400">Position:</span> <strong class="text-navy">${esc(record.position)}</strong></div>
-            <div><span class="text-slate-400">Preferred Shift:</span> <strong class="text-navy">${esc(record.preferred_shift)}</strong></div>
-            <div><span class="text-slate-400">Documents Attached:</span> <strong class="text-navy">${Object.keys(uploadedDocs).length} File(s)</strong></div>
+            <div><span class="text-slate-500">Applicant:</span> <strong class="text-navy">${esc(record.full_name)}</strong></div>
+            <div><span class="text-slate-500">Position:</span> <strong class="text-navy">${esc(record.position)}</strong></div>
+            <div><span class="text-slate-500">Preferred Shift:</span> <strong class="text-navy">${esc(record.preferred_shift)}</strong></div>
+            <div><span class="text-slate-500">Documents Uploaded:</span> <strong class="text-emerald-700">${uploadedDocs.length} file(s)</strong></div>
           `;
 
-          const waNum = String(settings.whatsapp || '').replace(/\D/g, '');
-          const waMsg = encodeURIComponent(
-            `Hello ${settings.company_name} HR Team,\nI have submitted my Job Application.\nApplication ID: ${applicationId}\nName: ${record.full_name}\nPosition: ${record.position}\nPreferred Shift: ${record.preferred_shift}`
-          );
-          document.getElementById('conf-wa-btn').href = `https://wa.me/${waNum}?text=${waMsg}`;
+          const waDigits = String(settings.whatsapp || '').replace(/\D/g, '');
+          const waMsg = `Hello ${settings.company_name} HR Team, I have submitted my job application.\nApplication ID: ${applicationId}\nName: ${record.full_name}\nPosition: ${record.position}\nPreferred Shift: ${record.preferred_shift}`;
+          document.getElementById('conf-wa-btn').href = `https://wa.me/${waDigits}?text=${encodeURIComponent(waMsg)}`;
 
           form.classList.add('hidden');
           document.getElementById('apply-modal-footer').classList.add('hidden');
           document.getElementById('step-progress-bar').classList.add('hidden');
           document.getElementById('apply-confirmation').classList.remove('hidden');
-          showToast(`Application ${applicationId} submitted!`);
+
+          form.reset();
+          selectedFiles = {};
+          selectedShift = '8 Hours';
+          renderShiftOptions();
+          renderDocUploadSlots();
+          showToast(`Application ${applicationId} submitted successfully!`);
+          if (window.lucide) lucide.createIcons();
         } catch (err) {
-          console.error('Application submission error:', err);
-          showFormError(`Could not submit application: ${err.message || 'Please check your connection and try again.'}`);
+          console.error('Job application submit error:', err);
+          showFormError(`Submission failed: ${err.message || 'Please check your connection and try again.'}`);
         } finally {
           progWrap.classList.add('hidden');
           submitBtn.disabled = false;
@@ -1261,24 +1318,45 @@
       }
 
       // ---------------------------------------------------------------------
-      // 8. LIVE SUPABASE HYDRATION
+      // 8. LANGUAGE SWITCHER & LIVE SUPABASE FETCH
       // ---------------------------------------------------------------------
+      function applyLanguage(lang) {
+        currentLang = lang === 'hi' ? 'hi' : 'en';
+        safeSetStorage('anar_lang', currentLang);
+        const dict = I18N[currentLang] || I18N.en;
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const k = el.getAttribute('data-i18n');
+          if (dict[k]) el.textContent = dict[k];
+        });
+
+        const enBtn = document.getElementById('lang-en-btn');
+        const hiBtn = document.getElementById('lang-hi-btn');
+        const mEn = document.getElementById('mob-lang-en-btn');
+        const mHi = document.getElementById('mob-lang-hi-btn');
+        if (enBtn && hiBtn) {
+          enBtn.className = `px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${currentLang === 'en' ? 'bg-navy text-white' : 'text-slate-600 hover:text-navy'}`;
+          hiBtn.className = `px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${currentLang === 'hi' ? 'bg-navy text-white' : 'text-slate-600 hover:text-navy'}`;
+        }
+        if (mEn && mHi) {
+          mEn.className = `px-3 py-1 rounded-md text-xs font-semibold ${currentLang === 'en' ? 'bg-navy text-white' : 'text-slate-600'}`;
+          mHi.className = `px-3 py-1 rounded-md text-xs font-semibold ${currentLang === 'hi' ? 'bg-navy text-white' : 'text-slate-600'}`;
+        }
+        renderRoles();
+      }
+
       async function fetchLiveData() {
         if (!sb) return;
         try {
-          let { data, error } = await sb.from('site_settings').select('*').eq('id', 'main').maybeSingle();
-          if (error || !data) {
-            const fb = await sb.from('site_settings').select('*').limit(1).maybeSingle();
-            if (!fb.error && fb.data) data = fb.data;
-          }
-          if (data) {
-            settings = { ...DEFAULT_SETTINGS, ...data };
+          const { data: setRow } = await sb.from('site_settings').select('*').limit(1).maybeSingle();
+          if (setRow) {
+            settings = { ...settings, ...setRow };
             renderSettings();
           }
-        } catch (e) { console.warn('site_settings fallback:', e); }
-
+        } catch (e) {
+          console.warn('site_settings fetch warning:', e);
+        }
         try {
-          const { data, error } = await sb
+          const { data: fd } = await sb
             .from('form_definitions')
             .select('*')
             .eq('form_type', 'job_application')
@@ -1286,43 +1364,18 @@
             .order('version', { ascending: false })
             .limit(1)
             .maybeSingle();
-          if (!error && data) {
-            adminFormDef = data;
+          if (fd && Array.isArray(fd.fields)) {
+            adminFormDef = { version: fd.version || 1, fields: fd.fields };
             renderAdminCustomFields();
           }
-        } catch (e) { console.warn('form_definitions fallback:', e); }
+        } catch (e) {
+          console.warn('form_definitions fetch warning:', e);
+        }
       }
 
       // ---------------------------------------------------------------------
-      // 9. LANGUAGE SWITCHER & EVENT WIRING
+      // 9. EVENT LISTENERS & BOOTSTRAP
       // ---------------------------------------------------------------------
-      function setLanguage(lang) {
-        currentLang = lang;
-        localStorage.setItem('anar_lang', lang);
-        const dict = I18N[lang] || I18N.en;
-        document.querySelectorAll('[data-i18n]').forEach((el) => {
-          const key = el.getAttribute('data-i18n');
-          if (dict[key]) el.textContent = dict[key];
-        });
-
-        const activeDesk = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-navy text-white transition-colors';
-        const idleDesk = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy transition-colors';
-        const activeMob = 'px-3 py-1 rounded-md text-xs font-semibold bg-navy text-white';
-        const idleMob = 'px-3 py-1 rounded-md text-xs font-semibold text-slate-600';
-
-        document.getElementById('lang-en-btn').className = lang === 'en' ? activeDesk : idleDesk;
-        document.getElementById('lang-hi-btn').className = lang === 'hi' ? activeDesk : idleDesk;
-        document.getElementById('mob-lang-en-btn').className = lang === 'en' ? activeMob : idleMob;
-        document.getElementById('mob-lang-hi-btn').className = lang === 'hi' ? activeMob : idleMob;
-        renderRoles();
-      }
-
-      document.getElementById('lang-en-btn')?.addEventListener('click', () => setLanguage('en'));
-      document.getElementById('lang-hi-btn')?.addEventListener('click', () => setLanguage('hi'));
-      document.getElementById('mob-lang-en-btn')?.addEventListener('click', () => setLanguage('en'));
-      document.getElementById('mob-lang-hi-btn')?.addEventListener('click', () => setLanguage('hi'));
-
-      // Mobile Menu
       document.getElementById('mobile-menu-btn')?.addEventListener('click', () => {
         document.getElementById('mobile-menu')?.classList.toggle('hidden');
       });
@@ -1330,49 +1383,15 @@
         el.addEventListener('click', () => document.getElementById('mobile-menu')?.classList.add('hidden'));
       });
 
-      // Global Apply Modal Triggers
+      document.getElementById('lang-en-btn')?.addEventListener('click', () => applyLanguage('en'));
+      document.getElementById('lang-hi-btn')?.addEventListener('click', () => applyLanguage('hi'));
+      document.getElementById('mob-lang-en-btn')?.addEventListener('click', () => applyLanguage('en'));
+      document.getElementById('mob-lang-hi-btn')?.addEventListener('click', () => applyLanguage('hi'));
+
       document.querySelectorAll('[data-open-apply]').forEach((btn) => {
         btn.addEventListener('click', () => openApplyModal(btn.getAttribute('data-open-apply') || ''));
       });
 
-      // Form Dirty Tracking & Same-as-Mobile Sync
-      const appForm = document.getElementById('job-application-form');
-      appForm?.addEventListener('input', () => { formDirty = true; });
-
-      const mobileInput = document.getElementById('app-mobile');
-      const waInput = document.getElementById('app-whatsapp');
-      const sameCheck = document.getElementById('same-as-mobile');
-      sameCheck?.addEventListener('change', () => {
-        if (sameCheck.checked) {
-          waInput.value = mobileInput.value;
-          waInput.readOnly = true;
-        } else {
-          waInput.readOnly = false;
-        }
-      });
-      mobileInput?.addEventListener('input', () => {
-        if (sameCheck?.checked) waInput.value = mobileInput.value;
-      });
-
-      // Custom Position Toggle
-      document.getElementById('app-position')?.addEventListener('change', (e) => {
-        document.getElementById('custom-position-wrap')?.classList.toggle('hidden', e.target.value !== 'Other');
-      });
-
-      // Step Navigation
-      document.getElementById('step-next-btn')?.addEventListener('click', () => {
-        if (validateStep(currentStep)) {
-          currentStep = Math.min(3, currentStep + 1);
-          updateStepUI();
-        }
-      });
-      document.getElementById('step-back-btn')?.addEventListener('click', () => {
-        currentStep = Math.max(1, currentStep - 1);
-        updateStepUI();
-      });
-      document.getElementById('step-submit-btn')?.addEventListener('click', handleFinalSubmit);
-
-      // Modal Close & Confirmation Handlers
       document.getElementById('apply-modal-close')?.addEventListener('click', requestCloseModal);
       document.getElementById('apply-modal')?.addEventListener('click', (e) => {
         if (e.target.id === 'apply-modal') requestCloseModal();
@@ -1381,40 +1400,52 @@
         document.getElementById('close-confirm-bar')?.classList.add('hidden');
       });
       document.getElementById('close-confirm-discard')?.addEventListener('click', () => {
-        appForm?.reset();
-        selectedFiles = {};
-        selectedShift = '8 Hours';
         formDirty = false;
-        renderShiftOptions();
-        renderDocUploadSlots();
         forceCloseModal();
       });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && document.getElementById('apply-modal')?.classList.contains('is-open')) {
-          requestCloseModal();
+
+      document.getElementById('job-application-form')?.addEventListener('input', () => { formDirty = true; });
+      document.getElementById('same-as-mobile')?.addEventListener('change', (e) => {
+        const wa = document.getElementById('app-whatsapp');
+        const mob = document.getElementById('app-mobile');
+        if (e.target.checked && wa && mob) wa.value = mob.value;
+      });
+      document.getElementById('app-mobile')?.addEventListener('input', (e) => {
+        if (document.getElementById('same-as-mobile')?.checked) {
+          document.getElementById('app-whatsapp').value = e.target.value;
         }
       });
-
-      // Confirmation Screen Actions
-      document.getElementById('conf-copy-id-btn')?.addEventListener('click', () => copyText(lastAppId));
-      document.getElementById('conf-done-btn')?.addEventListener('click', () => {
-        appForm?.reset();
-        selectedFiles = {};
-        selectedShift = '8 Hours';
-        formDirty = false;
-        renderShiftOptions();
-        renderDocUploadSlots();
-        forceCloseModal();
+      document.getElementById('app-position')?.addEventListener('change', (e) => {
+        document.getElementById('custom-position-wrap')?.classList.toggle('hidden', e.target.value !== 'Other');
       });
 
-      // ---------------------------------------------------------------------
-      // 10. BOOTSTRAP
-      // ---------------------------------------------------------------------
-      setLanguage(currentLang);
+      document.getElementById('step-next-btn')?.addEventListener('click', () => {
+        if (!validateStep(currentStep)) return;
+        if (currentStep < 3) {
+          currentStep += 1;
+          updateStepUI();
+        }
+      });
+      document.getElementById('step-back-btn')?.addEventListener('click', () => {
+        if (currentStep > 1) {
+          currentStep -= 1;
+          updateStepUI();
+        }
+      });
+      document.getElementById('step-submit-btn')?.addEventListener('click', handleFinalSubmit);
+
+      document.getElementById('conf-copy-id-btn')?.addEventListener('click', () => {
+        if (lastAppId) copyText(lastAppId);
+      });
+      document.getElementById('conf-done-btn')?.addEventListener('click', forceCloseModal);
+
+      // Initialize UI & Fetch Live Settings
       renderSettings();
       renderShiftOptions();
       renderDocUploadSlots();
+      applyLanguage(currentLang);
       fetchLiveData();
+      if (window.lucide) lucide.createIcons();
     })();
   </script>
 </body>
