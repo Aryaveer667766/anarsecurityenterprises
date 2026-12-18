@@ -43,6 +43,59 @@
     .touch-btn { min-height: 44px; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Animated Direct Image Upload Dropzone & Preview Effects */
+    .upload-dropzone {
+      position: relative;
+      transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+                  border-color 240ms ease,
+                  background-color 240ms ease,
+                  box-shadow 240ms ease;
+    }
+    .upload-dropzone:hover {
+      transform: translateY(-2px);
+      border-color: #C8A24A;
+      box-shadow: 0 10px 25px -10px rgba(11, 31, 58, 0.16);
+    }
+    .upload-dropzone.is-dragover {
+      transform: scale(1.015);
+      border-color: #0B1F3A;
+      border-style: solid;
+      background-color: rgba(200, 162, 74, 0.10);
+      box-shadow: 0 0 0 4px rgba(200, 162, 74, 0.22);
+    }
+    .upload-icon-float {
+      transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .upload-dropzone:hover .upload-icon-float,
+    .upload-dropzone.is-dragover .upload-icon-float {
+      transform: translateY(-4px) scale(1.08);
+    }
+    @keyframes previewPop {
+      0% { opacity: 0; transform: scale(0.92); filter: blur(4px); }
+      100% { opacity: 1; transform: scale(1); filter: blur(0); }
+    }
+    .preview-pop {
+      animation: previewPop 360ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes shimmerMove {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .upload-progress-shimmer {
+      background: linear-gradient(90deg, #0B1F3A 0%, #C8A24A 50%, #0B1F3A 100%);
+      background-size: 200% 100%;
+      animation: shimmerMove 1.2s linear infinite;
+    }
+    @keyframes checkPop {
+      0% { transform: scale(0.4); opacity: 0; }
+      70% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .check-pop {
+      animation: checkPop 350ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; }
@@ -482,14 +535,17 @@ for all using (true) with check (true);`;
         staff: [],
         certificates: [],
         settings: {
-          id: 1,
+          id: "main",
           company_name: "ANAR Security Enterprises",
+          logo_url: "",
+          hero_image_url: "",
           phone: "",
           whatsapp: "",
           email: "",
           address: "",
           business_hours: "",
           google_maps_url: "",
+          maps_url: "",
           hero_headline: "",
           hero_subtext: "",
           about_intro: "",
@@ -575,6 +631,206 @@ for all using (true) with check (true);`;
         el.innerHTML = `<i class="fa-solid ${isError ? "fa-circle-exclamation text-red-600" : "fa-circle-check text-gold"} mt-0.5 shrink-0"></i><span>${esc(msg)}</span>`;
         box.appendChild(el);
         setTimeout(() => el.remove(), isError ? 6000 : 4000);
+      }
+
+      // ---------------------------------------------------------------------
+      // 4B. DIRECT SUPABASE STORAGE UPLOAD ENGINE + ANIMATED DROPZONE WIDGET
+      // ---------------------------------------------------------------------
+      async function uploadPublicAsset(file, folder = "uploads") {
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const filePath = `${folder}/${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}_${safeName}`;
+        const bucketsToTry = ["public-assets", "site-assets"];
+        let lastError = null;
+
+        for (const bucket of bucketsToTry) {
+          const { error } = await sb.storage.from(bucket).upload(filePath, file, {
+            cacheControl: "3600",
+            upsert: true,
+          });
+          if (!error) {
+            const { data } = sb.storage.from(bucket).getPublicUrl(filePath);
+            if (data?.publicUrl) return data.publicUrl;
+          } else {
+            lastError = error;
+          }
+        }
+        throw new Error(lastError?.message || "Storage upload failed. Ensure 'public-assets' or 'site-assets' bucket exists.");
+      }
+
+      /**
+       * Mounts an animated drag-and-drop direct image/file uploader inside `containerEl`.
+       * Updates `hiddenInputEl.value` with the uploaded Supabase public URL.
+       */
+      function mountUploadDropzone(containerEl, hiddenInputEl, options = {}) {
+        if (!containerEl || !hiddenInputEl) return;
+        const {
+          label = "Upload Image",
+          hint = "Drag & drop or tap to upload (PNG, JPG, WebP • Max 5MB)",
+          folder = "uploads",
+          accept = "image/png,image/jpeg,image/webp,image/svg+xml",
+          aspectClass = "h-44",
+          isLogo = false,
+          allowPdf = false,
+          onUploaded = null,
+        } = options;
+
+        let currentUrl = hiddenInputEl.value || "";
+
+        function renderZone(state = "idle", progress = 0, fileName = "") {
+          const isPdf = /\.pdf(\?|$)/i.test(currentUrl);
+          containerEl.innerHTML = `
+            <div class="upload-dropzone rounded-2xl border-2 border-dashed border-slate-300 bg-surface/70 p-3.5 text-center cursor-pointer overflow-hidden">
+              <input type="file" accept="${esc(accept)}" class="dz-file-input hidden" />
+
+              ${state === "uploading" ? `
+                <div class="${aspectClass} flex flex-col items-center justify-center gap-3 px-4">
+                  <div class="w-12 h-12 rounded-2xl bg-navy text-gold flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-cloud-arrow-up fa-bounce text-xl"></i>
+                  </div>
+                  <div class="w-full max-w-xs space-y-1.5">
+                    <div class="flex items-center justify-between text-[11px] font-bold text-navy">
+                      <span class="truncate pr-2">Uploading ${esc(fileName)}...</span>
+                      <span>${progress}%</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                      <div class="upload-progress-shimmer h-full rounded-full transition-all duration-300" style="width: ${progress}%"></div>
+                    </div>
+                  </div>
+                </div>
+              ` : currentUrl ? `
+                <div class="relative ${aspectClass} rounded-xl overflow-hidden bg-white border border-slate-200 flex items-center justify-center group preview-pop">
+                  ${isPdf ? `
+                    <div class="flex flex-col items-center justify-center gap-2 text-navy p-4">
+                      <i class="fa-solid fa-file-pdf text-4xl text-red-500"></i>
+                      <span class="text-xs font-bold">PDF Document Uploaded</span>
+                      <a href="${esc(currentUrl)}" target="_blank" rel="noreferrer" class="text-[11px] text-gold-dark underline" onclick="event.stopPropagation()">Open Preview</a>
+                    </div>
+                  ` : `
+                    <img src="${esc(currentUrl)}" alt="${esc(label)}" class="${isLogo ? "max-h-28 max-w-[80%] object-contain p-2" : "w-full h-full object-cover"}" />
+                  `}
+
+                  ${state === "success" ? `
+                    <div class="check-pop absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-bold shadow-md flex items-center gap-1">
+                      <i class="fa-solid fa-check"></i> Uploaded
+                    </div>
+                  ` : ""}
+
+                  <div class="absolute inset-0 bg-navy/65 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-2.5 p-3">
+                    <button type="button" class="dz-replace-btn touch-btn px-3.5 rounded-xl bg-gold text-navy text-xs font-bold shadow-md hover:bg-gold-light inline-flex items-center gap-1.5">
+                      <i class="fa-solid fa-camera"></i> Change
+                    </button>
+                    <button type="button" class="dz-remove-btn touch-btn px-3.5 rounded-xl bg-red-600 text-white text-xs font-bold shadow-md hover:bg-red-700 inline-flex items-center gap-1.5">
+                      <i class="fa-solid fa-trash"></i> Remove
+                    </button>
+                  </div>
+                </div>
+                <div class="mt-2.5 flex items-center justify-between gap-2 text-[11px] px-1">
+                  <span class="text-emerald-700 font-semibold flex items-center gap-1"><i class="fa-solid fa-circle-check"></i> Ready to save</span>
+                  <div class="flex items-center gap-2 lg:hidden">
+                    <button type="button" class="dz-replace-btn font-bold text-navy underline">Change</button>
+                    <button type="button" class="dz-remove-btn font-bold text-red-600 underline">Remove</button>
+                  </div>
+                </div>
+              ` : `
+                <div class="${aspectClass} flex flex-col items-center justify-center gap-2.5 px-4">
+                  <div class="upload-icon-float w-12 h-12 rounded-2xl bg-navy text-gold flex items-center justify-center shadow-sm">
+                    <i class="fa-solid ${isLogo ? "fa-shield-halved" : allowPdf ? "fa-file-arrow-up" : "fa-image"} text-lg"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs sm:text-sm font-bold text-navy">${esc(label)}</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">${esc(hint)}</div>
+                  </div>
+                  <span class="mt-1 px-3.5 py-1.5 rounded-xl bg-white border border-slate-300 text-navy text-[11px] font-bold shadow-2xs">
+                    <i class="fa-solid fa-upload text-gold-dark mr-1"></i> Choose File
+                  </span>
+                </div>
+              `}
+            </div>
+          `;
+
+          const zone = containerEl.querySelector(".upload-dropzone");
+          const fileInput = containerEl.querySelector(".dz-file-input");
+
+          zone.addEventListener("click", (e) => {
+            if (e.target.closest(".dz-remove-btn") || e.target.closest("a")) return;
+            fileInput.click();
+          });
+
+          containerEl.querySelectorAll(".dz-replace-btn").forEach((b) => {
+            b.addEventListener("click", (e) => {
+              e.stopPropagation();
+              fileInput.click();
+            });
+          });
+
+          containerEl.querySelectorAll(".dz-remove-btn").forEach((b) => {
+            b.addEventListener("click", (e) => {
+              e.stopPropagation();
+              currentUrl = "";
+              hiddenInputEl.value = "";
+              renderZone("idle");
+              if (onUploaded) onUploaded("");
+            });
+          });
+
+          zone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            zone.classList.add("is-dragover");
+          });
+          zone.addEventListener("dragleave", () => zone.classList.remove("is-dragover"));
+          zone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            zone.classList.remove("is-dragover");
+            const dropped = e.dataTransfer?.files?.[0];
+            if (dropped) handleFileSelected(dropped);
+          });
+
+          fileInput.addEventListener("change", (e) => {
+            const picked = e.target.files?.[0];
+            if (picked) handleFileSelected(picked);
+          });
+        }
+
+        async function handleFileSelected(file) {
+          const maxBytes = 5 * 1024 * 1024;
+          if (file.size > maxBytes) {
+            showToast("File is too large. Maximum allowed size is 5 MB.", true);
+            return;
+          }
+          const isValidImage = file.type.startsWith("image/");
+          const isValidPdf = allowPdf && file.type === "application/pdf";
+          if (!isValidImage && !isValidPdf) {
+            showToast(allowPdf ? "Please select an Image (JPG/PNG/WebP) or PDF file." : "Please select a valid image file (PNG, JPG, WebP, SVG).", true);
+            return;
+          }
+
+          // Smooth animated progress steps while uploading
+          let pct = 18;
+          renderZone("uploading", pct, file.name);
+          const ticker = setInterval(() => {
+            pct = Math.min(pct + Math.floor(10 + Math.random() * 14), 88);
+            renderZone("uploading", pct, file.name);
+          }, 220);
+
+          try {
+            const publicUrl = await uploadPublicAsset(file, folder);
+            clearInterval(ticker);
+            renderZone("uploading", 100, file.name);
+            setTimeout(() => {
+              currentUrl = publicUrl;
+              hiddenInputEl.value = publicUrl;
+              renderZone("success");
+              showToast(`${label} uploaded successfully!`);
+              if (onUploaded) onUploaded(publicUrl);
+            }, 220);
+          } catch (err) {
+            clearInterval(ticker);
+            showToast(err.message || "Upload failed.", true);
+            renderZone("idle");
+          }
+        }
+
+        renderZone("idle");
       }
 
       function copyToClipboard(text, label = "Copied to clipboard!") {
@@ -1172,7 +1428,28 @@ for all using (true) with check (true);`;
       function openAppDetailModal(appId) {
         const a = dbState.applications.find((x) => String(x.id) === String(appId));
         if (!a) return;
-        const docs = Array.isArray(a.documents) ? a.documents : [];
+
+        // Normalize documents whether stored as an Array or a key-value Object
+        let rawDocs = a.documents;
+        if (typeof rawDocs === "string") {
+          try { rawDocs = JSON.parse(rawDocs); } catch { rawDocs = []; }
+        }
+        let docs = [];
+        if (Array.isArray(rawDocs)) {
+          docs = rawDocs.map((d) => ({
+            type: d.type || d.label || d.key || "Document",
+            name: d.name || (d.storage_path || d.path || "").split("/").pop() || "File",
+            storage_path: d.storage_path || d.path || "",
+          })).filter((d) => d.storage_path || d.name);
+        } else if (rawDocs && typeof rawDocs === "object") {
+          docs = Object.entries(rawDocs)
+            .filter(([, val]) => Boolean(val))
+            .map(([key, val]) => {
+              const path = typeof val === "string" ? val : (val.storage_path || val.path || "");
+              const name = (typeof val === "object" && val.name) ? val.name : path.split("/").pop() || key;
+              return { type: key.replace(/_/g, " "), name, storage_path: path };
+            });
+        }
         const notes = Array.isArray(a.notes) ? a.notes : [];
 
         openModal(`Candidate ${a.application_id}`, `
@@ -1281,6 +1558,7 @@ for all using (true) with check (true);`;
       function renderArticles(el) {
         if (editingArticle) {
           const art = editingArticle;
+          const existingCover = art.cover_image_url || art.cover_image || "";
           el.innerHTML = `
             <div class="space-y-5">
               <div class="flex items-center justify-between gap-2">
@@ -1289,7 +1567,7 @@ for all using (true) with check (true);`;
               </div>
 
               <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 space-y-5 shadow-xs">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Category</label>
                     <select id="art-cat" class="touch-btn w-full px-3 rounded-xl border border-slate-300 text-xs">
@@ -1298,12 +1576,15 @@ for all using (true) with check (true);`;
                   </div>
                   <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Publish Date</label>
-                    <input id="art-date" type="date" value="${esc(art.published_at || new Date().toISOString().slice(0, 10))}" class="touch-btn w-full px-3 rounded-xl border border-slate-300 text-xs" />
+                    <input id="art-date" type="date" value="${esc((art.published_at || art.publish_date || new Date().toISOString().slice(0, 10)).slice(0, 10))}" class="touch-btn w-full px-3 rounded-xl border border-slate-300 text-xs" />
                   </div>
-                  <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Cover Image URL</label>
-                    <input id="art-cover" type="url" value="${esc(art.cover_image || "")}" placeholder="https://..." class="touch-btn w-full px-3 rounded-xl border border-slate-300 text-xs" />
-                  </div>
+                </div>
+
+                <!-- Direct Animated Cover Picture Upload -->
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">Article Cover Picture (Direct Upload)</label>
+                  <input id="art-cover" type="hidden" value="${esc(existingCover)}" />
+                  <div id="art-cover-dropzone"></div>
                 </div>
 
                 <!-- English Source -->
@@ -1364,6 +1645,17 @@ for all using (true) with check (true);`;
           document.getElementById("tab-prev-hi").addEventListener("click", () => switchPrev("hi"));
           document.getElementById("art-back-btn").addEventListener("click", () => { editingArticle = null; renderArticles(el); });
 
+          mountUploadDropzone(
+            document.getElementById("art-cover-dropzone"),
+            document.getElementById("art-cover"),
+            {
+              label: "Upload Article Cover Picture",
+              hint: "Drag & drop or tap to upload cover photo (JPG, PNG, WebP • Max 5MB)",
+              folder: "articles",
+              aspectClass: "h-48",
+            }
+          );
+
           document.getElementById("art-translate-btn").addEventListener("click", async () => {
             const titleEn = document.getElementById("art-title-en").value.trim();
             const contentEn = document.getElementById("art-content-en").value.trim();
@@ -1395,10 +1687,11 @@ for all using (true) with check (true);`;
             const title_en = document.getElementById("art-title-en").value.trim();
             const content_en = document.getElementById("art-content-en").value.trim();
             if (!title_en || !content_en) { showToast("English Title and Content are required.", true); return; }
-            const payload = {
+            const coverVal = document.getElementById("art-cover").value.trim() || null;
+            const dateVal = document.getElementById("art-date").value || new Date().toISOString().slice(0, 10);
+            const basePayload = {
               category: document.getElementById("art-cat").value,
-              published_at: document.getElementById("art-date").value || new Date().toISOString().slice(0, 10),
-              cover_image: document.getElementById("art-cover").value.trim() || null,
+              published_at: dateVal,
               title_en,
               content_en,
               summary_en: content_en.slice(0, 160),
@@ -1407,9 +1700,20 @@ for all using (true) with check (true);`;
               summary_hi: (document.getElementById("art-content-hi").value.trim() || "").slice(0, 160) || null,
               status,
             };
-            const res = art.id
-              ? await sb.from("articles").update(payload).eq("id", art.id)
-              : await sb.from("articles").insert([payload]);
+
+            const primaryPayload = { ...basePayload, cover_image_url: coverVal };
+            let res = art.id
+              ? await sb.from("articles").update(primaryPayload).eq("id", art.id)
+              : await sb.from("articles").insert([primaryPayload]);
+
+            // Fallback if table uses `cover_image` instead of `cover_image_url`
+            if (res.error && String(res.error.message || "").includes("cover_image_url")) {
+              const fallbackPayload = { ...basePayload, cover_image: coverVal };
+              res = art.id
+                ? await sb.from("articles").update(fallbackPayload).eq("id", art.id)
+                : await sb.from("articles").insert([fallbackPayload]);
+            }
+
             if (res.error) { showToast(`Save failed: ${res.error.message}`, true); return; }
             await logAudit(`${status === "published" ? "Published" : "Saved draft"} article "${title_en}"`);
             showToast(`Article ${status === "published" ? "published" : "saved as draft"}!`);
@@ -1695,36 +1999,69 @@ for all using (true) with check (true);`;
         `;
 
         const openCertModal = (cert = null) => {
-          const c = cert || { title: "", description: "", issue_date: "", expiry_date: "", file_url: "", is_public: true };
+          const c = cert || { title: "", description: "", issue_date: "", expiry_date: "", file_url: "", document_url: "", is_public: true };
+          const existingDocUrl = c.document_url || c.file_url || "";
           openModal(cert ? "Edit Certificate" : "Add Certificate", `
-            <form id="cert-form" class="space-y-3 text-xs">
+            <form id="cert-form" class="space-y-3.5 text-xs">
               <input name="title" required value="${esc(c.title)}" placeholder="Certificate Title *" class="touch-btn w-full px-3 rounded-xl border border-slate-300" />
               <textarea name="description" rows="2" placeholder="Description" class="w-full p-3 rounded-xl border border-slate-300">${esc(c.description || "")}</textarea>
               <div class="grid grid-cols-2 gap-3">
-                <input name="issue_date" type="date" value="${esc(c.issue_date || "")}" class="touch-btn px-3 rounded-xl border border-slate-300" />
-                <input name="expiry_date" type="date" value="${esc(c.expiry_date || "")}" class="touch-btn px-3 rounded-xl border border-slate-300" />
+                <div>
+                  <label class="block font-bold text-slate-600 mb-1">Issue Date</label>
+                  <input name="issue_date" type="date" value="${esc(c.issue_date || "")}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-600 mb-1">Expiry Date</label>
+                  <input name="expiry_date" type="date" value="${esc(c.expiry_date || "")}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" />
+                </div>
               </div>
-              <input name="file_url" type="url" value="${esc(c.file_url || "")}" placeholder="Document URL (optional)" class="touch-btn w-full px-3 rounded-xl border border-slate-300" />
+              <div>
+                <label class="block font-bold text-slate-700 mb-1.5">Certificate Image or PDF (Direct Upload)</label>
+                <input id="cert-file-url" name="file_url" type="hidden" value="${esc(existingDocUrl)}" />
+                <div id="cert-file-dropzone"></div>
+              </div>
               <label class="flex items-center gap-2 font-semibold"><input name="is_public" type="checkbox" ${c.is_public ? "checked" : ""} /> Display Publicly on Website</label>
               <div class="flex justify-end pt-2"><button type="submit" class="touch-btn px-6 rounded-xl bg-navy text-white font-bold">Save Certificate</button></div>
             </form>
           `);
+
+          mountUploadDropzone(
+            document.getElementById("cert-file-dropzone"),
+            document.getElementById("cert-file-url"),
+            {
+              label: "Upload Certificate Document",
+              hint: "Drag & drop or tap to upload Image or PDF (Max 5MB)",
+              folder: "certificates",
+              accept: "image/png,image/jpeg,image/webp,application/pdf",
+              aspectClass: "h-40",
+              allowPdf: true,
+            }
+          );
+
           document.getElementById("cert-form").addEventListener("submit", async (e) => {
             e.preventDefault();
             const fd = new FormData(e.target);
-            const payload = {
+            const docUrl = fd.get("file_url") || null;
+            const basePayload = {
               title: fd.get("title"),
               description: fd.get("description") || null,
               issue_date: fd.get("issue_date") || null,
               expiry_date: fd.get("expiry_date") || null,
-              file_url: fd.get("file_url") || null,
               is_public: fd.get("is_public") === "on",
             };
-            const res = cert
-              ? await sb.from("certificates").update(payload).eq("id", cert.id)
-              : await sb.from("certificates").insert([payload]);
+
+            let res = cert
+              ? await sb.from("certificates").update({ ...basePayload, document_url: docUrl }).eq("id", cert.id)
+              : await sb.from("certificates").insert([{ ...basePayload, document_url: docUrl }]);
+
+            if (res.error && String(res.error.message || "").includes("document_url")) {
+              res = cert
+                ? await sb.from("certificates").update({ ...basePayload, file_url: docUrl }).eq("id", cert.id)
+                : await sb.from("certificates").insert([{ ...basePayload, file_url: docUrl }]);
+            }
+
             if (res.error) { showToast(`Save failed: ${res.error.message}`, true); return; }
-            await logAudit(`Saved certificate "${payload.title}"`);
+            await logAudit(`Saved certificate "${basePayload.title}"`);
             showToast("Certificate saved!");
             closeModal();
             await syncAllData();
@@ -1754,23 +2091,47 @@ for all using (true) with check (true);`;
       // ---------------------------------------------------------------------
       function renderSettings(el) {
         const s = dbState.settings;
+        const mapsVal = s.maps_url || s.google_maps_url || "";
         el.innerHTML = `
           <form id="settings-form" class="space-y-6">
             <div class="flex items-center justify-between gap-3">
               <div>
                 <h1 class="text-2xl font-bold text-navy">Website &amp; Company Settings</h1>
-                <p class="text-xs text-slate-500">Updates saved here sync directly to your public website.</p>
+                <p class="text-xs text-slate-500">Upload your brand logo &amp; cover picture directly and manage live site details.</p>
               </div>
-              <button type="submit" class="touch-btn px-6 rounded-xl bg-navy text-white text-xs font-bold">Save to Database</button>
+              <button type="submit" class="touch-btn px-6 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light transition-colors shadow-xs">
+                <i class="fa-solid fa-floppy-disk text-gold mr-1.5"></i> Save to Database
+              </button>
             </div>
 
-            <div class="bg-white p-6 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs shadow-xs">
+            <!-- Brand Logo & Homepage Hero Cover Picture Direct Uploaders -->
+            <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+              <div class="flex items-center gap-2 pb-2 border-b border-slate-100">
+                <i class="fa-solid fa-images text-gold-dark"></i>
+                <h2 class="font-bold text-sm text-navy">Brand Logo &amp; Homepage Cover Picture</h2>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-2">Company Logo</label>
+                  <input id="settings-logo-url" name="logo_url" type="hidden" value="${esc(s.logo_url || "")}" />
+                  <div id="settings-logo-dropzone"></div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-2">Homepage Hero Cover Picture</label>
+                  <input id="settings-hero-url" name="hero_image_url" type="hidden" value="${esc(s.hero_image_url || "")}" />
+                  <div id="settings-hero-dropzone"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Company & Content Details -->
+            <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs shadow-xs">
               <div><label class="block font-bold mb-1">Company Name</label><input name="company_name" value="${esc(s.company_name || "")}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
               <div><label class="block font-bold mb-1">Phone Number</label><input name="phone" value="${esc(s.phone || "")}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
               <div><label class="block font-bold mb-1">WhatsApp Number (digits only)</label><input name="whatsapp" value="${esc(s.whatsapp || "")}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
               <div><label class="block font-bold mb-1">Email Address</label><input name="email" value="${esc(s.email || "")}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
               <div><label class="block font-bold mb-1">Business Hours</label><input name="business_hours" value="${esc(s.business_hours || "")}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
-              <div><label class="block font-bold mb-1">Google Maps URL</label><input name="google_maps_url" value="${esc(s.google_maps_url || "")}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
+              <div><label class="block font-bold mb-1">Google Maps URL</label><input name="maps_url" value="${esc(mapsVal)}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
               <div class="sm:col-span-2"><label class="block font-bold mb-1">Office Address</label><input name="address" value="${esc(s.address || "")}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
               <div class="sm:col-span-2"><label class="block font-bold mb-1">Hero Headline</label><input name="hero_headline" value="${esc(s.hero_headline || "")}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
               <div class="sm:col-span-2"><label class="block font-bold mb-1">Hero Subtext</label><textarea name="hero_subtext" rows="2" class="w-full p-3 rounded-xl border border-slate-300">${esc(s.hero_subtext || "")}</textarea></div>
@@ -1779,13 +2140,54 @@ for all using (true) with check (true);`;
           </form>
         `;
 
+        mountUploadDropzone(
+          document.getElementById("settings-logo-dropzone"),
+          document.getElementById("settings-logo-url"),
+          {
+            label: "Upload Company Logo",
+            hint: "Drag & drop or tap to choose logo (PNG, SVG, JPG • Max 5MB)",
+            folder: "branding",
+            aspectClass: "h-44",
+            isLogo: true,
+          }
+        );
+
+        mountUploadDropzone(
+          document.getElementById("settings-hero-dropzone"),
+          document.getElementById("settings-hero-url"),
+          {
+            label: "Upload Homepage Cover Picture",
+            hint: "Drag & drop or tap to choose banner image (JPG, PNG, WebP • Max 5MB)",
+            folder: "banners",
+            aspectClass: "h-44",
+            isLogo: false,
+          }
+        );
+
         document.getElementById("settings-form").addEventListener("submit", async (e) => {
           e.preventDefault();
           const fd = Object.fromEntries(new FormData(e.target).entries());
-          const { error } = await sb.from("site_settings").upsert({ id: 1, ...fd, updated_at: new Date().toISOString() });
-          if (error) { showToast(`Settings save failed: ${error.message}`, true); return; }
-          await logAudit("Updated Website & Company Settings");
-          showToast("Company settings saved to Supabase!");
+          const rowId = dbState.settings.id ?? "main";
+          let res = await sb.from("site_settings").upsert({
+            id: rowId,
+            ...fd,
+            updated_at: new Date().toISOString(),
+          });
+
+          // Fallback if schema uses `google_maps_url` instead of `maps_url`
+          if (res.error && String(res.error.message || "").includes("maps_url")) {
+            const { maps_url, ...rest } = fd;
+            res = await sb.from("site_settings").upsert({
+              id: rowId,
+              ...rest,
+              google_maps_url: maps_url,
+              updated_at: new Date().toISOString(),
+            });
+          }
+
+          if (res.error) { showToast(`Settings save failed: ${res.error.message}`, true); return; }
+          await logAudit("Updated Website, Logo & Cover Picture Settings");
+          showToast("Company settings, logo & cover picture saved!");
           await syncAllData();
         });
       }
