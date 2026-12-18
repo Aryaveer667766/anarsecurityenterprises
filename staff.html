@@ -48,6 +48,7 @@
       animation: spin 0.7s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+
     .modal-backdrop {
       opacity: 0;
       pointer-events: none;
@@ -66,6 +67,29 @@
       opacity: 1;
       transform: translateY(0) scale(1);
     }
+
+    /* Animated Direct Upload Dropzone */
+    .upload-dropzone {
+      transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), border-color 220ms ease, background-color 220ms ease;
+    }
+    .upload-dropzone:hover {
+      transform: translateY(-2px);
+      border-color: #C8A24A;
+    }
+    .upload-dropzone.is-dragover {
+      border-color: #0B1F3A;
+      border-style: solid;
+      background-color: rgba(200, 162, 74, 0.10);
+    }
+    @keyframes shimmerMove {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .upload-progress-shimmer {
+      background: linear-gradient(90deg, #0B1F3A 0%, #C8A24A 50%, #0B1F3A 100%);
+      background-size: 200% 100%;
+      animation: shimmerMove 1.15s linear infinite;
+    }
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; }
@@ -75,7 +99,19 @@
 <body class="bg-surface text-ink font-sans antialiased selection:bg-gold/30">
 
   <!-- Toast Notification Stack -->
-  <div id="toast-container" class="no-print fixed top-4 right-4 z-[130] flex flex-col gap-2 pointer-events-none max-w-sm w-[calc(100vw-2rem)]"></div>
+  <div id="toast-container" class="no-print fixed top-4 right-4 z-[140] flex flex-col gap-2 pointer-events-none max-w-sm w-[calc(100vw-2rem)]"></div>
+
+  <!-- Custom Confirmation Modal (No browser confirm/alert) -->
+  <div id="confirm-modal" class="no-print modal-backdrop fixed inset-0 z-[130] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="modal-card bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <h3 id="confirm-title" class="font-display text-lg font-bold text-navy mb-2">Confirm Action</h3>
+      <p id="confirm-msg" class="text-sm text-slate-600 mb-6 leading-relaxed"></p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel-btn" type="button" class="touch-btn px-4 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50">Cancel</button>
+        <button id="confirm-ok-btn" type="button" class="touch-btn px-5 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700">Confirm</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Reusable Animated Modal -->
   <div id="app-modal" class="no-print modal-backdrop fixed inset-0 z-[110] bg-slate-900/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto" role="dialog" aria-modal="true">
@@ -124,7 +160,7 @@
 
       <div id="login-alert" class="hidden mb-4 p-3.5 rounded-xl text-xs font-medium"></div>
 
-      <!-- Mode A: Work Email + Staff Code or Registered Phone (Works immediately with admin.html) -->
+      <!-- Mode A: Work Email + Staff Code or Registered Phone -->
       <form id="staff-code-form" class="space-y-4">
         <div>
           <label for="code-email" class="block text-xs font-semibold text-slate-700 mb-1.5">Registered Work Email</label>
@@ -168,7 +204,7 @@
       </form>
 
       <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-        <span>Role-based restricted access</span>
+        <span>Permission-controlled workspace</span>
         <a href="index.html" class="font-semibold text-navy hover:text-gold-dark">Public Website &rarr;</a>
       </div>
     </div>
@@ -239,24 +275,23 @@
             <i data-lucide="shield-check" class="w-5 h-5"></i>
           </div>
           <div class="min-w-0">
-            <div id="header-page-title" class="font-display font-bold text-sm sm:text-base text-navy truncate">Overview</div>
+            <div id="header-page-title" class="font-display font-bold text-sm sm:text-base text-navy truncate">Dashboard</div>
             <div id="header-staff-sub" class="text-[11px] text-slate-500 truncate lg:hidden"></div>
           </div>
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
-          <button id="quick-templates-btn" type="button" class="touch-btn px-3 rounded-xl bg-gold/15 border border-gold/40 text-navy hover:bg-gold/25 inline-flex items-center gap-1.5 text-xs font-bold">
-            <i data-lucide="message-square-text" class="w-4 h-4 text-gold-dark"></i>
-            <span class="hidden sm:inline">Quick Scripts</span>
-          </button>
-          <button id="refresh-btn" type="button" class="touch-btn px-3 rounded-xl border border-slate-200 text-navy hover:bg-surface inline-flex items-center gap-1.5 text-xs font-semibold">
+          <button id="refresh-btn" type="button" class="touch-btn px-3.5 rounded-xl border border-slate-200 text-navy hover:bg-surface inline-flex items-center gap-1.5 text-xs font-semibold">
             <i id="refresh-icon" data-lucide="refresh-cw" class="w-4 h-4"></i>
             <span class="hidden sm:inline">Sync</span>
+          </button>
+          <button id="mobile-logout-btn" type="button" aria-label="Sign Out" class="lg:hidden touch-btn px-3 rounded-xl border border-red-200 text-red-600 hover:bg-red-50">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
           </button>
         </div>
       </header>
 
-      <!-- Non-technical Warning Banner -->
+      <!-- Warning Banner -->
       <div id="global-error-banner" class="no-print hidden mx-4 sm:mx-6 mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start justify-between gap-3">
         <div class="flex items-start gap-2">
           <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
@@ -269,28 +304,23 @@
       <main id="main-content" class="p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto flex-1"></main>
     </div>
 
-    <!-- Mobile Bottom Navigation Bar (5 Tabs) -->
-    <nav class="no-print lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 px-1 py-1.5 flex items-center justify-around shadow-lg">
-      <button type="button" data-tab="overview" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold text-navy">
-        <i data-lucide="layout-dashboard" class="w-5 h-5"></i><span>Home</span>
-      </button>
-      <button type="button" data-tab="leads" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold text-slate-500">
-        <i data-lucide="clipboard-list" class="w-5 h-5"></i><span>Leads</span>
-      </button>
-      <button type="button" data-tab="jobs" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold text-slate-500">
-        <i data-lucide="briefcase" class="w-5 h-5"></i><span>Jobs</span>
-      </button>
-      <button type="button" data-tab="tasks" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold text-slate-500">
-        <i data-lucide="check-square" class="w-5 h-5"></i><span>Tasks</span>
-      </button>
-      <button type="button" data-tab="profile" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold text-slate-500">
-        <i data-lucide="user" class="w-5 h-5"></i><span>Profile</span>
-      </button>
-    </nav>
+    <!-- Dynamic Mobile Bottom Navigation Bar -->
+    <nav id="mobile-bottom-nav" class="no-print lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 px-1 py-1.5 flex items-center justify-around shadow-lg"></nav>
+
+    <!-- Mobile "More" Drawer (for Articles, Services, Profile) -->
+    <div id="mobile-more-drawer" class="no-print hidden lg:hidden fixed inset-0 z-50 bg-slate-900/55 flex items-end">
+      <div class="bg-white w-full rounded-t-2xl p-5 space-y-2 shadow-2xl max-h-[80vh] overflow-y-auto">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">More Workspace Tools</span>
+          <button id="mobile-more-close" type="button" class="p-1.5 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div id="mobile-drawer-links" class="space-y-2"></div>
+      </div>
+    </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- LIVE SUPABASE STAFF PORTAL LOGIC (ZERO DEMO DATA)                     -->
+  <!-- LIVE PERMISSION-DRIVEN STAFF PORTAL LOGIC (ZERO DEMO DATA)            -->
   <!-- ===================================================================== -->
   <script>
     (function () {
@@ -319,55 +349,26 @@
         'New Application', 'Under Review', 'Contacted', 'Interview Scheduled',
         'Shortlisted', 'Selected', 'Rejected', 'On Hold'
       ];
-      const TABS = [
-        { id: 'overview', label: 'My Dashboard', icon: 'layout-dashboard' },
-        { id: 'leads', label: 'My Leads', icon: 'clipboard-list' },
-        { id: 'jobs', label: 'My Applications', icon: 'briefcase' },
-        { id: 'tasks', label: 'Follow-Up Tasks', icon: 'check-square' },
-        { id: 'templates', label: 'Quick Scripts', icon: 'message-square-text' },
-        { id: 'profile', label: 'My Profile', icon: 'user' },
+      const SERVICE_CATEGORIES = [
+        'Security Services', 'Housekeeping Services', 'Domestic Staffing', 'Other Services'
       ];
-
-      // Ready-to-use Bilingual Staff Communication Scripts
-      const QUICK_SCRIPTS = [
-        {
-          id: 'lead_first_hi',
-          tag: 'Customer Inquiry • हिंदी',
-          title: 'पहला संपर्क (First Call / WhatsApp)',
-          body: 'नमस्ते {{NAME}} जी,\nमैं {{STAFF}} बोल रहा/रही हूँ ANAR Security Enterprises से। हमें {{SERVICE}} के लिए आपकी पूछताछ ({{ID}}) प्राप्त हुई है। कृपया बताएं कि आपसे विस्तार से बात करने का सही समय क्या रहेगा?',
-        },
-        {
-          id: 'lead_first_en',
-          tag: 'Customer Inquiry • English',
-          title: 'First Response to Service Enquiry',
-          body: 'Hello {{NAME}},\nThis is {{STAFF}} from ANAR Security Enterprises regarding your enquiry ({{ID}}) for {{SERVICE}}. Could you please share a convenient time for a quick call to discuss your requirements and quotation?',
-        },
-        {
-          id: 'lead_quote_hi',
-          tag: 'Quotation • हिंदी',
-          title: 'कोटेशन फॉलो-अप (Quotation Follow-up)',
-          body: 'नमस्ते {{NAME}} जी,\nANAR Security Enterprises की ओर से भेजे गए कोटेशन के संबंध में संपर्क कर रहा/रही हूँ। यदि आपको स्टाफ तैनाती या दरों के बारे में कोई जानकारी चाहिए, तो कृपया बताएं।',
-        },
-        {
-          id: 'app_interview_hi',
-          tag: 'Recruitment • हिंदी',
-          title: 'इंटरव्यू निमंत्रण (Interview Invitation)',
-          body: 'नमस्ते {{NAME}} जी,\nANAR Security Enterprises में {{POSITION}} पद के लिए आपका आवेदन ({{ID}}) शॉर्टलिस्ट किया गया है। कृपया इंटरव्यू के लिए अपने मूल दस्तावेजों के साथ हमारे कार्यालय में संपर्क करें।',
-        },
-        {
-          id: 'app_interview_en',
-          tag: 'Recruitment • English',
-          title: 'Candidate Interview Call',
-          body: 'Hello {{NAME}},\nYour application ({{ID}}) for the position of {{POSITION}} at ANAR Security Enterprises has been shortlisted. Please reply to confirm your availability for a brief interview.',
-        },
+      const PERMISSION_META = [
+        { key: 'view_all_leads', label: 'View All Leads', desc: 'Access all customer inquiries across the company' },
+        { key: 'manage_leads', label: 'Update Leads & Notes', desc: 'Change lead status, follow-up date & add notes' },
+        { key: 'view_all_applications', label: 'View All Applications', desc: 'Access all incoming job applications' },
+        { key: 'manage_applications', label: 'Manage Candidates & Docs', desc: 'Update status, schedule interviews & view documents' },
+        { key: 'manage_tasks', label: 'Manage Follow-Up Tasks', desc: 'Create and complete follow-up reminders' },
+        { key: 'manage_articles', label: 'Publish Articles & Hindi', desc: 'Write, translate & publish website articles' },
+        { key: 'manage_services', label: 'Manage Website Services', desc: 'Add, edit or hide website service cards' },
+        { key: 'export_data', label: 'Export CSV Reports', desc: 'Download leads & candidate records as CSV' },
       ];
 
       // ---------------------------------------------------------------------
-      // 2. LIVE APPLICATION STATE (Strictly Empty Until Fetched from DB)
+      // 2. LIVE APPLICATION STATE (ZERO DEMO DATA)
       // ---------------------------------------------------------------------
-      let authMode = 'code'; // 'code' | 'auth'
       let authUser = null;
       let staffRecord = null;
+      let perms = {};
       let companyName = 'ANAR Security Enterprises';
       let companyLogoUrl = '';
       let activeTab = 'overview';
@@ -376,14 +377,51 @@
       let leads = [];
       let applications = [];
       let tasks = [];
+      let articles = [];
+      let services = [];
       let activityLogs = [];
 
-      let leadFilter = { q: '', status: 'All' };
-      let appFilter = { q: '', status: 'All', position: 'All' };
-      let taskFilter = 'pending'; // 'pending' | 'overdue' | 'completed'
+      let leadFilter = { q: '', status: 'All', scope: 'all' };
+      let appFilter = { q: '', status: 'All', position: 'All', scope: 'all' };
+      let taskFilter = 'pending';
+      let editingArticle = null;
 
       // ---------------------------------------------------------------------
-      // 3. UTILITIES
+      // 3. PERMISSIONS HELPER
+      // ---------------------------------------------------------------------
+      function parsePermissions(raw) {
+        if (!raw) return {};
+        if (typeof raw === 'string') {
+          try { return JSON.parse(raw) || {}; } catch { return {}; }
+        }
+        return typeof raw === 'object' ? raw : {};
+      }
+
+      function can(key) {
+        return Boolean(perms[key]);
+      }
+
+      function getAllowedTabs() {
+        const list = [
+          { id: 'overview', label: 'Dashboard', icon: 'layout-dashboard' },
+          { id: 'leads', label: can('view_all_leads') ? 'All Leads' : 'My Leads', icon: 'clipboard-list' },
+          { id: 'jobs', label: can('view_all_applications') ? 'All Jobs' : 'My Jobs', icon: 'briefcase' },
+        ];
+        if (can('manage_tasks') || tasks.length > 0) {
+          list.push({ id: 'tasks', label: 'Tasks', icon: 'check-square' });
+        }
+        if (can('manage_articles')) {
+          list.push({ id: 'articles', label: 'Articles', icon: 'newspaper' });
+        }
+        if (can('manage_services')) {
+          list.push({ id: 'services', label: 'Services', icon: 'shield' });
+        }
+        list.push({ id: 'profile', label: 'Profile', icon: 'user' });
+        return list;
+      }
+
+      // ---------------------------------------------------------------------
+      // 4. UTILITIES, TRANSLATION & DIRECT UPLOAD
       // ---------------------------------------------------------------------
       function esc(v) {
         return String(v ?? '')
@@ -404,22 +442,6 @@
         el.textContent = msg;
         box.appendChild(el);
         setTimeout(() => el.remove(), 4200);
-      }
-
-      function copyToClipboard(text, label = 'Copied to clipboard!') {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand('copy');
-          showToast(label);
-        } catch {
-          showToast('Unable to copy automatically.', true);
-        }
-        document.body.removeChild(ta);
       }
 
       function showBannerError(msg) {
@@ -452,6 +474,17 @@
         document.body.style.overflow = '';
       }
 
+      let confirmCb = null;
+      function askConfirm(title, message, onConfirm) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-msg').textContent = message;
+        confirmCb = onConfirm;
+        document.getElementById('confirm-modal').classList.add('is-open');
+      }
+      function closeConfirm() {
+        document.getElementById('confirm-modal').classList.remove('is-open');
+      }
+
       function formatDate(d) {
         if (!d) return '—';
         const p = new Date(d);
@@ -470,9 +503,9 @@
         if (!dateStr) return false;
         const target = new Date(dateStr);
         if (isNaN(target.getTime())) return false;
-        const endOfToday = new Date();
-        endOfToday.setHours(23, 59, 59, 999);
-        return target <= endOfToday;
+        const end = new Date();
+        end.setHours(23, 59, 59, 999);
+        return target <= end;
       }
 
       function isTaskCompleted(t) {
@@ -483,17 +516,17 @@
       function isTaskOverdue(t) {
         if (isTaskCompleted(t) || !t.due_date) return false;
         const due = new Date(t.due_date);
-        const startOfToday = new Date();
-        startOfToday.setHours(0, 0, 0, 0);
-        return due < startOfToday;
+        const start = new Date();
+        start.setHours(0, 0, 0, 0);
+        return due < start;
       }
 
       function statusBadgeClass(status) {
         const s = String(status || '').toLowerCase();
-        if (s.includes('converted') || s.includes('selected') || s.includes('completed')) return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        if (s.includes('converted') || s.includes('selected') || s.includes('completed') || s.includes('published') || s === 'active') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
         if (s.includes('new') || s.includes('pending')) return 'bg-blue-50 text-blue-700 border-blue-200';
-        if (s.includes('follow') || s.includes('interview') || s.includes('shortlisted') || s.includes('negotiation')) return 'bg-amber-50 text-amber-800 border-amber-200';
-        if (s.includes('rejected') || s.includes('not interested') || s.includes('closed')) return 'bg-slate-100 text-slate-600 border-slate-200';
+        if (s.includes('follow') || s.includes('interview') || s.includes('shortlisted') || s.includes('negotiation') || s.includes('quotation')) return 'bg-amber-50 text-amber-800 border-amber-200';
+        if (s.includes('rejected') || s.includes('not interested') || s.includes('closed') || s === 'inactive') return 'bg-slate-100 text-slate-600 border-slate-200';
         return 'bg-navy/5 text-navy border-navy/15';
       }
 
@@ -501,10 +534,7 @@
         if (!raw) return [];
         if (Array.isArray(raw)) return raw;
         if (typeof raw === 'string') {
-          try {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) return parsed;
-          } catch {}
+          try { const p = JSON.parse(raw); if (Array.isArray(p)) return p; } catch {}
           return raw.trim() ? [{ date: '', by: 'Note', text: raw.trim() }] : [];
         }
         return [];
@@ -534,17 +564,125 @@
         return [];
       }
 
-      function fillTemplate(body, ctx = {}) {
-        return body
-          .replace(/\{\{NAME\}\}/g, ctx.name || 'Sir/Madam')
-          .replace(/\{\{STAFF\}\}/g, staffRecord?.full_name || 'Operations Team')
-          .replace(/\{\{SERVICE\}\}/g, ctx.service || 'your requested service')
-          .replace(/\{\{POSITION\}\}/g, ctx.position || 'the applied position')
-          .replace(/\{\{ID\}\}/g, ctx.id || '');
+      function exportCSV(filename, rows) {
+        if (!rows || !rows.length) { showToast('No records to export.', true); return; }
+        const headers = Object.keys(rows[0]);
+        const csv = [headers.join(','), ...rows.map((r) => headers.map((h) => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename; a.click();
+        URL.revokeObjectURL(url);
+        showToast(`Exported ${filename}`);
+      }
+
+      async function translateToHindi(text) {
+        if (!text || !text.trim()) return '';
+        const lines = text.split('\n');
+        const out = [];
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed) { out.push(''); continue; }
+          let translated = '';
+          try {
+            const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=hi&dt=t&q=${encodeURIComponent(trimmed)}`);
+            if (res.ok) {
+              const data = await res.json();
+              if (Array.isArray(data?.[0])) translated = data[0].map((p) => p[0] || '').join('');
+            }
+          } catch {}
+          if (!translated) {
+            const fbRes = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(trimmed)}&langpair=en|hi`);
+            if (!fbRes.ok) throw new Error('Translation service unavailable');
+            const fbData = await fbRes.json();
+            translated = fbData?.responseData?.translatedText || trimmed;
+          }
+          out.push(translated);
+        }
+        return out.join('\n');
+      }
+
+      async function uploadPublicAsset(file, folder = 'articles') {
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const filePath = `${folder}/${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}_${safeName}`;
+        let lastErr = null;
+        for (const bucket of ['public-assets', 'site-assets']) {
+          const { error } = await sb.storage.from(bucket).upload(filePath, file, { cacheControl: '3600', upsert: true });
+          if (!error) {
+            const { data } = sb.storage.from(bucket).getPublicUrl(filePath);
+            if (data?.publicUrl) return data.publicUrl;
+          } else lastErr = error;
+        }
+        throw new Error(lastErr?.message || 'Image upload failed.');
+      }
+
+      function mountImageDropzone(containerEl, hiddenInputEl, label = 'Upload Cover Picture') {
+        if (!containerEl || !hiddenInputEl) return;
+        let currentUrl = hiddenInputEl.value || '';
+
+        function render(state = 'idle', pct = 0) {
+          containerEl.innerHTML = `
+            <div class="upload-dropzone rounded-2xl border-2 border-dashed border-slate-300 bg-surface/70 p-3 text-center cursor-pointer">
+              <input type="file" accept="image/png,image/jpeg,image/webp" class="dz-input hidden" />
+              ${state === 'uploading' ? `
+                <div class="h-40 flex flex-col items-center justify-center gap-2.5 px-4">
+                  <div class="text-xs font-bold text-navy">Uploading... ${pct}%</div>
+                  <div class="w-full max-w-xs h-2 rounded-full bg-slate-200 overflow-hidden">
+                    <div class="upload-progress-shimmer h-full rounded-full" style="width:${pct}%"></div>
+                  </div>
+                </div>
+              ` : currentUrl ? `
+                <div class="relative h-40 rounded-xl overflow-hidden bg-white border border-slate-200">
+                  <img src="${esc(currentUrl)}" alt="${esc(label)}" class="w-full h-full object-cover" />
+                  <div class="absolute bottom-2 right-2 flex gap-1.5">
+                    <button type="button" class="dz-replace px-3 py-1.5 rounded-lg bg-gold text-navy text-[11px] font-bold shadow">Change</button>
+                    <button type="button" class="dz-remove px-3 py-1.5 rounded-lg bg-red-600 text-white text-[11px] font-bold shadow">Remove</button>
+                  </div>
+                </div>
+              ` : `
+                <div class="h-36 flex flex-col items-center justify-center gap-2">
+                  <div class="w-10 h-10 rounded-xl bg-navy text-gold flex items-center justify-center"><i data-lucide="image-plus" class="w-5 h-5"></i></div>
+                  <div class="text-xs font-bold text-navy">${esc(label)}</div>
+                  <div class="text-[11px] text-slate-500">Tap or drag PNG, JPG, WebP (Max 5MB)</div>
+                </div>
+              `}
+            </div>
+          `;
+          if (window.lucide) lucide.createIcons();
+          const zone = containerEl.querySelector('.upload-dropzone');
+          const input = containerEl.querySelector('.dz-input');
+          zone.addEventListener('click', (e) => { if (!e.target.closest('.dz-remove')) input.click(); });
+          containerEl.querySelector('.dz-replace')?.addEventListener('click', (e) => { e.stopPropagation(); input.click(); });
+          containerEl.querySelector('.dz-remove')?.addEventListener('click', (e) => { e.stopPropagation(); currentUrl = ''; hiddenInputEl.value = ''; render('idle'); });
+          zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('is-dragover'); });
+          zone.addEventListener('dragleave', () => zone.classList.remove('is-dragover'));
+          zone.addEventListener('drop', (e) => { e.preventDefault(); zone.classList.remove('is-dragover'); if (e.dataTransfer?.files?.[0]) handleFile(e.dataTransfer.files[0]); });
+          input.addEventListener('change', (e) => { if (e.target.files?.[0]) handleFile(e.target.files[0]); });
+        }
+
+        async function handleFile(file) {
+          if (file.size > 5 * 1024 * 1024) { showToast('Max image size is 5 MB.', true); return; }
+          let pct = 25;
+          render('uploading', pct);
+          const t = setInterval(() => { pct = Math.min(pct + 15, 88); render('uploading', pct); }, 200);
+          try {
+            const url = await uploadPublicAsset(file, 'articles');
+            clearInterval(t);
+            currentUrl = url;
+            hiddenInputEl.value = url;
+            render('idle');
+            showToast('Cover image uploaded!');
+          } catch (err) {
+            clearInterval(t);
+            showToast(err.message || 'Upload failed.', true);
+            render('idle');
+          }
+        }
+        render('idle');
       }
 
       // ---------------------------------------------------------------------
-      // 4. BRANDING & AUDIT LOGGING
+      // 5. BRANDING, AUDIT LOGGING & PERMISSION-DRIVEN DATA SYNC
       // ---------------------------------------------------------------------
       async function fetchBranding() {
         if (!sb) return;
@@ -557,8 +695,8 @@
         document.title = `Staff Portal | ${companyName}`;
         if (companyLogoUrl) {
           ['login-brand-logo', 'sidebar-brand-logo'].forEach((id) => {
-            const wrap = document.getElementById(id);
-            if (wrap) wrap.innerHTML = `<img src="${esc(companyLogoUrl)}" alt="${esc(companyName)}" class="w-full h-full object-contain p-0.5 bg-white" />`;
+            const w = document.getElementById(id);
+            if (w) w.innerHTML = `<img src="${esc(companyLogoUrl)}" alt="${esc(companyName)}" class="w-full h-full object-contain p-0.5 bg-white" />`;
           });
         }
       }
@@ -574,15 +712,10 @@
             entity_type: entityType,
             entity_id: String(entityId || ''),
           }]);
-          if (error) {
-            await sb.from('activity_logs').insert([{ actor: actorName, action }]);
-          }
+          if (error) await sb.from('activity_logs').insert([{ actor: actorName, action }]);
         } catch {}
       }
 
-      // ---------------------------------------------------------------------
-      // 5. STAFF SESSION ACTIVATION & LIVE DATA FETCHING
-      // ---------------------------------------------------------------------
       async function activateStaffSession(staff) {
         const statusStr = String(staff.status || staff.account_status || '').trim().toLowerCase();
         if (statusStr !== 'active') {
@@ -591,6 +724,8 @@
         }
 
         staffRecord = staff;
+        perms = parsePermissions(staff.permissions);
+
         const initials = String(staff.full_name || 'ST').split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
         document.getElementById('sidebar-avatar').textContent = initials;
         document.getElementById('sidebar-staff-name').textContent = staff.full_name || staff.email;
@@ -599,31 +734,18 @@
 
         showScreen('portal-shell');
         renderNavigation();
-        await fetchAllAssignedData();
+        await fetchLivePortalData();
       }
 
       function showUnauthorized(reason) {
         staffRecord = null;
-        leads = [];
-        applications = [];
-        tasks = [];
-        activityLogs = [];
+        perms = {};
+        leads = []; applications = []; tasks = []; articles = []; services = []; activityLogs = [];
         document.getElementById('unauthorized-reason').textContent = reason;
         showScreen('unauthorized-screen');
       }
 
-      async function queryAssignedTable(table, orderCol, ascending = false) {
-        const idVal = staffRecord?.id;
-        if (!idVal) return { data: [], error: null };
-
-        // Match assigned_staff_id cleanly (supports UUID or text column)
-        let res = await sb.from(table).select('*').eq('assigned_staff_id', idVal).order(orderCol, { ascending });
-        if (!res.error) return res;
-
-        return res;
-      }
-
-      async function fetchAllAssignedData(announce = false) {
+      async function fetchLivePortalData(announce = false) {
         if (!sb || !staffRecord) return;
         isLoading = true;
         hideBannerError();
@@ -632,66 +754,86 @@
 
         const warnings = [];
         try {
-          const [leadsRes, appsRes, tasksRes, logsRes] = await Promise.all([
-            queryAssignedTable('leads', 'created_at', false),
-            queryAssignedTable('job_applications', 'created_at', false),
-            queryAssignedTable('follow_up_tasks', 'due_date', true),
-            sb.from('activity_logs').select('*').order('created_at', { ascending: false }).limit(50),
+          // Always re-fetch the latest staff permissions from DB so admin changes apply immediately on Sync
+          const freshStaff = await sb.from('staff').select('*').eq('id', staffRecord.id).maybeSingle();
+          if (!freshStaff.error && freshStaff.data) {
+            if (String(freshStaff.data.status || '').toLowerCase() !== 'active') {
+              showUnauthorized('Your staff account has been deactivated by the administrator.');
+              return;
+            }
+            staffRecord = freshStaff.data;
+            perms = parsePermissions(staffRecord.permissions);
+          }
+
+          // Permission-based queries
+          const leadsPromise = can('view_all_leads')
+            ? sb.from('leads').select('*').order('created_at', { ascending: false })
+            : sb.from('leads').select('*').eq('assigned_staff_id', staffRecord.id).order('created_at', { ascending: false });
+
+          const appsPromise = can('view_all_applications')
+            ? sb.from('job_applications').select('*').order('created_at', { ascending: false })
+            : sb.from('job_applications').select('*').eq('assigned_staff_id', staffRecord.id).order('created_at', { ascending: false });
+
+          const tasksPromise = sb.from('follow_up_tasks').select('*').eq('assigned_staff_id', staffRecord.id).order('due_date', { ascending: true });
+
+          const articlesPromise = can('manage_articles')
+            ? sb.from('articles').select('*').order('published_at', { ascending: false })
+            : Promise.resolve({ data: [], error: null });
+
+          const servicesPromise = can('manage_services')
+            ? sb.from('services').select('*').order('sort_order', { ascending: true })
+            : Promise.resolve({ data: [], error: null });
+
+          const logsPromise = sb.from('activity_logs').select('*').order('created_at', { ascending: false }).limit(50);
+
+          const [leadsRes, appsRes, tasksRes, articlesRes, servicesRes, logsRes] = await Promise.all([
+            leadsPromise, appsPromise, tasksPromise, articlesPromise, servicesPromise, logsPromise
           ]);
 
-          if (leadsRes.error) { warnings.push('Assigned leads could not be loaded.'); leads = []; }
-          else leads = leadsRes.data || [];
-
-          if (appsRes.error) { warnings.push('Assigned applications could not be loaded.'); applications = []; }
-          else applications = appsRes.data || [];
-
-          if (tasksRes.error) { tasks = []; }
-          else tasks = tasksRes.data || [];
+          if (leadsRes.error) { warnings.push('Leads could not be loaded.'); leads = []; } else leads = leadsRes.data || [];
+          if (appsRes.error) { warnings.push('Applications could not be loaded.'); applications = []; } else applications = appsRes.data || [];
+          tasks = tasksRes.error ? [] : (tasksRes.data || []);
+          articles = articlesRes.error ? [] : (articlesRes.data || []);
+          services = servicesRes.error ? [] : (servicesRes.data || []);
 
           if (!logsRes.error && Array.isArray(logsRes.data)) {
             const myName = String(staffRecord.full_name || '').toLowerCase();
-            const myIds = new Set([
-              ...leads.map((l) => String(l.inquiry_id || l.id)),
-              ...applications.map((a) => String(a.application_id || a.id)),
-            ]);
-            activityLogs = logsRes.data.filter((log) => {
-              const actor = String(log.actor_name || log.actor || '').toLowerCase();
-              const action = String(log.action || '');
-              if (myName && actor.includes(myName)) return true;
-              for (const id of myIds) {
-                if (id && action.includes(id)) return true;
-              }
-              return false;
-            });
+            activityLogs = logsRes.data.filter((log) => String(log.actor_name || log.actor || '').toLowerCase().includes(myName));
           } else {
             activityLogs = [];
           }
 
           if (warnings.length) showBannerError(warnings.join(' '));
-          else if (announce) showToast('Synced live records from database.');
+          else if (announce) showToast('Synced live records & permissions!');
         } catch (err) {
           console.error('Staff sync error:', err);
           showBannerError('Unable to sync records from database. Tap Sync to retry.');
         } finally {
           isLoading = false;
           document.getElementById('refresh-icon')?.classList.remove('animate-spin');
+          const allowed = getAllowedTabs().map((t) => t.id);
+          if (!allowed.includes(activeTab)) activeTab = 'overview';
           renderNavigation();
           renderActiveTab();
         }
       }
 
       // ---------------------------------------------------------------------
-      // 6. NAVIGATION & ROUTING
+      // 6. DYNAMIC NAVIGATION (DESKTOP SIDEBAR + MOBILE BOTTOM BAR & DRAWER)
       // ---------------------------------------------------------------------
       function renderNavigation() {
+        const tabs = getAllowedTabs();
+        const badgeFor = (id) =>
+          id === 'leads' ? leads.filter((l) => l.status === 'New').length :
+          id === 'jobs' ? applications.filter((a) => a.status === 'New Application').length :
+          id === 'tasks' ? tasks.filter((x) => !isTaskCompleted(x)).length : 0;
+
+        // Desktop Sidebar
         const nav = document.getElementById('desktop-nav');
         if (nav) {
-          nav.innerHTML = TABS.map((t) => {
+          nav.innerHTML = tabs.map((t) => {
             const active = activeTab === t.id;
-            const badge =
-              t.id === 'leads' ? leads.filter((l) => l.status === 'New').length :
-              t.id === 'jobs' ? applications.filter((a) => a.status === 'New Application').length :
-              t.id === 'tasks' ? tasks.filter((x) => !isTaskCompleted(x)).length : 0;
+            const badge = badgeFor(t.id);
             return `
               <button type="button" data-tab="${t.id}" class="desktop-nav-btn touch-btn w-full flex items-center justify-between px-3.5 rounded-xl text-sm font-medium transition-colors ${
                 active ? 'bg-gold text-navy font-bold' : 'text-slate-300 hover:bg-white/10'
@@ -701,26 +843,64 @@
               </button>
             `;
           }).join('');
+          nav.querySelectorAll('.desktop-nav-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.getAttribute('data-tab'))));
+        }
 
-          nav.querySelectorAll('.desktop-nav-btn').forEach((b) => {
-            b.addEventListener('click', () => switchTab(b.getAttribute('data-tab')));
+        // Mobile Bottom Bar (up to 4 primary + More drawer if > 5)
+        const mNav = document.getElementById('mobile-bottom-nav');
+        const mDrawer = document.getElementById('mobile-drawer-links');
+        if (mNav) {
+          if (tabs.length <= 5) {
+            mNav.innerHTML = tabs.map((t) => {
+              const active = activeTab === t.id;
+              return `
+                <button type="button" data-tab="${t.id}" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-semibold ${active ? 'text-navy bg-navy/5' : 'text-slate-500'}">
+                  <i data-lucide="${t.icon}" class="w-5 h-5"></i><span>${t.label}</span>
+                </button>
+              `;
+            }).join('');
+          } else {
+            const primary = tabs.slice(0, 4);
+            const extra = tabs.slice(4);
+            mNav.innerHTML = `
+              ${primary.map((t) => {
+                const active = activeTab === t.id;
+                return `
+                  <button type="button" data-tab="${t.id}" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-semibold ${active ? 'text-navy bg-navy/5' : 'text-slate-500'}">
+                    <i data-lucide="${t.icon}" class="w-5 h-5"></i><span>${t.label}</span>
+                  </button>
+                `;
+              }).join('')}
+              <button type="button" id="open-more-drawer-btn" class="flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-semibold ${extra.some((e) => e.id === activeTab) ? 'text-navy bg-navy/5' : 'text-slate-500'}">
+                <i data-lucide="menu" class="w-5 h-5"></i><span>More</span>
+              </button>
+            `;
+            if (mDrawer) {
+              mDrawer.innerHTML = extra.map((t) => `
+                <button type="button" data-tab="${t.id}" class="mobile-nav-btn touch-btn w-full flex items-center gap-3 px-4 rounded-xl bg-surface text-sm font-semibold text-navy">
+                  <i data-lucide="${t.icon}" class="w-5 h-5 text-gold-dark"></i> ${t.label}
+                </button>
+              `).join('');
+            }
+            document.getElementById('open-more-drawer-btn')?.addEventListener('click', () => document.getElementById('mobile-more-drawer')?.classList.remove('hidden'));
+          }
+
+          document.querySelectorAll('.mobile-nav-btn').forEach((b) => {
+            b.addEventListener('click', () => {
+              document.getElementById('mobile-more-drawer')?.classList.add('hidden');
+              switchTab(b.getAttribute('data-tab'));
+            });
           });
         }
 
-        document.querySelectorAll('.mobile-nav-btn').forEach((b) => {
-          const isAct = b.getAttribute('data-tab') === activeTab;
-          b.className = `mobile-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold ${
-            isAct ? 'text-navy bg-navy/5' : 'text-slate-500'
-          }`;
-        });
-
-        const cur = TABS.find((t) => t.id === activeTab);
+        const cur = tabs.find((t) => t.id === activeTab);
         if (cur) document.getElementById('header-page-title').textContent = cur.label;
         if (window.lucide) lucide.createIcons();
       }
 
       function switchTab(tabId) {
         activeTab = tabId;
+        editingArticle = null;
         renderNavigation();
         renderActiveTab();
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -729,69 +909,66 @@
       function renderActiveTab() {
         const el = document.getElementById('main-content');
         if (!el) return;
-
         if (isLoading) {
-          el.innerHTML = `
-            <div class="py-20 flex flex-col items-center justify-center text-slate-500">
-              <div class="spinner mb-3"></div>
-              <p class="text-xs font-medium">Loading your live assignments...</p>
-            </div>
-          `;
+          el.innerHTML = `<div class="py-20 flex flex-col items-center justify-center text-slate-500"><div class="spinner mb-3"></div><p class="text-xs font-medium">Loading live data from database...</p></div>`;
           return;
         }
-
         if (activeTab === 'overview') renderOverview(el);
         else if (activeTab === 'leads') renderLeadsTab(el);
         else if (activeTab === 'jobs') renderJobsTab(el);
         else if (activeTab === 'tasks') renderTasksTab(el);
-        else if (activeTab === 'templates') renderTemplatesTab(el);
+        else if (activeTab === 'articles') renderArticlesTab(el);
+        else if (activeTab === 'services') renderServicesTab(el);
         else if (activeTab === 'profile') renderProfileTab(el);
-
         if (window.lucide) lucide.createIcons();
       }
 
       // ---------------------------------------------------------------------
-      // MODULE 1: MY DASHBOARD (OVERVIEW + TODAY'S PRIORITY QUEUE)
+      // MODULE 1: DASHBOARD OVERVIEW
       // ---------------------------------------------------------------------
       function renderOverview(el) {
         const pendingLeads = leads.filter((l) => ['New', 'Contacted', 'Follow-up Required'].includes(l.status)).length;
         const convertedLeads = leads.filter((l) => l.status === 'Converted').length;
         const pendingTasks = tasks.filter((t) => !isTaskCompleted(t));
-        const completedTasks = tasks.filter((t) => isTaskCompleted(t)).length;
-
-        // Build Today's Priority Action Queue from Lead Follow-ups + Scheduled Interviews + Pending Tasks
         const leadFollowUps = leads.filter((l) => l.follow_up_date && !['Converted', 'Closed', 'Not Interested'].includes(l.status) && isTodayOrPast(l.follow_up_date));
         const upcomingInterviews = applications.filter((a) => a.interview_date && !['Selected', 'Rejected'].includes(a.status));
 
         const kpis = [
-          { label: 'Assigned Leads', val: leads.length, cls: 'bg-navy text-white', tab: 'leads' },
-          { label: 'Active / Pending', val: pendingLeads, cls: 'bg-white text-navy', tab: 'leads' },
+          { label: can('view_all_leads') ? 'All Leads' : 'My Leads', val: leads.length, cls: 'bg-navy text-white', tab: 'leads' },
+          { label: 'Active / Pending', val: pendingLeads, cls: 'bg-white text-blue-700', tab: 'leads' },
           { label: 'Converted Leads', val: convertedLeads, cls: 'bg-white text-emerald-700', tab: 'leads' },
-          { label: 'Assigned Candidates', val: applications.length, cls: 'bg-white text-navy', tab: 'jobs' },
+          { label: can('view_all_applications') ? 'All Candidates' : 'My Candidates', val: applications.length, cls: 'bg-white text-navy', tab: 'jobs' },
           { label: 'Pending Tasks', val: pendingTasks.length, cls: 'bg-white text-amber-700', tab: 'tasks' },
-          { label: 'Completed Tasks', val: completedTasks, cls: 'bg-white text-emerald-700', tab: 'tasks' },
         ];
+        if (can('manage_articles')) kpis.push({ label: 'Articles', val: articles.length, cls: 'bg-white text-navy', tab: 'articles' });
 
         const todayLabel = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' });
+        const enabledBadges = PERMISSION_META.filter((m) => can(m.key));
 
         el.innerHTML = `
           <div class="space-y-6">
-            <!-- Greeting Header -->
-            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <div class="text-[11px] font-bold uppercase tracking-wider text-gold-dark">${esc(todayLabel)}</div>
-                <h1 class="font-display text-xl sm:text-2xl font-extrabold text-navy mt-0.5">Welcome, ${esc(staffRecord.full_name || 'Team Member')}</h1>
-                <p class="text-xs text-slate-500 mt-0.5">${esc(staffRecord.designation || 'Staff')} ${staffRecord.department ? `• ${esc(staffRecord.department)}` : ''}</p>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-gold-dark">${esc(todayLabel)}</div>
+                  <h1 class="font-display text-xl sm:text-2xl font-extrabold text-navy mt-0.5">Welcome, ${esc(staffRecord.full_name || 'Team Member')}</h1>
+                  <p class="text-xs text-slate-500 mt-0.5">${esc(staffRecord.designation || 'Staff')} ${staffRecord.department ? `• ${esc(staffRecord.department)}` : ''}</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  ${can('manage_tasks') ? `<button type="button" id="ov-add-task-btn" class="touch-btn px-4 rounded-xl bg-navy text-white text-xs font-bold inline-flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4 text-gold"></i> New Task</button>` : ''}
+                  ${can('manage_articles') ? `<button type="button" id="ov-write-art-btn" class="touch-btn px-4 rounded-xl bg-gold text-navy text-xs font-bold inline-flex items-center gap-1.5"><i data-lucide="newspaper" class="w-4 h-4"></i> Write Article</button>` : ''}
+                </div>
               </div>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" id="ov-add-task-btn" class="touch-btn px-4 rounded-xl bg-navy text-white text-xs font-bold inline-flex items-center gap-1.5 hover:bg-navy-light">
-                  <i data-lucide="plus" class="w-4 h-4 text-gold"></i> New Follow-up Task
-                </button>
+              <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">
+                ${enabledBadges.length === 0
+                  ? `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-semibold">Assigned Records Only</span>`
+                  : enabledBadges.map((b) => `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold">${esc(b.label)}</span>`).join('')
+                }
               </div>
             </div>
 
-            <!-- 6 Live KPI Cards -->
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <!-- Live KPI Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-${Math.min(kpis.length, 6)} gap-3">
               ${kpis.map((k) => `
                 <button type="button" data-go-tab="${k.tab}" class="kpi-go-btn text-left p-4 rounded-2xl border border-slate-200 shadow-xs hover:border-gold transition-colors ${k.cls}">
                   <div class="text-[11px] font-semibold opacity-75">${k.label}</div>
@@ -800,17 +977,12 @@
               `).join('')}
             </div>
 
-            <!-- Priority Action Queue & Recent Updates -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <!-- Priority Queue -->
               <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
-                <div class="flex items-center justify-between">
-                  <h2 class="font-display font-bold text-sm text-navy flex items-center gap-2">
-                    <i data-lucide="bell-ring" class="w-4 h-4 text-gold-dark"></i> Priority Follow-Ups &amp; Interviews
-                  </h2>
-                  <button type="button" id="ov-view-tasks" class="text-xs font-bold text-navy hover:text-gold-dark">All Tasks &rarr;</button>
-                </div>
-
+                <h2 class="font-display font-bold text-sm text-navy flex items-center gap-2">
+                  <i data-lucide="bell-ring" class="w-4 h-4 text-gold-dark"></i> Priority Follow-Ups &amp; Interviews
+                </h2>
                 ${(leadFollowUps.length === 0 && pendingTasks.length === 0 && upcomingInterviews.length === 0) ? `
                   <div class="py-10 text-center text-xs text-slate-400">
                     <i data-lucide="check-circle-2" class="w-8 h-8 text-emerald-300 mx-auto mb-2"></i>
@@ -821,7 +993,7 @@
                     ${leadFollowUps.slice(0, 4).map((l) => `
                       <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 flex items-center justify-between gap-2">
                         <div class="min-w-0">
-                          <div class="text-[10px] font-bold uppercase text-amber-800">Lead Follow-Up • Due ${formatDate(l.follow_up_date)}</div>
+                          <div class="text-[10px] font-bold uppercase text-amber-800">Lead Follow-Up • ${formatDate(l.follow_up_date)}</div>
                           <div class="font-bold text-xs text-navy truncate">${esc(l.full_name)} (${esc(l.service_required || 'Inquiry')})</div>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
@@ -841,29 +1013,26 @@
                       </div>
                     `).join('')}
 
-                    ${pendingTasks.slice(0, 4).map((t) => {
-                      const overdue = isTaskOverdue(t);
-                      return `
-                        <div class="p-3 rounded-xl border ${overdue ? 'bg-red-50/70 border-red-200' : 'bg-surface border-slate-200'} flex items-center justify-between gap-2">
-                          <div class="min-w-0">
-                            <div class="font-bold text-xs text-navy truncate">${esc(t.title)}</div>
-                            <div class="text-[11px] ${overdue ? 'text-red-600 font-semibold' : 'text-slate-500'}">${overdue ? 'Overdue: ' : 'Due: '}${formatDateTime(t.due_date)}</div>
-                          </div>
-                          <button type="button" data-quick-done="${esc(t.id)}" class="quick-done-btn px-3 h-9 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0">Done</button>
+                    ${pendingTasks.slice(0, 4).map((t) => `
+                      <div class="p-3 rounded-xl border ${isTaskOverdue(t) ? 'bg-red-50/70 border-red-200' : 'bg-surface border-slate-200'} flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                          <div class="font-bold text-xs text-navy truncate">${esc(t.title)}</div>
+                          <div class="text-[11px] ${isTaskOverdue(t) ? 'text-red-600 font-semibold' : 'text-slate-500'}">Due: ${formatDate(t.due_date)}</div>
                         </div>
-                      `;
-                    }).join('')}
+                        ${can('manage_tasks') ? `<button type="button" data-quick-done="${esc(t.id)}" class="quick-done-btn px-3 h-9 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0">Done</button>` : ''}
+                      </div>
+                    `).join('')}
                   </div>
                 `}
               </div>
 
-              <!-- Recent Activity Feed -->
+              <!-- My Recent Updates -->
               <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs">
                 <h2 class="font-display font-bold text-sm text-navy flex items-center gap-2 mb-4">
                   <i data-lucide="activity" class="w-4 h-4 text-gold-dark"></i> My Recent Updates
                 </h2>
                 ${activityLogs.length === 0 ? `
-                  <div class="py-10 text-center text-xs text-slate-400">Your lead &amp; candidate updates will appear here.</div>
+                  <div class="py-10 text-center text-xs text-slate-400">Your updates will appear here.</div>
                 ` : `
                   <div class="space-y-2.5 max-h-80 overflow-y-auto">
                     ${activityLogs.slice(0, 10).map((log) => `
@@ -882,14 +1051,19 @@
 
         el.querySelectorAll('.kpi-go-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.getAttribute('data-go-tab'))));
         document.getElementById('ov-add-task-btn')?.addEventListener('click', openAddTaskModal);
-        document.getElementById('ov-view-tasks')?.addEventListener('click', () => switchTab('tasks'));
+        document.getElementById('ov-write-art-btn')?.addEventListener('click', () => {
+          editingArticle = { category: 'Company News', published_at: new Date().toISOString().slice(0, 10), status: 'Published', title_en: '', content_en: '', title_hi: '', content_hi: '' };
+          activeTab = 'articles';
+          renderNavigation();
+          renderActiveTab();
+        });
         el.querySelectorAll('.ov-open-lead').forEach((b) => b.addEventListener('click', () => openLeadDetailModal(b.getAttribute('data-open-lead'))));
         el.querySelectorAll('.ov-open-app').forEach((b) => b.addEventListener('click', () => openCandidateModal(b.getAttribute('data-open-app'))));
         el.querySelectorAll('.quick-done-btn').forEach((b) => b.addEventListener('click', () => toggleTaskCompletion(b.getAttribute('data-quick-done'), true, b)));
       }
 
       // ---------------------------------------------------------------------
-      // MODULE 2: MY ASSIGNED LEADS (CRM)
+      // MODULE 2: LEADS CRM (ALL LEADS OR ASSIGNED ONLY BASED ON PERMISSIONS)
       // ---------------------------------------------------------------------
       function renderLeadsTab(el) {
         const filtered = leads.filter((l) => {
@@ -897,14 +1071,26 @@
           const loc = l.location_area || l.location || '';
           const matchQ = !q || `${l.inquiry_id || ''} ${l.full_name || ''} ${l.mobile || ''} ${l.service_required || ''} ${loc} ${l.city || ''}`.toLowerCase().includes(q);
           const matchS = leadFilter.status === 'All' || l.status === leadFilter.status;
-          return matchQ && matchS;
+          const matchScope = !can('view_all_leads') || leadFilter.scope === 'all' || String(l.assigned_staff_id) === String(staffRecord.id);
+          return matchQ && matchS && matchScope;
         });
 
         el.innerHTML = `
           <div class="space-y-5">
-            <div>
-              <h1 class="font-display text-xl sm:text-2xl font-extrabold text-navy">My Assigned Leads</h1>
-              <p class="text-xs text-slate-500">Showing ${filtered.length} of ${leads.length} assigned customer inquiries.</p>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 class="font-display text-xl sm:text-2xl font-extrabold text-navy">${can('view_all_leads') ? 'Customer Leads CRM' : 'My Assigned Leads'}</h1>
+                <p class="text-xs text-slate-500">Showing ${filtered.length} of ${leads.length} ${can('view_all_leads') ? 'company' : 'assigned'} customer inquiries.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${can('view_all_leads') ? `
+                  <div class="inline-flex bg-white p-1 rounded-xl border border-slate-200 text-xs font-bold">
+                    <button type="button" id="lead-scope-all" class="px-3 py-1.5 rounded-lg ${leadFilter.scope === 'all' ? 'bg-navy text-white' : 'text-slate-600'}">All Leads</button>
+                    <button type="button" id="lead-scope-mine" class="px-3 py-1.5 rounded-lg ${leadFilter.scope === 'mine' ? 'bg-navy text-white' : 'text-slate-600'}">Assigned to Me</button>
+                  </div>
+                ` : ''}
+                ${can('export_data') ? `<button id="export-leads-csv" type="button" class="touch-btn px-4 rounded-xl bg-white border border-slate-300 text-navy text-xs font-bold inline-flex items-center gap-1.5"><i data-lucide="download" class="w-4 h-4"></i> CSV</button>` : ''}
+              </div>
             </div>
 
             <div class="flex flex-col sm:flex-row gap-3">
@@ -922,15 +1108,14 @@
             ${filtered.length === 0 ? `
               <div class="bg-white rounded-2xl p-10 border border-slate-200 text-center">
                 <i data-lucide="clipboard-list" class="w-8 h-8 text-slate-300 mx-auto mb-2"></i>
-                <p class="text-sm font-bold text-navy">No Assigned Leads Found</p>
-                <p class="text-xs text-slate-500 mt-1">${leads.length === 0 ? 'Customer inquiries assigned to you by the administrator will appear here.' : 'Try adjusting your search or status filter.'}</p>
+                <p class="text-sm font-bold text-navy">No Leads Found</p>
+                <p class="text-xs text-slate-500 mt-1">${leads.length === 0 ? 'No inquiries are currently available in your view.' : 'Try adjusting your search or filter.'}</p>
               </div>
             ` : `
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 ${filtered.map((l) => {
                   const loc = l.location_area || l.location || '';
                   const waDigits = String(l.mobile || '').replace(/\D/g, '');
-                  const waPrefill = encodeURIComponent(fillTemplate(QUICK_SCRIPTS[0].body, { name: l.full_name, service: l.service_required, id: l.inquiry_id }));
                   return `
                     <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
                       <div class="flex items-start justify-between gap-2">
@@ -951,11 +1136,11 @@
                         <a href="tel:${esc(l.mobile || '')}" class="touch-btn rounded-xl bg-navy text-white text-xs font-bold flex items-center justify-center gap-1">
                           <i data-lucide="phone" class="w-3.5 h-3.5 text-gold"></i> Call
                         </a>
-                        <a href="https://wa.me/${waDigits}?text=${waPrefill}" target="_blank" rel="noreferrer" class="touch-btn rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1">
+                        <a href="https://wa.me/${waDigits}" target="_blank" rel="noreferrer" class="touch-btn rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1">
                           <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
                         </a>
                         <button type="button" data-lead-id="${esc(l.id)}" class="open-lead-btn touch-btn rounded-xl border border-slate-300 text-navy text-xs font-bold hover:bg-surface">
-                          Manage
+                          ${can('manage_leads') ? 'Manage' : 'View'}
                         </button>
                       </div>
                     </div>
@@ -966,6 +1151,15 @@
           </div>
         `;
 
+        document.getElementById('lead-scope-all')?.addEventListener('click', () => { leadFilter.scope = 'all'; renderLeadsTab(el); });
+        document.getElementById('lead-scope-mine')?.addEventListener('click', () => { leadFilter.scope = 'mine'; renderLeadsTab(el); });
+        document.getElementById('export-leads-csv')?.addEventListener('click', () => {
+          exportCSV('ANAR_Leads.csv', filtered.map((l) => ({
+            InquiryID: l.inquiry_id, Name: l.full_name, Mobile: l.mobile, Email: l.email || '',
+            City: l.city || '', Location: l.location_area || l.location || '', Service: l.service_required || '',
+            Personnel: l.personnel_count || 1, Status: l.status, FollowUp: l.follow_up_date || '',
+          })));
+        });
         document.getElementById('lead-search-input')?.addEventListener('input', (e) => { leadFilter.q = e.target.value; renderLeadsTab(el); });
         document.getElementById('lead-status-select')?.addEventListener('change', (e) => { leadFilter.status = e.target.value; renderLeadsTab(el); });
         el.querySelectorAll('.open-lead-btn').forEach((b) => b.addEventListener('click', () => openLeadDetailModal(b.getAttribute('data-lead-id'))));
@@ -981,29 +1175,20 @@
         const waDigits = String(l.mobile || '').replace(/\D/g, '');
         const dynObj = l.dynamic_details || l.extra_details || {};
         const dynEntries = typeof dynObj === 'object' && dynObj ? Object.entries(dynObj).filter(([, v]) => Boolean(v)) : [];
+        const canEdit = can('manage_leads');
 
         openModal(`Lead ${l.inquiry_id || l.id}`, `
           <div class="space-y-5">
-            <!-- One-Tap Contact Row -->
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
               <a href="tel:${esc(l.mobile || '')}" class="touch-btn rounded-xl bg-navy text-white text-xs font-bold flex items-center justify-center gap-1.5">
                 <i data-lucide="phone" class="w-4 h-4 text-gold"></i> Call Now
               </a>
-              <a href="https://wa.me/${waDigits}?text=${encodeURIComponent(fillTemplate(QUICK_SCRIPTS[0].body, { name: l.full_name, service: l.service_required, id: l.inquiry_id }))}" target="_blank" rel="noreferrer" class="touch-btn rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5">
-                <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp (HI)
+              <a href="https://wa.me/${waDigits}" target="_blank" rel="noreferrer" class="touch-btn rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp
               </a>
-              ${l.email ? `
-                <a href="mailto:${esc(l.email)}" class="touch-btn col-span-2 sm:col-span-1 rounded-xl border border-slate-300 text-navy text-xs font-bold flex items-center justify-center gap-1.5">
-                  <i data-lucide="mail" class="w-4 h-4"></i> Email
-                </a>
-              ` : `
-                <a href="https://wa.me/${waDigits}?text=${encodeURIComponent(fillTemplate(QUICK_SCRIPTS[1].body, { name: l.full_name, service: l.service_required, id: l.inquiry_id }))}" target="_blank" rel="noreferrer" class="touch-btn col-span-2 sm:col-span-1 rounded-xl border border-emerald-300 text-emerald-700 text-xs font-bold flex items-center justify-center gap-1.5">
-                  <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp (EN)
-                </a>
-              `}
+              ${l.email ? `<a href="mailto:${esc(l.email)}" class="touch-btn col-span-2 sm:col-span-1 rounded-xl border border-slate-300 text-navy text-xs font-bold flex items-center justify-center gap-1.5"><i data-lucide="mail" class="w-4 h-4"></i> Email</a>` : ''}
             </div>
 
-            <!-- Customer & Service Details -->
             <div class="grid grid-cols-2 gap-3 text-xs bg-surface p-4 rounded-xl border border-slate-200">
               <div><span class="text-slate-400">Customer:</span><strong class="block text-navy text-sm">${esc(l.full_name)}</strong></div>
               <div><span class="text-slate-400">Mobile:</span><strong class="block text-navy">${esc(l.mobile)}</strong></div>
@@ -1015,36 +1200,40 @@
               ${dynEntries.map(([k, v]) => `<div><span class="text-slate-400 capitalize">${esc(k.replace(/^(cond_|custom_)/, '').replace(/_/g, ' '))}:</span><strong class="block text-navy">${esc(v)}</strong></div>`).join('')}
             </div>
 
-            <!-- Status & Follow-up Update -->
-            <div class="p-4 rounded-xl border border-slate-200 space-y-3">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Lead Status</label>
-                  <select id="md-lead-status" class="touch-btn w-full px-3 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
-                    ${LEAD_STATUSES.map((s) => `<option value="${s}" ${l.status === s ? 'selected' : ''}>${s}</option>`).join('')}
-                  </select>
+            ${canEdit ? `
+              <div class="p-4 rounded-xl border border-slate-200 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Lead Status</label>
+                    <select id="md-lead-status" class="touch-btn w-full px-3 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                      ${LEAD_STATUSES.map((s) => `<option value="${s}" ${l.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Next Follow-up Date</label>
+                    <input id="md-lead-followup" type="date" value="${esc(l.follow_up_date ? String(l.follow_up_date).slice(0, 10) : '')}" class="touch-btn w-full px-3 rounded-xl border border-slate-300 text-xs font-semibold" />
+                  </div>
                 </div>
-                <div>
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Next Follow-up Date</label>
-                  <input id="md-lead-followup" type="date" value="${esc(l.follow_up_date ? String(l.follow_up_date).slice(0, 10) : '')}" class="touch-btn w-full px-3 rounded-xl border border-slate-300 text-xs font-semibold" />
-                </div>
+                ${can('manage_tasks') ? `
+                  <label class="flex items-center gap-2 text-xs text-slate-600">
+                    <input id="md-lead-create-task" type="checkbox" class="rounded border-slate-300" />
+                    <span>Also add a reminder to my Follow-Up Tasks</span>
+                  </label>
+                ` : ''}
+                <button id="md-lead-save-btn" type="button" class="touch-btn w-full rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light">
+                  Save Status &amp; Follow-up
+                </button>
               </div>
-              <label class="flex items-center gap-2 text-xs text-slate-600">
-                <input id="md-lead-create-task" type="checkbox" class="rounded border-slate-300" />
-                <span>Also add a reminder to my Follow-Up Tasks</span>
-              </label>
-              <button id="md-lead-save-btn" type="button" class="touch-btn w-full rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light">
-                Save Status &amp; Follow-up
-              </button>
-            </div>
+            ` : `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500">View-only access. Ask your administrator to enable "Update Leads & Notes" to edit.</div>`}
 
-            <!-- Notes Timeline -->
             <div>
               <label class="block text-xs font-bold text-navy mb-2">Follow-up Notes Timeline</label>
-              <div class="flex gap-2 mb-3">
-                <input id="md-lead-note-input" type="text" placeholder="Write a call summary or follow-up note..." class="touch-btn flex-1 px-3 rounded-xl border border-slate-300 text-xs" />
-                <button id="md-lead-note-btn" type="button" class="touch-btn px-4 rounded-xl bg-gold text-navy text-xs font-bold shrink-0">Add</button>
-              </div>
+              ${canEdit ? `
+                <div class="flex gap-2 mb-3">
+                  <input id="md-lead-note-input" type="text" placeholder="Write a call summary or follow-up note..." class="touch-btn flex-1 px-3 rounded-xl border border-slate-300 text-xs" />
+                  <button id="md-lead-note-btn" type="button" class="touch-btn px-4 rounded-xl bg-gold text-navy text-xs font-bold shrink-0">Add</button>
+                </div>
+              ` : ''}
               <div class="space-y-2 max-h-48 overflow-y-auto">
                 ${notesList.length === 0 ? `<p class="text-xs text-slate-400">No notes yet.</p>` : notesList.map((n) => `
                   <div class="p-3 rounded-xl bg-surface border border-slate-200 text-xs">
@@ -1059,37 +1248,27 @@
 
         document.getElementById('md-lead-save-btn')?.addEventListener('click', async (e) => {
           const btn = e.currentTarget;
-          btn.disabled = true;
-          btn.textContent = 'Saving...';
+          btn.disabled = true; btn.textContent = 'Saving...';
           try {
             const status = document.getElementById('md-lead-status').value;
             const follow_up_date = document.getElementById('md-lead-followup').value || null;
-            const addTask = document.getElementById('md-lead-create-task').checked;
-
+            const addTask = document.getElementById('md-lead-create-task')?.checked;
             const { error } = await sb.from('leads').update({ status, follow_up_date }).eq('id', l.id);
             if (error) throw error;
-
             await writeAuditLog(`Updated lead ${l.inquiry_id || l.id} status to "${status}"`, 'lead', l.id);
-
             if (addTask && follow_up_date) {
               await sb.from('follow_up_tasks').insert([{
                 title: `Follow up: ${l.full_name} (${l.service_required || 'Inquiry'})`,
-                due_date: follow_up_date,
-                status: 'Pending',
-                assigned_staff_id: staffRecord.id,
-                related_type: 'lead',
-                related_id: String(l.id),
-                description: `Status: ${status}`,
+                due_date: follow_up_date, status: 'Pending', assigned_staff_id: staffRecord.id,
+                related_type: 'lead', related_id: String(l.id), description: `Status: ${status}`,
               }]);
             }
-
             showToast('Lead updated!');
             closeModal();
-            await fetchAllAssignedData();
+            await fetchLivePortalData();
           } catch (err) {
             showToast(err.message || 'Failed to update lead.', true);
-            btn.disabled = false;
-            btn.textContent = 'Save Status & Follow-up';
+            btn.disabled = false; btn.textContent = 'Save Status & Follow-up';
           }
         });
 
@@ -1098,14 +1277,9 @@
           const txt = input?.value.trim();
           if (!txt) return;
           const btn = e.currentTarget;
-          btn.disabled = true;
-          btn.textContent = 'Saving...';
+          btn.disabled = true; btn.textContent = 'Saving...';
           try {
-            const entry = {
-              date: new Date().toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' }),
-              by: staffRecord.full_name || 'Staff',
-              text: txt,
-            };
+            const entry = { date: new Date().toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' }), by: staffRecord.full_name || 'Staff', text: txt };
             const updated = [entry, ...notesList];
             const { error } = await sb.from('leads').update({ notes: updated }).eq('id', l.id);
             if (error) throw error;
@@ -1115,14 +1289,13 @@
             openLeadDetailModal(l.id);
           } catch (err) {
             showToast(err.message || 'Unable to save note.', true);
-            btn.disabled = false;
-            btn.textContent = 'Add';
+            btn.disabled = false; btn.textContent = 'Add';
           }
         });
       }
 
       // ---------------------------------------------------------------------
-      // MODULE 3: MY ASSIGNED APPLICATIONS (RECRUITMENT)
+      // MODULE 3: JOB APPLICATIONS (ALL OR ASSIGNED BASED ON PERMISSIONS)
       // ---------------------------------------------------------------------
       function renderJobsTab(el) {
         const positions = Array.from(new Set(applications.map((a) => a.position).filter(Boolean)));
@@ -1131,18 +1304,30 @@
           const matchQ = !q || `${a.application_id || ''} ${a.full_name || ''} ${a.mobile || ''} ${a.position || ''} ${a.city || ''}`.toLowerCase().includes(q);
           const matchS = appFilter.status === 'All' || a.status === appFilter.status;
           const matchP = appFilter.position === 'All' || a.position === appFilter.position;
-          return matchQ && matchS && matchP;
+          const matchScope = !can('view_all_applications') || appFilter.scope === 'all' || String(a.assigned_staff_id) === String(staffRecord.id);
+          return matchQ && matchS && matchP && matchScope;
         });
 
         el.innerHTML = `
           <div class="space-y-5">
-            <div>
-              <h1 class="font-display text-xl sm:text-2xl font-extrabold text-navy">My Assigned Applications</h1>
-              <p class="text-xs text-slate-500">Showing ${filtered.length} of ${applications.length} assigned job candidates.</p>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 class="font-display text-xl sm:text-2xl font-extrabold text-navy">${can('view_all_applications') ? 'Recruitment Applications' : 'My Assigned Applications'}</h1>
+                <p class="text-xs text-slate-500">Showing ${filtered.length} of ${applications.length} job candidates.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${can('view_all_applications') ? `
+                  <div class="inline-flex bg-white p-1 rounded-xl border border-slate-200 text-xs font-bold">
+                    <button type="button" id="app-scope-all" class="px-3 py-1.5 rounded-lg ${appFilter.scope === 'all' ? 'bg-navy text-white' : 'text-slate-600'}">All Candidates</button>
+                    <button type="button" id="app-scope-mine" class="px-3 py-1.5 rounded-lg ${appFilter.scope === 'mine' ? 'bg-navy text-white' : 'text-slate-600'}">Assigned to Me</button>
+                  </div>
+                ` : ''}
+                ${can('export_data') ? `<button id="export-apps-csv" type="button" class="touch-btn px-4 rounded-xl bg-white border border-slate-300 text-navy text-xs font-bold inline-flex items-center gap-1.5"><i data-lucide="download" class="w-4 h-4"></i> CSV</button>` : ''}
+              </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div class="relative sm:col-span-1">
+              <div class="relative">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                 <input id="app-search-input" type="text" value="${esc(appFilter.q)}" placeholder="Search candidate, phone, city..."
                   class="touch-btn w-full pl-10 pr-4 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
@@ -1160,22 +1345,21 @@
             ${filtered.length === 0 ? `
               <div class="bg-white rounded-2xl p-10 border border-slate-200 text-center">
                 <i data-lucide="briefcase" class="w-8 h-8 text-slate-300 mx-auto mb-2"></i>
-                <p class="text-sm font-bold text-navy">No Assigned Applications Found</p>
-                <p class="text-xs text-slate-500 mt-1">${applications.length === 0 ? 'Job applications assigned to you by the administrator will appear here.' : 'Try clearing your filters.'}</p>
+                <p class="text-sm font-bold text-navy">No Applications Found</p>
+                <p class="text-xs text-slate-500 mt-1">${applications.length === 0 ? 'No job applications are currently available in your view.' : 'Try clearing your filters.'}</p>
               </div>
             ` : `
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 ${filtered.map((a) => {
                   const docs = normalizeDocuments(a.documents);
                   const waDigits = String(a.whatsapp || a.mobile || '').replace(/\D/g, '');
-                  const waPrefill = encodeURIComponent(fillTemplate(QUICK_SCRIPTS[3].body, { name: a.full_name, position: a.position, id: a.application_id }));
                   return `
                     <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
                       <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
                           <div class="font-mono text-xs font-bold text-gold-dark">${esc(a.application_id || a.id)}</div>
                           <h3 class="font-display font-bold text-base text-navy truncate">${esc(a.full_name || 'Candidate')}</h3>
-                          <div class="text-xs text-slate-500 mt-0.5">${esc(a.position || 'Applicant')} • ${esc(a.years_experience ?? 0)} yrs exp • ${esc(a.preferred_shift || '—')}</div>
+                          <div class="text-xs text-slate-500 mt-0.5">${esc(a.position || 'Applicant')} • ${esc(a.years_experience ?? 0)} exp • ${esc(a.preferred_shift || '—')}</div>
                         </div>
                         <span class="px-2.5 py-1 rounded-lg border text-[11px] font-bold shrink-0 ${statusBadgeClass(a.status)}">${esc(a.status || 'New Application')}</span>
                       </div>
@@ -1190,11 +1374,11 @@
                         <a href="tel:${esc(a.mobile || '')}" class="touch-btn rounded-xl bg-navy text-white text-xs font-bold flex items-center justify-center gap-1">
                           <i data-lucide="phone" class="w-3.5 h-3.5 text-gold"></i> Call
                         </a>
-                        <a href="https://wa.me/${waDigits}?text=${waPrefill}" target="_blank" rel="noreferrer" class="touch-btn rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1">
+                        <a href="https://wa.me/${waDigits}" target="_blank" rel="noreferrer" class="touch-btn rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1">
                           <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
                         </a>
                         <button type="button" data-app-id="${esc(a.id)}" class="open-app-btn touch-btn rounded-xl border border-slate-300 text-navy text-xs font-bold hover:bg-surface">
-                          Review
+                          ${can('manage_applications') ? 'Review' : 'View'}
                         </button>
                       </div>
                     </div>
@@ -1205,6 +1389,14 @@
           </div>
         `;
 
+        document.getElementById('app-scope-all')?.addEventListener('click', () => { appFilter.scope = 'all'; renderJobsTab(el); });
+        document.getElementById('app-scope-mine')?.addEventListener('click', () => { appFilter.scope = 'mine'; renderJobsTab(el); });
+        document.getElementById('export-apps-csv')?.addEventListener('click', () => {
+          exportCSV('ANAR_Applications.csv', filtered.map((a) => ({
+            ApplicationID: a.application_id, Name: a.full_name, Position: a.position, Mobile: a.mobile,
+            City: a.city || '', Experience: a.years_experience || 0, Shift: a.preferred_shift || '', Status: a.status,
+          })));
+        });
         document.getElementById('app-search-input')?.addEventListener('input', (e) => { appFilter.q = e.target.value; renderJobsTab(el); });
         document.getElementById('app-status-select')?.addEventListener('change', (e) => { appFilter.status = e.target.value; renderJobsTab(el); });
         document.getElementById('app-pos-select')?.addEventListener('change', (e) => { appFilter.position = e.target.value; renderJobsTab(el); });
@@ -1219,29 +1411,22 @@
         const notesList = parseNotes(a.notes ?? a.internal_notes);
         const waDigits = String(a.whatsapp || a.mobile || '').replace(/\D/g, '');
         const pin = a.pin_code || a.pincode || '';
+        const canEdit = can('manage_applications');
 
         openModal(`Candidate ${a.application_id || a.id}`, `
           <div class="space-y-5">
-            <!-- Quick Contact & Print -->
             <div class="grid grid-cols-3 gap-2">
-              <a href="tel:${esc(a.mobile || '')}" class="touch-btn rounded-xl bg-navy text-white text-xs font-bold flex items-center justify-center gap-1.5">
-                <i data-lucide="phone" class="w-4 h-4 text-gold"></i> Call
-              </a>
-              <a href="https://wa.me/${waDigits}?text=${encodeURIComponent(fillTemplate(QUICK_SCRIPTS[3].body, { name: a.full_name, position: a.position, id: a.application_id }))}" target="_blank" rel="noreferrer" class="touch-btn rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5">
-                <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp
-              </a>
-              <button id="md-app-print-btn" type="button" class="touch-btn rounded-xl border border-slate-300 text-navy text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-surface">
-                <i data-lucide="printer" class="w-4 h-4"></i> Print
-              </button>
+              <a href="tel:${esc(a.mobile || '')}" class="touch-btn rounded-xl bg-navy text-white text-xs font-bold flex items-center justify-center gap-1.5"><i data-lucide="phone" class="w-4 h-4 text-gold"></i> Call</a>
+              <a href="https://wa.me/${waDigits}" target="_blank" rel="noreferrer" class="touch-btn rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center justify-center gap-1.5"><i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp</a>
+              <button id="md-app-print-btn" type="button" class="touch-btn rounded-xl border border-slate-300 text-navy text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-surface"><i data-lucide="printer" class="w-4 h-4"></i> Print</button>
             </div>
 
-            <!-- Candidate Information -->
             <div class="grid grid-cols-2 gap-3 text-xs bg-surface p-4 rounded-xl border border-slate-200">
               <div><span class="text-slate-400">Candidate Name:</span><strong class="block text-navy text-sm">${esc(a.full_name)}</strong></div>
               <div><span class="text-slate-400">Position:</span><strong class="block text-navy">${esc(a.position)}</strong></div>
               <div><span class="text-slate-400">Guardian Name:</span><strong class="block text-navy">${esc(a.guardian_name || '—')}</strong></div>
               <div><span class="text-slate-400">Mobile:</span><strong class="block text-navy">${esc(a.mobile)}</strong></div>
-              <div><span class="text-slate-400">Experience:</span><strong class="block text-navy">${esc(a.years_experience ?? 0)} Years</strong></div>
+              <div><span class="text-slate-400">Experience:</span><strong class="block text-navy">${esc(a.years_experience ?? 0)}</strong></div>
               <div><span class="text-slate-400">Preferred Shift:</span><strong class="block text-navy">${esc(a.preferred_shift || '—')}</strong></div>
               <div><span class="text-slate-400">Expected Salary:</span><strong class="block text-navy">${a.expected_salary ? `₹${esc(a.expected_salary)}` : '—'}</strong></div>
               <div><span class="text-slate-400">Joining Date:</span><strong class="block text-navy">${formatDate(a.joining_date)}</strong></div>
@@ -1249,47 +1434,48 @@
               ${a.previous_experience ? `<div class="col-span-2"><span class="text-slate-400">Previous Experience:</span><p class="text-slate-700 mt-0.5">${esc(a.previous_experience)}</p></div>` : ''}
             </div>
 
-            <!-- Private Uploaded Documents -->
             <div>
-              <div class="text-xs font-bold text-navy mb-2">Uploaded Documents (Private Access)</div>
+              <div class="text-xs font-bold text-navy mb-2">Uploaded Documents (${docs.length})</div>
               ${docs.length === 0 ? `<p class="text-xs text-slate-400">No documents attached.</p>` : `
                 <div class="space-y-2">
                   ${docs.map((d, idx) => `
                     <div class="flex items-center justify-between p-3 rounded-xl bg-surface border border-slate-200 text-xs">
                       <span class="truncate pr-2"><strong class="capitalize">${esc(d.type)}:</strong> ${esc(d.name)}</span>
-                      <button type="button" data-doc-idx="${idx}" class="view-doc-btn px-3 py-1.5 rounded-lg bg-navy text-white text-[11px] font-bold shrink-0">View / Download</button>
+                      ${canEdit ? `<button type="button" data-doc-idx="${idx}" class="view-doc-btn px-3 py-1.5 rounded-lg bg-navy text-white text-[11px] font-bold shrink-0">View / Download</button>` : `<span class="text-[11px] text-slate-400 shrink-0">Restricted</span>`}
                     </div>
                   `).join('')}
                 </div>
               `}
             </div>
 
-            <!-- Status & Interview Date -->
-            <div class="p-4 rounded-xl border border-slate-200 space-y-3">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Application Status</label>
-                  <select id="md-app-status" class="touch-btn w-full px-3 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
-                    ${APP_STATUSES.map((s) => `<option value="${s}" ${a.status === s ? 'selected' : ''}>${s}</option>`).join('')}
-                  </select>
+            ${canEdit ? `
+              <div class="p-4 rounded-xl border border-slate-200 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Application Status</label>
+                    <select id="md-app-status" class="touch-btn w-full px-3 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                      ${APP_STATUSES.map((s) => `<option value="${s}" ${a.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Interview Date</label>
+                    <input id="md-app-interview" type="date" value="${esc(a.interview_date ? String(a.interview_date).slice(0, 10) : '')}" class="touch-btn w-full px-3 rounded-xl border border-slate-300 text-xs font-semibold" />
+                  </div>
                 </div>
-                <div>
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Interview Date</label>
-                  <input id="md-app-interview" type="date" value="${esc(a.interview_date ? String(a.interview_date).slice(0, 10) : '')}" class="touch-btn w-full px-3 rounded-xl border border-slate-300 text-xs font-semibold" />
-                </div>
+                <button id="md-app-save-btn" type="button" class="touch-btn w-full rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light">
+                  Save Status &amp; Interview Date
+                </button>
               </div>
-              <button id="md-app-save-btn" type="button" class="touch-btn w-full rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light">
-                Save Status &amp; Interview Date
-              </button>
-            </div>
+            ` : ''}
 
-            <!-- Interview & Screening Notes -->
             <div>
-              <label class="block text-xs font-bold text-navy mb-2">Interview &amp; Screening Notes</label>
-              <div class="flex gap-2 mb-3">
-                <input id="md-app-note-input" type="text" placeholder="Add screening or interview note..." class="touch-btn flex-1 px-3 rounded-xl border border-slate-300 text-xs" />
-                <button id="md-app-note-btn" type="button" class="touch-btn px-4 rounded-xl bg-gold text-navy text-xs font-bold shrink-0">Add</button>
-              </div>
+              <label class="block text-xs font-bold text-navy mb-2">Screening &amp; Interview Notes</label>
+              ${canEdit ? `
+                <div class="flex gap-2 mb-3">
+                  <input id="md-app-note-input" type="text" placeholder="Add screening or interview note..." class="touch-btn flex-1 px-3 rounded-xl border border-slate-300 text-xs" />
+                  <button id="md-app-note-btn" type="button" class="touch-btn px-4 rounded-xl bg-gold text-navy text-xs font-bold shrink-0">Add</button>
+                </div>
+              ` : ''}
               <div class="space-y-2 max-h-44 overflow-y-auto">
                 ${notesList.length === 0 ? `<p class="text-xs text-slate-400">No notes yet.</p>` : notesList.map((n) => `
                   <div class="p-3 rounded-xl bg-surface border border-slate-200 text-xs">
@@ -1307,9 +1493,8 @@
         document.querySelectorAll('.view-doc-btn').forEach((btn) => {
           btn.addEventListener('click', async () => {
             const docObj = docs[Number(btn.getAttribute('data-doc-idx'))];
-            if (!docObj?.storage_path) { showToast('Document storage path unavailable.', true); return; }
-            btn.disabled = true;
-            btn.textContent = 'Opening...';
+            if (!docObj?.storage_path) { showToast('Document path unavailable.', true); return; }
+            btn.disabled = true; btn.textContent = 'Opening...';
             try {
               const { data, error } = await sb.storage.from('applicant-documents').createSignedUrl(docObj.storage_path, 300);
               if (error || !data?.signedUrl) throw error || new Error('Signed link failed.');
@@ -1317,16 +1502,14 @@
             } catch (err) {
               showToast(err.message || 'Unable to open document.', true);
             } finally {
-              btn.disabled = false;
-              btn.textContent = 'View / Download';
+              btn.disabled = false; btn.textContent = 'View / Download';
             }
           });
         });
 
         document.getElementById('md-app-save-btn')?.addEventListener('click', async (e) => {
           const btn = e.currentTarget;
-          btn.disabled = true;
-          btn.textContent = 'Saving...';
+          btn.disabled = true; btn.textContent = 'Saving...';
           try {
             const status = document.getElementById('md-app-status').value;
             const interview_date = document.getElementById('md-app-interview').value || null;
@@ -1335,11 +1518,10 @@
             await writeAuditLog(`Updated application ${a.application_id || a.id} to "${status}"`, 'application', a.id);
             showToast('Candidate updated!');
             closeModal();
-            await fetchAllAssignedData();
+            await fetchLivePortalData();
           } catch (err) {
             showToast(err.message || 'Unable to update candidate.', true);
-            btn.disabled = false;
-            btn.textContent = 'Save Status & Interview Date';
+            btn.disabled = false; btn.textContent = 'Save Status & Interview Date';
           }
         });
 
@@ -1348,14 +1530,9 @@
           const txt = input?.value.trim();
           if (!txt) return;
           const btn = e.currentTarget;
-          btn.disabled = true;
-          btn.textContent = 'Saving...';
+          btn.disabled = true; btn.textContent = 'Saving...';
           try {
-            const entry = {
-              date: new Date().toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' }),
-              by: staffRecord.full_name || 'Staff',
-              text: txt,
-            };
+            const entry = { date: new Date().toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' }), by: staffRecord.full_name || 'Staff', text: txt };
             const updated = [entry, ...notesList];
             const { error } = await sb.from('job_applications').update({ notes: updated }).eq('id', a.id);
             if (error) throw error;
@@ -1365,8 +1542,7 @@
             openCandidateModal(a.id);
           } catch (err) {
             showToast(err.message || 'Unable to save note.', true);
-            btn.disabled = false;
-            btn.textContent = 'Add';
+            btn.disabled = false; btn.textContent = 'Add';
           }
         });
       }
@@ -1388,9 +1564,7 @@
                 <h1 class="font-display text-xl sm:text-2xl font-extrabold text-navy">Follow-Up Tasks</h1>
                 <p class="text-xs text-slate-500">Track your scheduled client callbacks and recruitment reminders.</p>
               </div>
-              <button id="add-task-btn" type="button" class="touch-btn px-4 rounded-xl bg-navy text-white text-xs font-bold inline-flex items-center gap-1.5">
-                <i data-lucide="plus" class="w-4 h-4 text-gold"></i> Add Task
-              </button>
+              ${can('manage_tasks') ? `<button id="add-task-btn" type="button" class="touch-btn px-4 rounded-xl bg-navy text-white text-xs font-bold inline-flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4 text-gold"></i> Add Task</button>` : ''}
             </div>
 
             <div class="flex gap-2 overflow-x-auto pb-1">
@@ -1409,7 +1583,6 @@
               <div class="bg-white rounded-2xl p-10 border border-slate-200 text-center">
                 <i data-lucide="check-square" class="w-8 h-8 text-slate-300 mx-auto mb-2"></i>
                 <p class="text-sm font-bold text-navy">No Tasks in This View</p>
-                <p class="text-xs text-slate-500 mt-1">Tap "+ Add Task" to create a new follow-up reminder.</p>
               </div>
             ` : `
               <div class="space-y-3">
@@ -1420,16 +1593,14 @@
                     <div class="bg-white rounded-2xl p-4 border ${overdue ? 'border-red-200 bg-red-50/30' : 'border-slate-200'} shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div class="min-w-0">
                         <div class="font-bold text-sm text-navy ${done ? 'line-through opacity-60' : ''}">${esc(t.title)}</div>
-                        <div class="text-xs ${overdue ? 'text-red-600 font-semibold' : 'text-slate-500'} mt-0.5">
-                          Due: ${formatDate(t.due_date)}
-                        </div>
+                        <div class="text-xs ${overdue ? 'text-red-600 font-semibold' : 'text-slate-500'} mt-0.5">Due: ${formatDate(t.due_date)}</div>
                         ${(t.description || t.notes) ? `<p class="text-xs text-slate-600 mt-1">${esc(t.description || t.notes)}</p>` : ''}
                       </div>
-                      <button type="button" data-toggle-task="${esc(t.id)}" data-next-done="${!done}" class="toggle-task-btn touch-btn px-4 rounded-xl text-xs font-bold shrink-0 ${
-                        done ? 'border border-slate-300 text-slate-700 hover:bg-surface' : 'bg-emerald-600 text-white hover:bg-emerald-700'
-                      }">
-                        ${done ? 'Reopen' : 'Mark Completed'}
-                      </button>
+                      ${can('manage_tasks') ? `
+                        <button type="button" data-toggle-task="${esc(t.id)}" data-next-done="${!done}" class="toggle-task-btn touch-btn px-4 rounded-xl text-xs font-bold shrink-0 ${
+                          done ? 'border border-slate-300 text-slate-700 hover:bg-surface' : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                        }">${done ? 'Reopen' : 'Mark Completed'}</button>
+                      ` : ''}
                     </div>
                   `;
                 }).join('')}
@@ -1450,7 +1621,7 @@
           if (error) throw error;
           await writeAuditLog(`${markDone ? 'Completed' : 'Reopened'} follow-up task`, 'task', taskId);
           showToast(markDone ? 'Task marked completed.' : 'Task reopened.');
-          await fetchAllAssignedData();
+          await fetchLivePortalData();
         } catch (err) {
           showToast(err.message || 'Unable to update task.', true);
           if (btnEl) { btnEl.disabled = false; btnEl.textContent = markDone ? 'Mark Completed' : 'Reopen'; }
@@ -1459,42 +1630,24 @@
 
       function openAddTaskModal() {
         const relatedOpts = [
-          ...leads.map((l) => `<option value="lead:${esc(l.id)}">Lead: ${esc(l.full_name)} (${esc(l.inquiry_id || l.id)})</option>`),
-          ...applications.map((a) => `<option value="application:${esc(a.id)}">Candidate: ${esc(a.full_name)} (${esc(a.application_id || a.id)})</option>`),
+          ...leads.slice(0, 40).map((l) => `<option value="lead:${esc(l.id)}">Lead: ${esc(l.full_name)} (${esc(l.inquiry_id || l.id)})</option>`),
+          ...applications.slice(0, 40).map((a) => `<option value="application:${esc(a.id)}">Candidate: ${esc(a.full_name)} (${esc(a.application_id || a.id)})</option>`),
         ].join('');
 
         openModal('New Follow-Up Task', `
           <form id="new-task-form" class="space-y-4 text-xs">
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Task Title *</label>
-              <input name="title" required type="text" placeholder="e.g., Call client for quotation confirmation" class="touch-btn w-full px-3.5 rounded-xl border border-slate-300 text-sm" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Link to Assigned Record (Optional)</label>
-              <select name="related" class="touch-btn w-full px-3.5 rounded-xl border border-slate-300 text-sm bg-white">
-                <option value="">-- General Task --</option>
-                ${relatedOpts}
-              </select>
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Due Date *</label>
-              <input name="due_date" required type="date" value="${new Date().toISOString().slice(0, 10)}" class="touch-btn w-full px-3.5 rounded-xl border border-slate-300 text-sm" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Description / Reminder Notes</label>
-              <textarea name="description" rows="3" placeholder="Any details to remember..." class="w-full p-3 rounded-xl border border-slate-300 text-sm"></textarea>
-            </div>
-            <button id="new-task-submit" type="submit" class="touch-btn w-full rounded-xl bg-navy text-white font-bold text-sm hover:bg-navy-light">
-              Save Task
-            </button>
+            <div><label class="block font-bold text-slate-700 mb-1">Task Title *</label><input name="title" required type="text" placeholder="e.g., Call client for quotation confirmation" class="touch-btn w-full px-3.5 rounded-xl border border-slate-300 text-sm" /></div>
+            <div><label class="block font-bold text-slate-700 mb-1">Link to Record (Optional)</label><select name="related" class="touch-btn w-full px-3.5 rounded-xl border border-slate-300 text-sm bg-white"><option value="">-- General Task --</option>${relatedOpts}</select></div>
+            <div><label class="block font-bold text-slate-700 mb-1">Due Date *</label><input name="due_date" required type="date" value="${new Date().toISOString().slice(0, 10)}" class="touch-btn w-full px-3.5 rounded-xl border border-slate-300 text-sm" /></div>
+            <div><label class="block font-bold text-slate-700 mb-1">Notes</label><textarea name="description" rows="3" class="w-full p-3 rounded-xl border border-slate-300 text-sm"></textarea></div>
+            <button id="new-task-submit" type="submit" class="touch-btn w-full rounded-xl bg-navy text-white font-bold text-sm hover:bg-navy-light">Save Task</button>
           </form>
         `);
 
         document.getElementById('new-task-form')?.addEventListener('submit', async (e) => {
           e.preventDefault();
           const btn = document.getElementById('new-task-submit');
-          btn.disabled = true;
-          btn.textContent = 'Saving...';
+          btn.disabled = true; btn.textContent = 'Saving...';
           try {
             const fd = new FormData(e.target);
             const rel = String(fd.get('related') || '');
@@ -1503,71 +1656,263 @@
               title: String(fd.get('title') || '').trim(),
               description: String(fd.get('description') || '').trim(),
               due_date: fd.get('due_date'),
-              related_type: relType,
-              related_id: relId,
-              assigned_staff_id: staffRecord.id,
-              status: 'Pending',
+              related_type: relType, related_id: relId,
+              assigned_staff_id: staffRecord.id, status: 'Pending',
             };
             const { error } = await sb.from('follow_up_tasks').insert([payload]);
             if (error) throw error;
             await writeAuditLog(`Created follow-up task "${payload.title}"`, 'task', '');
             showToast('Follow-up task added!');
             closeModal();
-            await fetchAllAssignedData();
+            await fetchLivePortalData();
           } catch (err) {
             showToast(err.message || 'Unable to save task.', true);
-            btn.disabled = false;
-            btn.textContent = 'Save Task';
+            btn.disabled = false; btn.textContent = 'Save Task';
           }
         });
       }
 
       // ---------------------------------------------------------------------
-      // MODULE 5: QUICK SCRIPTS & WHATSAPP TEMPLATES
+      // MODULE 5: ARTICLES & HINDI TRANSLATION (UNLOCKED VIA PERMISSION)
       // ---------------------------------------------------------------------
-      function renderTemplatesTab(el) {
+      function renderArticlesTab(el) {
+        if (!can('manage_articles')) return;
+
+        if (editingArticle) {
+          const art = editingArticle;
+          el.innerHTML = `
+            <div class="space-y-5">
+              <div class="flex items-center justify-between gap-2">
+                <h1 class="font-display text-xl sm:text-2xl font-extrabold text-navy">${art.id ? 'Edit Article' : 'Write New Article'}</h1>
+                <button id="art-back-btn" type="button" class="touch-btn px-4 rounded-xl border border-slate-300 bg-white text-xs font-bold">Back</button>
+              </div>
+              <div class="bg-white rounded-2xl p-5 border border-slate-200 space-y-5 shadow-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Category</label>
+                    <select id="art-cat" class="touch-btn w-full px-3 rounded-xl border border-slate-300 text-xs">
+                      ${['Company News', 'Security Awareness', 'Housekeeping Tips', 'Recruitment Updates', 'Service Updates', 'Important Notices'].map((c) => `<option ${art.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Publish Date</label>
+                    <input id="art-date" type="date" value="${esc((art.published_at || art.publish_date || new Date().toISOString().slice(0, 10)).slice(0, 10))}" class="touch-btn w-full px-3 rounded-xl border border-slate-300 text-xs" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1.5">Cover Picture</label>
+                  <input id="art-cover" type="hidden" value="${esc(art.cover_image_url || art.cover_image || '')}" />
+                  <div id="art-cover-dz"></div>
+                </div>
+                <div class="space-y-3">
+                  <label class="block text-xs font-bold text-navy uppercase tracking-wider">English Content</label>
+                  <input id="art-title-en" type="text" value="${esc(art.title_en || '')}" placeholder="Article Title in English..." class="touch-btn w-full px-4 rounded-xl border border-slate-300 text-sm font-semibold" />
+                  <textarea id="art-content-en" rows="5" placeholder="Write your article in English..." class="w-full p-4 rounded-xl border border-slate-300 text-sm">${esc(art.content_en || '')}</textarea>
+                </div>
+                <div class="p-4 rounded-2xl bg-navy text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="text-xs"><strong class="text-gold">Automatic English-to-Hindi Translation</strong><div class="text-slate-300 mt-0.5">Translate title &amp; content into Hindi before publishing.</div></div>
+                  <button id="art-translate-btn" type="button" class="touch-btn px-5 rounded-xl bg-gold text-navy font-bold text-xs shrink-0">Generate Hindi Translation</button>
+                </div>
+                <div class="space-y-3">
+                  <label class="block text-xs font-bold text-navy uppercase tracking-wider">Hindi Version (हिंदी)</label>
+                  <input id="art-title-hi" type="text" value="${esc(art.title_hi || '')}" placeholder="हिंदी शीर्षक" class="touch-btn w-full px-4 rounded-xl border border-slate-300 text-sm font-semibold" />
+                  <textarea id="art-content-hi" rows="5" placeholder="हिंदी सामग्री" class="w-full p-4 rounded-xl border border-slate-300 text-sm">${esc(art.content_hi || '')}</textarea>
+                </div>
+                <div class="flex flex-wrap justify-end gap-2 pt-3 border-t border-slate-200">
+                  <button id="art-draft-btn" type="button" class="touch-btn px-5 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">Save Draft</button>
+                  <button id="art-publish-btn" type="button" class="touch-btn px-6 rounded-xl bg-navy text-white text-xs font-bold">Publish Article</button>
+                </div>
+              </div>
+            </div>
+          `;
+
+          document.getElementById('art-back-btn').addEventListener('click', () => { editingArticle = null; renderArticlesTab(el); });
+          mountImageDropzone(document.getElementById('art-cover-dz'), document.getElementById('art-cover'));
+
+          document.getElementById('art-translate-btn').addEventListener('click', async (e) => {
+            const tEn = document.getElementById('art-title-en').value.trim();
+            const cEn = document.getElementById('art-content-en').value.trim();
+            if (!tEn || !cEn) { showToast('Enter English title and content first.', true); return; }
+            const btn = e.currentTarget;
+            btn.disabled = true; btn.textContent = 'Translating...';
+            try {
+              const [tHi, cHi] = await Promise.all([translateToHindi(tEn), translateToHindi(cEn)]);
+              document.getElementById('art-title-hi').value = tHi;
+              document.getElementById('art-content-hi').value = cHi;
+              showToast('Hindi translation generated!');
+            } catch (err) {
+              showToast(err.message || 'Translation failed.', true);
+            } finally {
+              btn.disabled = false; btn.textContent = 'Generate Hindi Translation';
+            }
+          });
+
+          const saveArt = async (status) => {
+            const title_en = document.getElementById('art-title-en').value.trim();
+            const content_en = document.getElementById('art-content-en').value.trim();
+            if (!title_en || !content_en) { showToast('English title and content are required.', true); return; }
+            const base = {
+              category: document.getElementById('art-cat').value,
+              published_at: document.getElementById('art-date').value || new Date().toISOString().slice(0, 10),
+              cover_image_url: document.getElementById('art-cover').value.trim() || null,
+              title_en, content_en, summary_en: content_en.slice(0, 160),
+              title_hi: document.getElementById('art-title-hi').value.trim() || null,
+              content_hi: document.getElementById('art-content-hi').value.trim() || null,
+              summary_hi: (document.getElementById('art-content-hi').value.trim() || '').slice(0, 160) || null,
+              status,
+            };
+            const res = art.id
+              ? await sb.from('articles').update(base).eq('id', art.id)
+              : await sb.from('articles').insert([base]);
+            if (res.error) { showToast(res.error.message, true); return; }
+            await writeAuditLog(`${status} article "${title_en}"`, 'article', art.id || '');
+            showToast(`Article ${status}!`);
+            editingArticle = null;
+            await fetchLivePortalData();
+          };
+          document.getElementById('art-draft-btn').addEventListener('click', () => saveArt('Draft'));
+          document.getElementById('art-publish-btn').addEventListener('click', () => saveArt('Published'));
+          return;
+        }
+
         el.innerHTML = `
           <div class="space-y-5">
-            <div>
-              <h1 class="font-display text-xl sm:text-2xl font-extrabold text-navy">Quick Communication Scripts</h1>
-              <p class="text-xs text-slate-500">Ready-to-use Hindi &amp; English WhatsApp and call templates personalized with your name.</p>
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <h1 class="font-display text-xl sm:text-2xl font-extrabold text-navy">Articles &amp; Hindi Translation</h1>
+                <p class="text-xs text-slate-500">Publish bilingual updates directly to your website.</p>
+              </div>
+              <button id="new-art-btn" type="button" class="touch-btn px-4 rounded-xl bg-navy text-white text-xs font-bold inline-flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4 text-gold"></i> Write Article</button>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              ${QUICK_SCRIPTS.map((s) => {
-                const filled = fillTemplate(s.body, { name: '[Name]', service: '[Service]', position: '[Position]', id: '[ID]' });
-                return `
-                  <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between gap-4">
-                    <div>
-                      <span class="inline-block px-2.5 py-0.5 rounded-lg bg-navy/5 text-navy text-[10px] font-bold uppercase tracking-wider mb-2">${esc(s.tag)}</span>
-                      <h3 class="font-display font-bold text-sm text-navy mb-2">${esc(s.title)}</h3>
-                      <p class="text-xs text-slate-600 whitespace-pre-line bg-surface p-3.5 rounded-xl border border-slate-200 leading-relaxed">${esc(filled)}</p>
+              ${articles.length === 0 ? `<div class="col-span-full bg-white p-10 rounded-2xl border border-slate-200 text-center text-sm text-slate-500">No articles published yet.</div>` : articles.map((a) => `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between gap-3">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                      <span class="text-[11px] font-bold text-gold-dark">${esc(a.category)} • ${formatDate(a.published_at || a.publish_date)}</span>
+                      <span class="px-2 py-0.5 rounded-lg border text-[10px] font-bold ${statusBadgeClass(a.status)}">${esc(a.status)}</span>
                     </div>
-                    <div class="flex gap-2">
-                      <button type="button" data-copy-script="${esc(s.id)}" class="copy-script-btn touch-btn flex-1 rounded-xl bg-navy text-white text-xs font-bold inline-flex items-center justify-center gap-1.5">
-                        <i data-lucide="copy" class="w-3.5 h-3.5 text-gold"></i> Copy Message
-                      </button>
-                      <a href="https://wa.me/?text=${encodeURIComponent(filled)}" target="_blank" rel="noreferrer" class="touch-btn flex-1 rounded-xl bg-emerald-600 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5">
-                        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Open WhatsApp
-                      </a>
-                    </div>
+                    <h3 class="font-display font-bold text-sm text-navy">${esc(a.title_en)}</h3>
+                    ${a.title_hi ? `<div class="text-xs text-slate-500 mt-1">हिंदी: ${esc(a.title_hi)}</div>` : ''}
                   </div>
-                `;
-              }).join('')}
+                  <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" data-art-edit="${esc(a.id)}" class="art-edit touch-btn px-3.5 rounded-xl border border-slate-200 text-xs font-bold text-navy">Edit</button>
+                    <button type="button" data-art-del="${esc(a.id)}" class="art-del touch-btn px-3.5 rounded-xl text-red-600 hover:bg-red-50 text-xs font-bold">Delete</button>
+                  </div>
+                </div>
+              `).join('')}
             </div>
           </div>
         `;
 
-        el.querySelectorAll('.copy-script-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const sc = QUICK_SCRIPTS.find((x) => x.id === btn.getAttribute('data-copy-script'));
-            if (sc) copyToClipboard(fillTemplate(sc.body, { name: '[Name]', service: '[Service]', position: '[Position]', id: '[ID]' }), 'Message template copied!');
-          });
+        document.getElementById('new-art-btn').addEventListener('click', () => {
+          editingArticle = { category: 'Company News', published_at: new Date().toISOString().slice(0, 10), status: 'Published', title_en: '', content_en: '', title_hi: '', content_hi: '' };
+          renderArticlesTab(el);
         });
+        el.querySelectorAll('.art-edit').forEach((b) => b.addEventListener('click', () => {
+          editingArticle = { ...articles.find((x) => String(x.id) === b.getAttribute('data-art-edit')) };
+          renderArticlesTab(el);
+        }));
+        el.querySelectorAll('.art-del').forEach((b) => b.addEventListener('click', () => {
+          const id = b.getAttribute('data-art-del');
+          askConfirm('Delete Article?', 'Remove this article permanently?', async () => {
+            const { error } = await sb.from('articles').delete().eq('id', id);
+            if (error) showToast(error.message, true);
+            else { await writeAuditLog(`Deleted article ${id}`, 'article', id); showToast('Article deleted.'); await fetchLivePortalData(); }
+          });
+        }));
       }
 
       // ---------------------------------------------------------------------
-      // MODULE 6: MY PROFILE & ACCOUNT SECURITY
+      // MODULE 6: WEBSITE SERVICES MANAGER (UNLOCKED VIA PERMISSION)
+      // ---------------------------------------------------------------------
+      function renderServicesTab(el) {
+        if (!can('manage_services')) return;
+
+        el.innerHTML = `
+          <div class="space-y-5">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <h1 class="font-display text-xl sm:text-2xl font-extrabold text-navy">Website Services</h1>
+                <p class="text-xs text-slate-500">Manage the service cards displayed on the public website.</p>
+              </div>
+              <button id="add-svc-btn" type="button" class="touch-btn px-4 rounded-xl bg-navy text-white text-xs font-bold inline-flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4 text-gold"></i> Add Service</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${services.length === 0 ? `<div class="col-span-full bg-white p-10 rounded-2xl border border-slate-200 text-center text-sm text-slate-500">No services in database yet.</div>` : services.map((s) => `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs flex flex-col justify-between gap-3">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <span class="text-[11px] font-bold text-gold-dark">${esc(s.category)}</span>
+                      <button type="button" data-svc-toggle="${esc(s.id)}" class="svc-toggle px-2 py-0.5 rounded-lg border text-[10px] font-bold ${s.is_active ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200'}">${s.is_active ? 'Active' : 'Hidden'}</button>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-navy">${esc(s.title)}</h3>
+                    <p class="text-xs text-slate-600 mt-1 line-clamp-3">${esc(s.description || '')}</p>
+                  </div>
+                  <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" data-svc-edit="${esc(s.id)}" class="svc-edit touch-btn px-3 rounded-xl bg-surface text-xs font-bold text-navy">Edit</button>
+                    <button type="button" data-svc-del="${esc(s.id)}" class="svc-del touch-btn px-3 rounded-xl text-red-600 hover:bg-red-50 text-xs font-bold">Delete</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        const openSvcModal = (svc = null) => {
+          const s = svc || { category: 'Security Services', title: '', description: '', sort_order: services.length + 1, is_active: true };
+          openModal(svc ? 'Edit Service' : 'Add Service', `
+            <form id="svc-form" class="space-y-3.5 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="block font-bold mb-1">Category *</label><select name="category" class="touch-btn w-full px-3 rounded-xl border border-slate-300">${SERVICE_CATEGORIES.map((c) => `<option ${s.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+                <div><label class="block font-bold mb-1">Sort Order</label><input name="sort_order" type="number" value="${esc(s.sort_order ?? 0)}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
+              </div>
+              <div><label class="block font-bold mb-1">Service Title *</label><input name="title" required value="${esc(s.title)}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
+              <div><label class="block font-bold mb-1">Description</label><textarea name="description" rows="3" class="w-full p-3 rounded-xl border border-slate-300">${esc(s.description || '')}</textarea></div>
+              <label class="flex items-center gap-2 font-semibold"><input name="is_active" type="checkbox" ${s.is_active !== false ? 'checked' : ''} /> Visible on Public Website</label>
+              <div class="flex justify-end pt-2"><button type="submit" class="touch-btn px-6 rounded-xl bg-navy text-white font-bold">Save Service</button></div>
+            </form>
+          `);
+          document.getElementById('svc-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const payload = {
+              category: fd.get('category'),
+              title: String(fd.get('title')).trim(),
+              description: String(fd.get('description') || '').trim(),
+              sort_order: Number(fd.get('sort_order')) || 0,
+              is_active: fd.get('is_active') === 'on',
+            };
+            const res = svc ? await sb.from('services').update(payload).eq('id', svc.id) : await sb.from('services').insert([payload]);
+            if (res.error) { showToast(res.error.message, true); return; }
+            await writeAuditLog(`Saved service "${payload.title}"`, 'service', svc?.id || '');
+            showToast('Service saved!');
+            closeModal();
+            await fetchLivePortalData();
+          });
+        };
+
+        document.getElementById('add-svc-btn').addEventListener('click', () => openSvcModal(null));
+        el.querySelectorAll('.svc-edit').forEach((b) => b.addEventListener('click', () => openSvcModal(services.find((x) => String(x.id) === b.getAttribute('data-svc-edit')))));
+        el.querySelectorAll('.svc-toggle').forEach((b) => b.addEventListener('click', async () => {
+          const s = services.find((x) => String(x.id) === b.getAttribute('data-svc-toggle'));
+          await sb.from('services').update({ is_active: !s.is_active }).eq('id', s.id);
+          await fetchLivePortalData();
+        }));
+        el.querySelectorAll('.svc-del').forEach((b) => b.addEventListener('click', () => {
+          const id = b.getAttribute('data-svc-del');
+          askConfirm('Delete Service?', 'Remove this service card?', async () => {
+            await sb.from('services').delete().eq('id', id);
+            showToast('Service deleted.');
+            await fetchLivePortalData();
+          });
+        }));
+      }
+
+      // ---------------------------------------------------------------------
+      // MODULE 7: MY PROFILE & GRANTED PERMISSIONS
       // ---------------------------------------------------------------------
       function renderProfileTab(el) {
         const s = staffRecord;
@@ -1575,7 +1920,7 @@
           <div class="space-y-6 max-w-3xl">
             <div>
               <h1 class="font-display text-xl sm:text-2xl font-extrabold text-navy">My Staff Profile</h1>
-              <p class="text-xs text-slate-500">Your verified employee record and portal access details.</p>
+              <p class="text-xs text-slate-500">Your verified employee record and portal permissions.</p>
             </div>
 
             <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-5">
@@ -1585,17 +1930,34 @@
                   <h2 class="font-display text-lg font-bold text-navy">${esc(s.full_name || '—')}</h2>
                   <div class="text-xs text-slate-500">${esc(s.designation || 'Staff')} ${s.department ? `• ${esc(s.department)}` : ''}</div>
                 </div>
-                <span class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
-                  ${esc(s.status || 'Active')}
-                </span>
+                <span class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">${esc(s.status || 'Active')}</span>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div><span class="text-slate-400">Work Email</span><strong class="block text-navy mt-0.5">${esc(s.email || '—')}</strong></div>
                 <div><span class="text-slate-400">Phone Number</span><strong class="block text-navy mt-0.5">${esc(s.phone || '—')}</strong></div>
                 <div><span class="text-slate-400">Joining Date</span><strong class="block text-navy mt-0.5">${formatDate(s.joining_date)}</strong></div>
-                <div><span class="text-slate-400">Access Scope</span><strong class="block text-navy mt-0.5">Assigned Leads, Candidates &amp; Tasks</strong></div>
-                <div class="sm:col-span-2"><span class="text-slate-400">Responsibilities</span><p class="text-slate-700 mt-0.5">${esc(s.responsibilities || 'Manage assigned customer inquiries, recruitment screening, and scheduled follow-ups.')}</p></div>
+                <div><span class="text-slate-400">Department</span><strong class="block text-navy mt-0.5">${esc(s.department || '—')}</strong></div>
+                <div class="sm:col-span-2"><span class="text-slate-400">Responsibilities</span><p class="text-slate-700 mt-0.5">${esc(s.responsibilities || '—')}</p></div>
+              </div>
+            </div>
+
+            <!-- Live Permission Matrix -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-3">
+              <h3 class="font-display font-bold text-sm text-navy">My Portal Permissions</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                ${PERMISSION_META.map((m) => {
+                  const granted = can(m.key);
+                  return `
+                    <div class="p-3 rounded-xl border ${granted ? 'bg-emerald-50/50 border-emerald-200' : 'bg-surface border-slate-200 opacity-65'} flex items-start justify-between gap-2">
+                      <div>
+                        <div class="font-bold text-navy">${esc(m.label)}</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">${esc(m.desc)}</div>
+                      </div>
+                      <span class="px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${granted ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600'}">${granted ? 'Enabled' : 'Off'}</span>
+                    </div>
+                  `;
+                }).join('')}
               </div>
             </div>
 
@@ -1607,9 +1969,7 @@
                     <input id="new-pwd-1" type="password" required minlength="6" placeholder="New password (min 6 chars)" class="touch-btn w-full px-3.5 rounded-xl border border-slate-300 text-sm" />
                     <input id="new-pwd-2" type="password" required minlength="6" placeholder="Confirm new password" class="touch-btn w-full px-3.5 rounded-xl border border-slate-300 text-sm" />
                   </div>
-                  <button id="update-pwd-btn" type="submit" class="touch-btn px-6 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light">
-                    Update Password
-                  </button>
+                  <button id="update-pwd-btn" type="submit" class="touch-btn px-6 rounded-xl bg-navy text-white text-xs font-bold hover:bg-navy-light">Update Password</button>
                 </form>
               </div>
             ` : ''}
@@ -1626,8 +1986,7 @@
           const p2 = document.getElementById('new-pwd-2').value;
           if (p1 !== p2) { showToast('Passwords do not match.', true); return; }
           const btn = document.getElementById('update-pwd-btn');
-          btn.disabled = true;
-          btn.textContent = 'Updating...';
+          btn.disabled = true; btn.textContent = 'Updating...';
           try {
             const { error } = await sb.auth.updateUser({ password: p1 });
             if (error) throw error;
@@ -1636,11 +1995,9 @@
           } catch (err) {
             showToast(err.message || 'Unable to update password.', true);
           } finally {
-            btn.disabled = false;
-            btn.textContent = 'Update Password';
+            btn.disabled = false; btn.textContent = 'Update Password';
           }
         });
-
         document.getElementById('profile-logout-btn')?.addEventListener('click', handleSignOut);
       }
 
@@ -1650,15 +2007,12 @@
       function showLoginAlert(msg, isSuccess = false) {
         const el = document.getElementById('login-alert');
         if (!el) return;
-        el.className = `mb-4 p-3.5 rounded-xl text-xs font-medium border ${
-          isSuccess ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-700'
-        }`;
+        el.className = `mb-4 p-3.5 rounded-xl text-xs font-medium border ${isSuccess ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-700'}`;
         el.textContent = msg;
         el.classList.remove('hidden');
       }
 
       function setLoginMode(mode) {
-        authMode = mode;
         document.getElementById('login-alert')?.classList.add('hidden');
         document.getElementById('staff-code-form')?.classList.toggle('hidden', mode !== 'code');
         document.getElementById('auth-login-form')?.classList.toggle('hidden', mode !== 'auth');
@@ -1669,31 +2023,22 @@
       document.getElementById('mode-code-btn')?.addEventListener('click', () => setLoginMode('code'));
       document.getElementById('mode-auth-btn')?.addEventListener('click', () => setLoginMode('auth'));
 
-      // Login Mode A: Verify Email + Staff Code or Registered Phone directly against live `staff` table
       document.getElementById('staff-code-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         document.getElementById('login-alert')?.classList.add('hidden');
         const btn = document.getElementById('code-submit-btn');
-        btn.disabled = true;
-        btn.textContent = 'Verifying...';
+        btn.disabled = true; btn.textContent = 'Verifying...';
         try {
           const email = document.getElementById('code-email').value.trim();
           const secret = document.getElementById('code-secret').value.trim();
           const secretDigits = secret.replace(/\D/g, '');
-
           const { data: staff, error } = await sb.from('staff').select('*').ilike('email', email).maybeSingle();
           if (error) throw error;
           if (!staff) { showLoginAlert('No staff account found with this email address.'); return; }
-
           const codeMatch = staff.staff_code && staff.staff_code.trim().toLowerCase() === secret.toLowerCase();
           const phoneDigits = String(staff.phone || '').replace(/\D/g, '');
           const phoneMatch = secretDigits.length >= 10 && phoneDigits.endsWith(secretDigits.slice(-10));
-
-          if (!codeMatch && !phoneMatch) {
-            showLoginAlert('Staff Code or Registered Mobile Number does not match.');
-            return;
-          }
-
+          if (!codeMatch && !phoneMatch) { showLoginAlert('Staff Code or Registered Mobile Number does not match.'); return; }
           safeSet('anar_staff_session_id', String(staff.id));
           await activateStaffSession(staff);
         } catch (err) {
@@ -1705,13 +2050,11 @@
         }
       });
 
-      // Login Mode B: Supabase Auth Email + Password
       document.getElementById('auth-login-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         document.getElementById('login-alert')?.classList.add('hidden');
         const btn = document.getElementById('login-submit-btn');
-        btn.disabled = true;
-        btn.textContent = 'Signing in...';
+        btn.disabled = true; btn.textContent = 'Signing in...';
         try {
           const email = document.getElementById('login-email').value.trim();
           const password = document.getElementById('login-password').value;
@@ -1736,10 +2079,7 @@
           const byEmail = await sb.from('staff').select('*').ilike('email', user.email).maybeSingle();
           if (!byEmail.error && byEmail.data) staff = byEmail.data;
         }
-        if (!staff) {
-          showUnauthorized('No staff profile is linked to this email address. Please contact your administrator.');
-          return;
-        }
+        if (!staff) { showUnauthorized('No staff profile is linked to this email address.'); return; }
         await activateStaffSession(staff);
       }
 
@@ -1754,24 +2094,23 @@
       async function handleSignOut() {
         safeRemove('anar_staff_session_id');
         if (sb) await sb.auth.signOut();
-        authUser = null;
-        staffRecord = null;
-        leads = [];
-        applications = [];
-        tasks = [];
-        activityLogs = [];
+        authUser = null; staffRecord = null; perms = {};
+        leads = []; applications = []; tasks = []; articles = []; services = []; activityLogs = [];
         showScreen('login-screen');
         showToast('Signed out.');
       }
 
       document.getElementById('desktop-logout-btn')?.addEventListener('click', handleSignOut);
+      document.getElementById('mobile-logout-btn')?.addEventListener('click', handleSignOut);
       document.getElementById('unauth-logout-btn')?.addEventListener('click', handleSignOut);
-      document.getElementById('refresh-btn')?.addEventListener('click', () => fetchAllAssignedData(true));
-      document.getElementById('quick-templates-btn')?.addEventListener('click', () => switchTab('templates'));
+      document.getElementById('refresh-btn')?.addEventListener('click', () => fetchLivePortalData(true));
       document.getElementById('dismiss-error-btn')?.addEventListener('click', hideBannerError);
       document.getElementById('modal-close-btn')?.addEventListener('click', closeModal);
       document.getElementById('app-modal')?.addEventListener('click', (e) => { if (e.target.id === 'app-modal') closeModal(); });
-      document.querySelectorAll('.mobile-nav-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.getAttribute('data-tab'))));
+      document.getElementById('confirm-cancel-btn')?.addEventListener('click', closeConfirm);
+      document.getElementById('confirm-ok-btn')?.addEventListener('click', () => { closeConfirm(); if (confirmCb) confirmCb(); });
+      document.getElementById('mobile-more-close')?.addEventListener('click', () => document.getElementById('mobile-more-drawer')?.classList.add('hidden'));
+      document.getElementById('mobile-more-drawer')?.addEventListener('click', (e) => { if (e.target.id === 'mobile-more-drawer') document.getElementById('mobile-more-drawer')?.classList.add('hidden'); });
 
       // ---------------------------------------------------------------------
       // 8. BOOTSTRAP APPLICATION
@@ -1781,7 +2120,6 @@
         await fetchBranding();
         if (!sb) { showScreen('login-screen'); return; }
 
-        // 1. Check Supabase Auth Session
         const { data: sessionData } = await sb.auth.getSession();
         if (sessionData?.session?.user) {
           authUser = sessionData.session.user;
@@ -1789,7 +2127,6 @@
           return;
         }
 
-        // 2. Check Saved Staff Session ID (re-verified live against `staff` table)
         const savedStaffId = safeGet('anar_staff_session_id');
         if (savedStaffId) {
           const { data: staff } = await sb.from('staff').select('*').eq('id', savedStaffId).maybeSingle();
