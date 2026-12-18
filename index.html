@@ -1,14 +1,18 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="hi" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ANAR Security Enterprises | Reliable Security &amp; Complete Workforce Solutions</title>
+  <title>ANAR Security Enterprises | विश्वसनीय सुरक्षा एवं संपूर्ण कार्यबल समाधान</title>
+  <meta name="description" content="ANAR Security Enterprises provides trained security guards, commercial & residential housekeeping, and dependable domestic staffing solutions." />
+  <meta property="og:title" content="ANAR Security Enterprises | Reliable Security & Complete Workforce Solutions" />
+  <meta property="og:description" content="Trained security personnel, housekeeping teams, and dependable domestic staffing under one roof." />
+  <meta property="og:type" content="website" />
 
-  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <!-- Google Fonts: Noto Sans Devanagari, Plus Jakarta Sans & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -19,12 +23,12 @@
           colors: {
             navy: { DEFAULT: '#0B1F3A', light: '#15325B', dark: '#071529' },
             gold: { DEFAULT: '#C8A24A', light: '#DFC178', dark: '#A68332' },
-            surface: '#F8FAFC',
+            surface: '#F4F6F9',
             ink: '#1E293B',
           },
           fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+            sans: ['"Noto Sans Devanagari"', 'Inter', 'system-ui', 'sans-serif'],
+            display: ['"Noto Sans Devanagari"', '"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
           },
         },
       },
@@ -65,6 +69,15 @@
       animation: spin 0.7s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .skeleton {
+      background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s ease-in-out infinite;
+    }
   </style>
 </head>
 <body class="bg-surface text-ink font-sans antialiased selection:bg-gold/30">
@@ -94,32 +107,31 @@
       </a>
 
       <!-- Desktop Navigation Links -->
-      <nav class="hidden xl:flex items-center gap-6 text-sm font-medium text-slate-700">
-        <a href="#home" class="hover:text-navy transition-colors">Home</a>
-        <a href="#services" class="hover:text-navy transition-colors">Services</a>
-        <a href="#about" class="hover:text-navy transition-colors">About</a>
-        <a href="#articles" class="hover:text-navy transition-colors">Articles</a>
-        <a href="#credentials" class="hover:text-navy transition-colors">Credentials</a>
-        <a href="#contact" class="hover:text-navy transition-colors">Contact</a>
+      <nav class="hidden xl:flex items-center gap-7 text-sm font-medium text-slate-700">
+        <a href="#home" data-i18n="nav_home" class="hover:text-navy transition-colors">होम</a>
+        <a href="#services" data-i18n="nav_services" class="hover:text-navy transition-colors">सेवाएँ</a>
+        <a href="#articles" data-i18n="nav_articles" class="hover:text-navy transition-colors">लेख</a>
+        <a href="#about" data-i18n="nav_about" class="hover:text-navy transition-colors">हमारे बारे में</a>
+        <a href="#contact" data-i18n="nav_contact" class="hover:text-navy transition-colors">संपर्क</a>
       </nav>
 
       <!-- Right Controls: Language Toggle + Need a Job? + Request a Service -->
       <div class="hidden lg:flex items-center gap-2.5 shrink-0">
-        <!-- English / Hindi Toggle -->
+        <!-- Hindi / English Toggle (Hindi Default) -->
         <div class="inline-flex items-center bg-slate-100 rounded-xl p-0.5 border border-slate-200">
-          <button id="lang-en-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-navy text-white transition-colors">EN</button>
-          <button id="lang-hi-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy transition-colors">हिंदी</button>
+          <button id="lang-hi-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-navy text-white transition-colors">हिंदी</button>
+          <button id="lang-en-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy transition-colors">EN</button>
         </div>
 
         <!-- Prominent Careers CTA -->
         <a href="careers.html" class="px-3.5 py-2.5 rounded-xl border-2 border-gold bg-gold/10 text-navy font-bold text-xs xl:text-sm hover:bg-gold hover:text-navy transition-colors inline-flex items-center gap-1.5">
           <i data-lucide="briefcase" class="w-4 h-4 text-gold-dark"></i>
-          <span>Need a Job?</span>
+          <span data-i18n="cta_need_job">नौकरी चाहिए?</span>
         </a>
 
         <!-- Primary Inquiry Modal Trigger -->
         <button type="button" data-open-inquiry class="px-4 py-2.5 rounded-xl bg-navy text-white font-semibold text-xs xl:text-sm hover:bg-navy-light transition-colors shadow-xs inline-flex items-center gap-1.5">
-          <span>Request a Service</span>
+          <span data-i18n="cta_request_service">सेवा अनुरोध</span>
           <i data-lucide="arrow-up-right" class="w-4 h-4 text-gold"></i>
         </button>
       </div>
@@ -128,7 +140,7 @@
       <div class="flex lg:hidden items-center gap-2 shrink-0">
         <a href="careers.html" class="px-2.5 py-2 rounded-xl border border-gold bg-gold/10 text-navy font-bold text-xs inline-flex items-center gap-1">
           <i data-lucide="briefcase" class="w-3.5 h-3.5 text-gold-dark"></i>
-          <span>Need a Job?</span>
+          <span data-i18n="cta_need_job">नौकरी चाहिए?</span>
         </a>
         <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" class="p-2.5 rounded-xl border border-slate-200 text-navy hover:bg-slate-50">
           <i data-lucide="menu" class="w-5 h-5"></i>
@@ -139,26 +151,25 @@
     <!-- Mobile Menu Drawer -->
     <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 py-4 space-y-2 shadow-xl">
       <div class="flex items-center justify-between pb-2.5 mb-1 border-b border-slate-100">
-        <span class="text-xs font-semibold text-slate-500">Language / भाषा</span>
+        <span class="text-xs font-semibold text-slate-500">भाषा / Language</span>
         <div class="inline-flex bg-slate-100 rounded-lg p-0.5 border border-slate-200">
-          <button id="mob-lang-en-btn" type="button" class="px-3 py-1 rounded-md text-xs font-semibold bg-navy text-white">English</button>
-          <button id="mob-lang-hi-btn" type="button" class="px-3 py-1 rounded-md text-xs font-semibold text-slate-600">हिंदी</button>
+          <button id="mob-lang-hi-btn" type="button" class="px-3 py-1 rounded-md text-xs font-semibold bg-navy text-white">हिंदी</button>
+          <button id="mob-lang-en-btn" type="button" class="px-3 py-1 rounded-md text-xs font-semibold text-slate-600">English</button>
         </div>
       </div>
 
-      <a href="#home" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface">Home</a>
-      <a href="#services" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface">Services</a>
-      <a href="#about" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface">About Us</a>
-      <a href="#articles" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface">Articles &amp; Updates</a>
-      <a href="#credentials" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface">Credentials</a>
-      <a href="#contact" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface">Contact</a>
+      <a href="#home" data-i18n="nav_home" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface">होम</a>
+      <a href="#services" data-i18n="nav_services" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface">सेवाएँ</a>
+      <a href="#articles" data-i18n="nav_articles" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface">लेख और अपडेट</a>
+      <a href="#about" data-i18n="nav_about" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface">हमारे बारे में</a>
+      <a href="#contact" data-i18n="nav_contact" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface">संपर्क</a>
 
       <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <button type="button" data-open-inquiry class="mobile-nav-link w-full py-3 rounded-xl bg-navy text-white font-bold text-sm text-center">
-          Request a Service
+        <button type="button" data-open-inquiry data-i18n="cta_request_service" class="mobile-nav-link w-full py-3 rounded-xl bg-navy text-white font-bold text-sm text-center">
+          सेवा अनुरोध
         </button>
         <a href="careers.html" class="w-full py-3 rounded-xl border-2 border-gold bg-gold/10 text-navy font-bold text-sm text-center inline-flex items-center justify-center gap-1.5">
-          <i data-lucide="briefcase" class="w-4 h-4 text-gold-dark"></i> Need a Job?
+          <i data-lucide="briefcase" class="w-4 h-4 text-gold-dark"></i> <span data-i18n="cta_need_job">नौकरी चाहिए?</span>
         </a>
       </div>
     </div>
@@ -178,25 +189,25 @@
         <div class="max-w-3xl">
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-gold/40 text-gold-light text-xs font-semibold uppercase tracking-wider mb-6">
             <i data-lucide="shield-check" class="w-4 h-4"></i>
-            <span>Trusted Corporate &amp; Domestic Workforce Partner</span>
+            <span data-i18n="hero_badge">विश्वसनीय कॉर्पोरेट एवं घरेलू कार्यबल भागीदार</span>
           </div>
 
-          <h1 data-bind="hero_headline" class="font-display text-3xl sm:text-5xl lg:text-[52px] font-extrabold tracking-tight leading-[1.15] text-white">
-            Reliable Security &amp; Complete Workforce Solutions Under One Roof.
+          <h1 id="hero-headline-el" class="font-display text-3xl sm:text-5xl lg:text-[50px] font-extrabold tracking-tight leading-[1.2] text-white">
+            विश्वसनीय सुरक्षा और संपूर्ण कार्यबल समाधान एक ही छत के नीचे।
           </h1>
 
-          <p data-bind="hero_subtext" class="mt-5 text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
-            From professional security personnel to housekeeping and domestic staffing, ANAR Security Enterprises provides dependable workforce solutions tailored to your needs.
+          <p id="hero-subtext-el" class="mt-5 text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+            प्रशिक्षित सुरक्षा कर्मियों से लेकर हाउसकीपिंग और घरेलू स्टाफिंग तक, ANAR Security Enterprises आपकी आवश्यकताओं के अनुसार भरोसेमंद कार्यबल समाधान प्रदान करता है।
           </p>
 
           <!-- Primary Hero Actions -->
           <div class="mt-8 flex flex-wrap items-center gap-3.5">
             <button type="button" data-open-inquiry class="px-6 py-3.5 rounded-xl bg-gold text-navy font-bold text-sm hover:bg-gold-light transition-colors shadow-md inline-flex items-center gap-2">
-              <span>Request a Service</span>
+              <span data-i18n="cta_request_service">सेवा अनुरोध</span>
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
-            <a href="#services" class="px-6 py-3.5 rounded-xl bg-white/10 border border-white/25 text-white font-semibold text-sm hover:bg-white/20 transition-colors">
-              Explore Services
+            <a href="#services" data-i18n="cta_explore_services" class="px-6 py-3.5 rounded-xl bg-white/10 border border-white/25 text-white font-semibold text-sm hover:bg-white/20 transition-colors">
+              हमारी सेवाएँ देखें
             </a>
           </div>
 
@@ -208,14 +219,14 @@
             </a>
             <a id="hero-wa-link" href="https://wa.me/919876543210" target="_blank" rel="noreferrer" class="inline-flex items-center gap-2 hover:text-emerald-400 transition-colors">
               <i data-lucide="message-circle" class="w-4 h-4 text-emerald-400"></i>
-              <span>WhatsApp Support</span>
+              <span data-i18n="wa_support">व्हाट्सएप सहायता</span>
             </a>
           </div>
 
           <!-- Subtle Careers Link -->
           <div class="mt-7 pt-5 border-t border-white/15">
             <a href="careers.html" class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-gold-light hover:text-white transition-colors">
-              <span>Looking for employment? Apply on our Careers Portal</span>
+              <span data-i18n="hero_careers_link">क्या आप रोजगार की तलाश में हैं? हमारे करियर पोर्टल पर आवेदन करें</span>
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </a>
           </div>
@@ -232,7 +243,7 @@
           <a id="strip-phone-link" href="tel:+919876543210" class="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-surface transition-colors">
             <span class="w-8 h-8 rounded-lg bg-navy/5 text-navy flex items-center justify-center shrink-0"><i data-lucide="phone" class="w-4 h-4 text-gold-dark"></i></span>
             <div class="min-w-0">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Call Us</div>
+              <div data-i18n="strip_call" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">कॉल करें</div>
               <div data-bind="phone" class="font-bold text-navy truncate">+91 98765 43210</div>
             </div>
           </a>
@@ -240,15 +251,15 @@
           <a id="strip-wa-link" href="https://wa.me/919876543210" target="_blank" rel="noreferrer" class="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-surface transition-colors">
             <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><i data-lucide="message-circle" class="w-4 h-4"></i></span>
             <div class="min-w-0">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">WhatsApp</div>
-              <div class="font-bold text-navy truncate">Instant Chat</div>
+              <div data-i18n="strip_wa" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">व्हाट्सएप</div>
+              <div data-i18n="strip_wa_sub" class="font-bold text-navy truncate">तुरंत चैट करें</div>
             </div>
           </a>
 
           <a id="strip-email-link" href="mailto:info@anarsecurity.com" class="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-surface transition-colors">
             <span class="w-8 h-8 rounded-lg bg-navy/5 text-navy flex items-center justify-center shrink-0"><i data-lucide="mail" class="w-4 h-4 text-gold-dark"></i></span>
             <div class="min-w-0">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Email</div>
+              <div data-i18n="strip_email" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">ईमेल</div>
               <div data-bind="email" class="font-bold text-navy truncate">info@anarsecurity.com</div>
             </div>
           </a>
@@ -256,7 +267,7 @@
           <div class="flex items-center gap-2.5 p-2.5 rounded-xl">
             <span class="w-8 h-8 rounded-lg bg-navy/5 text-navy flex items-center justify-center shrink-0"><i data-lucide="clock" class="w-4 h-4 text-gold-dark"></i></span>
             <div class="min-w-0">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Business Hours</div>
+              <div data-i18n="strip_hours" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">कार्य समय</div>
               <div data-bind="business_hours" class="font-bold text-navy truncate">Mon - Sat: 9:00 AM - 7:00 PM</div>
             </div>
           </div>
@@ -264,8 +275,8 @@
           <a id="strip-maps-link" href="https://maps.google.com/?q=Ranchi,Jharkhand" target="_blank" rel="noreferrer" class="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-surface transition-colors">
             <span class="w-8 h-8 rounded-lg bg-navy/5 text-navy flex items-center justify-center shrink-0"><i data-lucide="map-pin" class="w-4 h-4 text-gold-dark"></i></span>
             <div class="min-w-0">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Office Location</div>
-              <div class="font-bold text-navy truncate">View on Google Maps</div>
+              <div data-i18n="strip_location" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">कार्यालय पता</div>
+              <div data-i18n="strip_maps" class="font-bold text-navy truncate">गूगल मैप्स पर देखें</div>
             </div>
           </a>
         </div>
@@ -279,27 +290,27 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
           <div class="max-w-2xl">
-            <div class="text-xs font-bold uppercase tracking-wider text-gold-dark mb-2">Our Core Capabilities</div>
-            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-navy">
-              Comprehensive Security &amp; Workforce Services
+            <div data-i18n="services_eyebrow" class="text-xs font-bold uppercase tracking-wider text-gold-dark mb-2">हमारी प्रमुख सेवाएँ</div>
+            <h2 data-i18n="services_heading" class="font-display text-2xl sm:text-3xl font-extrabold text-navy">
+              संपूर्ण सुरक्षा एवं कार्यबल सेवाएँ
             </h2>
-            <p class="mt-2.5 text-sm sm:text-base text-slate-600">
-              Select a service below to enquire or hire trained, verified personnel for your premises.
+            <p data-i18n="services_subtext" class="mt-2.5 text-sm sm:text-base text-slate-600">
+              अपने परिसर के लिए प्रशिक्षित और सत्यापित कर्मियों की सेवा लेने हेतु नीचे अपनी आवश्यकता चुनें।
             </p>
           </div>
           <button type="button" data-open-inquiry class="self-start md:self-auto px-5 py-2.5 rounded-xl bg-navy text-white text-xs sm:text-sm font-bold hover:bg-navy-light transition-colors inline-flex items-center gap-2">
-            <span>Custom Workforce Enquiry</span>
+            <span data-i18n="cta_custom_workforce">कस्टम कार्यबल पूछताछ</span>
             <i data-lucide="arrow-up-right" class="w-4 h-4 text-gold"></i>
           </button>
         </div>
 
         <!-- Category Filter Tabs -->
         <div id="service-tabs" class="flex flex-wrap gap-2 mb-8">
-          <button type="button" data-cat="All" class="service-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-navy text-white transition-colors">All</button>
-          <button type="button" data-cat="Security Services" class="service-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:border-navy transition-colors">Security Services</button>
-          <button type="button" data-cat="Housekeeping Services" class="service-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:border-navy transition-colors">Housekeeping Services</button>
-          <button type="button" data-cat="Domestic Staffing" class="service-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:border-navy transition-colors">Domestic Staffing</button>
-          <button type="button" data-cat="Other Services" class="service-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:border-navy transition-colors">Other Services</button>
+          <button type="button" data-cat="All" data-i18n="tab_all" class="service-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-navy text-white transition-colors">सभी</button>
+          <button type="button" data-cat="Security Services" data-i18n="tab_security" class="service-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:border-navy transition-colors">सुरक्षा सेवाएँ</button>
+          <button type="button" data-cat="Housekeeping Services" data-i18n="tab_housekeeping" class="service-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:border-navy transition-colors">हाउसकीपिंग सेवाएँ</button>
+          <button type="button" data-cat="Domestic Staffing" data-i18n="tab_domestic" class="service-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:border-navy transition-colors">घरेलू स्टाफिंग</button>
+          <button type="button" data-cat="Other Services" data-i18n="tab_other" class="service-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:border-navy transition-colors">अन्य सेवाएँ</button>
         </div>
 
         <!-- Services Grid -->
@@ -308,18 +319,18 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- 5. LATEST ARTICLES & UPDATES (BILINGUAL EN / HI)                    -->
+    <!-- 5. LATEST ARTICLES & UPDATES (100% DATABASE-DRIVEN)                 -->
     <!-- =================================================================== -->
     <section id="articles" class="py-16 sm:py-20 bg-white border-b border-slate-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
-            <div id="articles-eyebrow" class="text-xs font-bold uppercase tracking-wider text-gold-dark mb-2">News &amp; Insights</div>
-            <h2 id="articles-heading" class="font-display text-2xl sm:text-3xl font-extrabold text-navy">Latest Articles &amp; Updates</h2>
+            <div id="articles-eyebrow" class="text-xs font-bold uppercase tracking-wider text-gold-dark mb-2">समाचार और अपडेट</div>
+            <h2 id="articles-heading" class="font-display text-2xl sm:text-3xl font-extrabold text-navy">नवीनतम लेख और घोषणाएँ</h2>
           </div>
           <div class="inline-flex items-center gap-2 text-xs text-slate-500 bg-surface px-3.5 py-2 rounded-xl border border-slate-200">
             <i data-lucide="globe" class="w-4 h-4 text-navy"></i>
-            <span>Language: <strong id="articles-lang-label" class="text-navy">English</strong></span>
+            <span><span data-i18n="reading_lang">भाषा:</span> <strong id="articles-lang-label" class="text-navy">हिंदी (Hindi)</strong></span>
           </div>
         </div>
 
@@ -330,21 +341,21 @@
     <!-- =================================================================== -->
     <!-- 6. ABOUT US SECTION                                                 -->
     <!-- =================================================================== -->
-    <section id="about" class="py-16 sm:py-20 bg-surface border-b border-slate-200">
+    <section id="about" class="py-16 sm:py-20 bg-surface">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div class="lg:col-span-7 space-y-5">
             <div>
-              <div class="text-xs font-bold uppercase tracking-wider text-gold-dark mb-2">About Us</div>
-              <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-navy">
-                Built on Discipline, Integrity &amp; Operational Reliability
+              <div data-i18n="about_eyebrow" class="text-xs font-bold uppercase tracking-wider text-gold-dark mb-2">हमारे बारे में</div>
+              <h2 data-i18n="about_heading" class="font-display text-2xl sm:text-3xl font-extrabold text-navy">
+                अनुशासन, ईमानदारी और विश्वसनीयता पर आधारित
               </h2>
             </div>
             <p id="about-intro" class="text-sm sm:text-base text-slate-600 leading-relaxed"></p>
             <p id="about-history" class="text-sm text-slate-600 leading-relaxed hidden"></p>
 
             <div class="pt-2">
-              <div class="text-xs font-bold uppercase tracking-wider text-navy mb-2.5">Core Values</div>
+              <div data-i18n="about_values_label" class="text-xs font-bold uppercase tracking-wider text-navy mb-2.5">हमारे मूल मूल्य</div>
               <div id="about-values" class="flex flex-wrap gap-2"></div>
             </div>
           </div>
@@ -354,7 +365,7 @@
               <div class="w-10 h-10 rounded-xl bg-navy text-gold flex items-center justify-center mb-3">
                 <i data-lucide="target" class="w-5 h-5"></i>
               </div>
-              <h3 class="font-display font-bold text-base text-navy mb-1.5">Our Mission</h3>
+              <h3 data-i18n="about_mission_title" class="font-display font-bold text-base text-navy mb-1.5">हमारा मिशन</h3>
               <p id="about-mission" class="text-sm text-slate-600 leading-relaxed"></p>
             </div>
 
@@ -362,32 +373,17 @@
               <div class="w-10 h-10 rounded-xl bg-navy text-gold flex items-center justify-center mb-3">
                 <i data-lucide="eye" class="w-5 h-5"></i>
               </div>
-              <h3 class="font-display font-bold text-base text-navy mb-1.5">Our Vision</h3>
+              <h3 data-i18n="about_vision_title" class="font-display font-bold text-base text-navy mb-1.5">हमारा विज़न</h3>
               <p id="about-vision" class="text-sm text-slate-600 leading-relaxed"></p>
             </div>
           </div>
         </div>
       </div>
     </section>
-
-    <!-- =================================================================== -->
-    <!-- 7. OUR CERTIFICATIONS & CREDENTIALS                                 -->
-    <!-- =================================================================== -->
-    <section id="credentials" class="py-16 sm:py-20 bg-white border-b border-slate-200">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="mb-10">
-          <div class="text-xs font-bold uppercase tracking-wider text-gold-dark mb-2">Verified Documentation</div>
-          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-navy">Our Certifications &amp; Credentials</h2>
-          <p class="text-sm text-slate-600 mt-1.5">Official public credentials and compliance documentation approved for display.</p>
-        </div>
-
-        <div id="certificates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-      </div>
-    </section>
   </main>
 
   <!-- ===================================================================== -->
-  <!-- 8. CONTACT & CORPORATE FOOTER                                         -->
+  <!-- 7. CONTACT & CORPORATE FOOTER                                         -->
   <!-- ===================================================================== -->
   <footer id="contact" class="bg-navy text-slate-300 pt-16 pb-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -400,13 +396,13 @@
             </div>
             <span data-bind="company_name" class="font-display font-bold text-lg text-white">ANAR Security Enterprises</span>
           </div>
-          <p data-bind="hero_subtext" class="text-xs text-slate-400 leading-relaxed"></p>
+          <p id="footer-subtext-el" class="text-xs text-slate-400 leading-relaxed"></p>
           <div class="flex flex-wrap gap-2.5 pt-1">
-            <button type="button" data-open-inquiry class="px-4 py-2.5 rounded-xl bg-gold text-navy font-bold text-xs hover:bg-gold-light transition-colors">
-              Request a Service
+            <button type="button" data-open-inquiry data-i18n="cta_request_service" class="px-4 py-2.5 rounded-xl bg-gold text-navy font-bold text-xs hover:bg-gold-light transition-colors">
+              सेवा अनुरोध
             </button>
-            <a href="careers.html" class="px-4 py-2.5 rounded-xl border border-white/25 text-white font-semibold text-xs hover:bg-white/10 transition-colors">
-              Need a Job?
+            <a href="careers.html" data-i18n="cta_need_job" class="px-4 py-2.5 rounded-xl border border-white/25 text-white font-semibold text-xs hover:bg-white/10 transition-colors">
+              नौकरी चाहिए?
             </a>
           </div>
           <div id="footer-socials" class="flex items-center gap-2 pt-2"></div>
@@ -414,44 +410,43 @@
 
         <!-- Navigation -->
         <div class="lg:col-span-3">
-          <h4 class="font-display font-bold text-white text-sm mb-4">Quick Links</h4>
+          <h4 data-i18n="footer_quick_links" class="font-display font-bold text-white text-sm mb-4">त्वरित लिंक</h4>
           <ul class="space-y-2.5 text-xs">
-            <li><a href="#home" class="hover:text-gold transition-colors">Home</a></li>
-            <li><a href="#services" class="hover:text-gold transition-colors">Our Services</a></li>
-            <li><a href="#about" class="hover:text-gold transition-colors">About Us</a></li>
-            <li><a href="#articles" class="hover:text-gold transition-colors">Articles &amp; Updates</a></li>
-            <li><a href="#credentials" class="hover:text-gold transition-colors">Certifications</a></li>
-            <li><a href="careers.html" class="text-gold-light font-semibold hover:text-white transition-colors">Careers Portal &rarr;</a></li>
+            <li><a href="#home" data-i18n="nav_home" class="hover:text-gold transition-colors">होम</a></li>
+            <li><a href="#services" data-i18n="nav_services" class="hover:text-gold transition-colors">सेवाएँ</a></li>
+            <li><a href="#articles" data-i18n="nav_articles" class="hover:text-gold transition-colors">लेख और अपडेट</a></li>
+            <li><a href="#about" data-i18n="nav_about" class="hover:text-gold transition-colors">हमारे बारे में</a></li>
+            <li><a href="careers.html" data-i18n="footer_careers_portal" class="text-gold-light font-semibold hover:text-white transition-colors">करियर पोर्टल &rarr;</a></li>
           </ul>
         </div>
 
         <!-- Contact Details -->
         <div class="lg:col-span-5">
-          <h4 class="font-display font-bold text-white text-sm mb-4">Contact Information</h4>
+          <h4 data-i18n="footer_contact_heading" class="font-display font-bold text-white text-sm mb-4">संपर्क जानकारी</h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <a id="footer-phone-link" href="tel:+919876543210" class="flex items-start gap-2.5 hover:text-gold transition-colors">
               <i data-lucide="phone" class="w-4 h-4 text-gold shrink-0 mt-0.5"></i>
-              <div><div class="font-semibold text-white">Phone</div><div data-bind="phone">+91 98765 43210</div></div>
+              <div><div data-i18n="strip_call" class="font-semibold text-white">कॉल करें</div><div data-bind="phone">+91 98765 43210</div></div>
             </a>
             <a id="footer-wa-link" href="https://wa.me/919876543210" target="_blank" rel="noreferrer" class="flex items-start gap-2.5 hover:text-emerald-400 transition-colors">
               <i data-lucide="message-circle" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
-              <div><div class="font-semibold text-white">WhatsApp</div><div>Chat with our team</div></div>
+              <div><div data-i18n="strip_wa" class="font-semibold text-white">व्हाट्सएप</div><div data-i18n="footer_wa_chat">हमारी टीम से चैट करें</div></div>
             </a>
             <a id="footer-email-link" href="mailto:info@anarsecurity.com" class="flex items-start gap-2.5 hover:text-gold transition-colors">
               <i data-lucide="mail" class="w-4 h-4 text-gold shrink-0 mt-0.5"></i>
-              <div><div class="font-semibold text-white">Email</div><div data-bind="email">info@anarsecurity.com</div></div>
+              <div><div data-i18n="strip_email" class="font-semibold text-white">ईमेल</div><div data-bind="email">info@anarsecurity.com</div></div>
             </a>
             <div class="flex items-start gap-2.5">
               <i data-lucide="clock" class="w-4 h-4 text-gold shrink-0 mt-0.5"></i>
-              <div><div class="font-semibold text-white">Business Hours</div><div data-bind="business_hours">Mon - Sat: 9:00 AM - 7:00 PM</div></div>
+              <div><div data-i18n="strip_hours" class="font-semibold text-white">कार्य समय</div><div data-bind="business_hours">Mon - Sat: 9:00 AM - 7:00 PM</div></div>
             </div>
             <div class="sm:col-span-2 flex items-start gap-2.5">
               <i data-lucide="map-pin" class="w-4 h-4 text-gold shrink-0 mt-0.5"></i>
               <div>
-                <div class="font-semibold text-white">Office Address</div>
+                <div data-i18n="strip_location" class="font-semibold text-white">कार्यालय पता</div>
                 <div data-bind="address" class="mb-2">Ranchi, Jharkhand, India</div>
                 <a id="footer-maps-link" href="https://maps.google.com/?q=Ranchi,Jharkhand" target="_blank" rel="noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-gold hover:text-navy text-xs font-semibold transition-colors">
-                  <i data-lucide="navigation" class="w-3.5 h-3.5"></i> Open in Google Maps
+                  <i data-lucide="navigation" class="w-3.5 h-3.5"></i> <span data-i18n="strip_maps">गूगल मैप्स पर देखें</span>
                 </a>
               </div>
             </div>
@@ -462,8 +457,8 @@
       <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
         <div id="footer-copyright">&copy; 2026 ANAR Security Enterprises. All rights reserved.</div>
         <div class="flex items-center gap-5">
-          <button type="button" id="open-privacy-btn" class="hover:text-gold transition-colors">Privacy Policy</button>
-          <button type="button" id="open-terms-btn" class="hover:text-gold transition-colors">Terms &amp; Conditions</button>
+          <button type="button" id="open-privacy-btn" data-i18n="footer_privacy" class="hover:text-gold transition-colors">गोपनीयता नीति</button>
+          <button type="button" id="open-terms-btn" data-i18n="footer_terms" class="hover:text-gold transition-colors">नियम एवं शर्तें</button>
         </div>
       </div>
     </div>
@@ -471,7 +466,7 @@
 
   <!-- Floating WhatsApp Quick-Chat Button -->
   <a id="floating-wa-btn" href="https://wa.me/919876543210" target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"
-    class="fixed bottom-5 right-5 z-30 w-13 h-13 p-3.5 rounded-full bg-emerald-600 text-white shadow-xl hover:bg-emerald-700 flex items-center justify-center transition-transform hover:scale-105">
+    class="fixed bottom-5 right-5 z-30 p-3.5 rounded-full bg-emerald-600 text-white shadow-xl hover:bg-emerald-700 flex items-center justify-center transition-transform hover:scale-105">
     <i data-lucide="message-circle" class="w-6 h-6"></i>
   </a>
 
@@ -483,8 +478,8 @@
       <!-- Modal Header -->
       <div class="px-6 py-4 bg-navy text-white flex items-center justify-between gap-3 shrink-0">
         <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-gold-light">Service Enquiry</div>
-          <h3 id="inquiry-modal-title" class="font-display font-bold text-lg sm:text-xl leading-tight">Tell Us What Service You Need</h3>
+          <div data-i18n="modal_eyebrow" class="text-[11px] font-bold uppercase tracking-wider text-gold-light">सेवा पूछताछ</div>
+          <h3 id="inquiry-modal-title" data-i18n="modal_title" class="font-display font-bold text-lg sm:text-xl leading-tight">हमें बताएं कि आपको किस सेवा की आवश्यकता है</h3>
         </div>
         <button id="inquiry-modal-close" type="button" aria-label="Close modal" class="p-2 rounded-xl hover:bg-white/10 text-slate-300 hover:text-white transition-colors">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -503,37 +498,37 @@
         <form id="inquiry-form" class="space-y-4" novalidate>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label for="inq-full-name" class="block text-xs font-semibold text-slate-700 mb-1">Full Name <span class="text-red-500">*</span></label>
-              <input id="inq-full-name" name="full_name" type="text" required placeholder="Enter your full name"
+              <label for="inq-full-name" class="block text-xs font-semibold text-slate-700 mb-1"><span data-i18n="lbl_name">पूरा नाम</span> <span class="text-red-500">*</span></label>
+              <input id="inq-full-name" name="full_name" type="text" required placeholder="अपना पूरा नाम लिखें"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
             </div>
             <div>
-              <label for="inq-mobile" class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number <span class="text-red-500">*</span></label>
-              <input id="inq-mobile" name="mobile" type="tel" required placeholder="10-digit mobile number"
+              <label for="inq-mobile" class="block text-xs font-semibold text-slate-700 mb-1"><span data-i18n="lbl_mobile">मोबाइल नंबर</span> <span class="text-red-500">*</span></label>
+              <input id="inq-mobile" name="mobile" type="tel" required placeholder="10 अंकों का मोबाइल नंबर"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
             </div>
             <div>
-              <label for="inq-email" class="block text-xs font-semibold text-slate-700 mb-1">Email Address <span class="text-slate-400 font-normal">(Optional)</span></label>
+              <label for="inq-email" class="block text-xs font-semibold text-slate-700 mb-1"><span data-i18n="lbl_email">ईमेल पता</span> <span class="text-slate-400 font-normal" data-i18n="lbl_optional">(वैकल्पिक)</span></label>
               <input id="inq-email" name="email" type="email" placeholder="name@company.com"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
             </div>
             <div>
-              <label for="inq-city" class="block text-xs font-semibold text-slate-700 mb-1">City <span class="text-red-500">*</span></label>
-              <input id="inq-city" name="city" type="text" required placeholder="e.g., Ranchi"
+              <label for="inq-city" class="block text-xs font-semibold text-slate-700 mb-1"><span data-i18n="lbl_city">शहर</span> <span class="text-red-500">*</span></label>
+              <input id="inq-city" name="city" type="text" required placeholder="जैसे: रांची"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
             </div>
             <div class="sm:col-span-2">
-              <label for="inq-location" class="block text-xs font-semibold text-slate-700 mb-1">Location / Area <span class="text-red-500">*</span></label>
-              <input id="inq-location" name="location_area" type="text" required placeholder="Colony, Sector, Building, or Landmark"
+              <label for="inq-location" class="block text-xs font-semibold text-slate-700 mb-1"><span data-i18n="lbl_location">स्थान / क्षेत्र</span> <span class="text-red-500">*</span></label>
+              <input id="inq-location" name="location_area" type="text" required placeholder="कॉलोनी, सेक्टर, बिल्डिंग या लैंडमार्क"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
             </div>
 
             <!-- Grouped Service Required Dropdown -->
             <div class="sm:col-span-2">
-              <label for="inq-service" class="block text-xs font-semibold text-slate-700 mb-1">Service Required <span class="text-red-500">*</span></label>
+              <label for="inq-service" class="block text-xs font-semibold text-slate-700 mb-1"><span data-i18n="lbl_service">आवश्यक सेवा</span> <span class="text-red-500">*</span></label>
               <select id="inq-service" name="service_required" required
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-navy">
-                <option value="">-- Select a Service --</option>
+                <option value="">-- सेवा चुनें / Select a Service --</option>
                 <optgroup label="Security Services">
                   <option value="Security Guards">Security Guards</option>
                   <option value="Armed Security Personnel">Armed Security Personnel (subject to licensing)</option>
@@ -578,24 +573,24 @@
             <div id="inq-conditional-box" class="hidden sm:col-span-2 p-4 rounded-xl bg-navy/5 border border-navy/15 grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
 
             <div>
-              <label for="inq-personnel" class="block text-xs font-semibold text-slate-700 mb-1">Number of Personnel</label>
+              <label for="inq-personnel" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_personnel">आवश्यक कर्मियों की संख्या</label>
               <input id="inq-personnel" name="personnel_count" type="number" min="1" value="1"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
             </div>
             <div>
-              <label for="inq-start-date" class="block text-xs font-semibold text-slate-700 mb-1">Required Start Date</label>
+              <label for="inq-start-date" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_start_date">सेवा प्रारंभ तिथि</label>
               <input id="inq-start-date" name="start_date" type="date"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
             </div>
             <div class="sm:col-span-2">
-              <label for="inq-duration" class="block text-xs font-semibold text-slate-700 mb-1">Duration of Service</label>
+              <label for="inq-duration" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_duration">सेवा की अवधि</label>
               <select id="inq-duration" name="duration"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-navy">
-                <option value="One-Time / Event">One-Time / Event</option>
-                <option value="1–3 Months">1–3 Months</option>
-                <option value="6 Months">6 Months</option>
-                <option value="Annual Contract">Annual Contract</option>
-                <option value="Ongoing / Permanent" selected>Ongoing / Permanent</option>
+                <option value="One-Time / Event">एक बार / इवेंट (One-Time / Event)</option>
+                <option value="1–3 Months">1–3 महीने (1–3 Months)</option>
+                <option value="6 Months">6 महीने (6 Months)</option>
+                <option value="Annual Contract">वार्षिक अनुबंध (Annual Contract)</option>
+                <option value="Ongoing / Permanent" selected>नियमित / स्थायी (Ongoing / Permanent)</option>
               </select>
             </div>
           </div>
@@ -604,17 +599,17 @@
           <div id="inq-admin-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1"></div>
 
           <div>
-            <label for="inq-notes" class="block text-xs font-semibold text-slate-700 mb-1">Additional Requirements</label>
-            <textarea id="inq-notes" name="additional_requirements" rows="3" placeholder="Share any specific shift timings, site details, or instructions..."
+            <label for="inq-notes" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_notes">अतिरिक्त आवश्यकताएँ</label>
+            <textarea id="inq-notes" name="additional_requirements" rows="3" placeholder="शिफ्ट का समय, कार्यस्थल विवरण या कोई विशेष निर्देश लिखें..."
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy"></textarea>
           </div>
 
           <div class="pt-2 flex flex-col sm:flex-row gap-2.5 sm:justify-end">
-            <button type="button" id="inq-cancel-btn" class="px-5 py-3 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50">
-              Cancel
+            <button type="button" id="inq-cancel-btn" data-i18n="btn_cancel" class="px-5 py-3 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50">
+              रद्द करें
             </button>
             <button type="submit" id="inq-submit-btn" class="px-6 py-3 rounded-xl bg-navy text-white font-bold text-sm hover:bg-navy-light transition-colors inline-flex items-center justify-center gap-2">
-              <span>Submit Service Enquiry</span>
+              <span data-i18n="btn_submit_inquiry">सेवा पूछताछ जमा करें</span>
               <i data-lucide="send" class="w-4 h-4 text-gold"></i>
             </button>
           </div>
@@ -626,9 +621,9 @@
             <i data-lucide="check-circle-2" class="w-9 h-9"></i>
           </div>
           <div>
-            <h4 class="font-display text-xl font-bold text-navy">Enquiry Submitted Successfully</h4>
-            <p class="text-sm text-slate-600 mt-1 max-w-md mx-auto">
-              Thank you for contacting ANAR Security Enterprises. Our operations team will reach out to you shortly.
+            <h4 data-i18n="conf_title" class="font-display text-xl font-bold text-navy">पूछताछ सफलतापूर्वक प्राप्त हुई</h4>
+            <p data-i18n="conf_sub" class="text-sm text-slate-600 mt-1 max-w-md mx-auto">
+              ANAR Security Enterprises से संपर्क करने के लिए धन्यवाद। हमारी टीम शीघ्र ही आपसे संपर्क करेगी।
             </p>
           </div>
           <div class="inline-block px-4 py-2 rounded-xl bg-navy/5 border border-navy/15 font-mono text-sm font-bold text-navy">
@@ -637,10 +632,10 @@
           <div id="conf-summary" class="text-left bg-surface rounded-xl p-4 border border-slate-200 text-xs space-y-1.5 max-w-md mx-auto"></div>
           <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             <a id="conf-wa-btn" href="#" target="_blank" rel="noreferrer" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 inline-flex items-center justify-center gap-2">
-              <i data-lucide="message-circle" class="w-4 h-4"></i> Send Details on WhatsApp
+              <i data-lucide="message-circle" class="w-4 h-4"></i> <span data-i18n="conf_wa_btn">व्हाट्सएप पर विवरण भेजें</span>
             </a>
-            <button id="conf-done-btn" type="button" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-navy text-white font-semibold text-sm hover:bg-navy-light">
-              Done / Submit Another
+            <button id="conf-done-btn" type="button" data-i18n="conf_done_btn" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-navy text-white font-semibold text-sm hover:bg-navy-light">
+              पूर्ण / नया अनुरोध
             </button>
           </div>
         </div>
@@ -649,7 +644,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- REUSABLE READER / LIGHTBOX MODAL (Articles, Certificates, Legal)      -->
+  <!-- REUSABLE READER MODAL (Articles & Legal Policies)                     -->
   <!-- ===================================================================== -->
   <div id="reader-modal" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto" role="dialog" aria-modal="true">
     <div class="modal-card bg-white rounded-t-2xl sm:rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
@@ -669,11 +664,36 @@
   <script>
     (function () {
       // ---------------------------------------------------------------------
-      // 1. SUPABASE CLIENT INITIALIZATION
+      // 1. SAFE STORAGE & SUPABASE CLIENT INITIALIZATION
       // ---------------------------------------------------------------------
+      function safeGetStorage(key, fallback) {
+        try {
+          return window.localStorage.getItem(key) || fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function safeSetStorage(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+        } catch {
+          // Ignore storage restrictions in sandboxed preview environments
+        }
+      }
+
       const SUPABASE_URL = 'https://khunrholwhzjqaodsuov.supabase.co';
       const SUPABASE_ANON_KEY = 'sb_publishable_x7rWv2DSjj8XVEIPQBGILw_uLubytGz';
-      const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+      let sb = null;
+      try {
+        if (window.supabase && typeof window.supabase.createClient === 'function') {
+          sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+            auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+          });
+        }
+      } catch (err) {
+        console.warn('Supabase init warning:', err);
+      }
 
       // ---------------------------------------------------------------------
       // 2. CORPORATE FALLBACK DATA (Overridden by Live Supabase Records)
@@ -711,41 +731,60 @@
         { id: 's7', category: 'Other Services', title: 'Office Support Staff & Receptionists', description: 'Presentable front-desk receptionists, office helpers, and floor supervisors to keep daily business operations running smoothly.', image_url: '' },
       ];
 
-      const DEFAULT_ARTICLES = [
-        {
-          id: 'demo-art-1',
-          category: 'Security Awareness',
-          publish_date: '2026-12-05',
-          title_en: '5 Essential Night-Shift Security Protocols for Residential Societies',
-          summary_en: 'How structured visitor verification, hourly patrols, and clear escalation protocols keep residential communities safe after sunset.',
-          content_en: 'Maintaining a secure residential complex after sunset requires structured vigilance and clear operational discipline.\n\nKey protocols we train every security guard to follow include:\n- Strict visitor and delivery verification at the main gate with register logs.\n- Scheduled perimeter patrols covering parking zones and blind spots.\n- Immediate escalation procedures for unauthorized entry or emergencies.\n- Regular coordination with society management for lighting and CCTV checks.',
-          title_hi: 'आवासीय सोसायटियों के लिए 5 आवश्यक नाइट-शिफ्ट सुरक्षा प्रोटोकॉल',
-          summary_hi: 'सूर्यास्त के बाद आवासीय परिसरों को सुरक्षित रखने के लिए आगंतुक सत्यापन, नियमित गश्त और त्वरित कार्रवाई के प्रमुख नियम।',
-          content_hi: 'सूर्यास्त के बाद किसी आवासीय परिसर को सुरक्षित बनाए रखने के लिए सुव्यवस्थित सतर्कता और अनुशासन की आवश्यकता होती है।\n\nप्रमुख सुरक्षा प्रोटोकॉल:\n- मुख्य द्वार पर आगंतुकों और डिलीवरी कर्मियों का सख्त सत्यापन।\n- पार्किंग क्षेत्र और कम रोशनी वाले हिस्सों में नियमित गश्त।\n- आपातकालीन स्थिति में त्वरित सूचना और कार्रवाई।\n- सीसीटीवी और प्रकाश व्यवस्था की नियमित जांच।',
-          cover_image_url: 'https://images.unsplash.com/photo-1582139329536-e7284fece509?auto=format&fit=crop&w=900&q=80',
+      // Full Bilingual UI Dictionary (Hindi Default + English Toggle)
+      const I18N = {
+        hi: {
+          nav_home: 'होम', nav_services: 'सेवाएँ', nav_about: 'हमारे बारे में', nav_articles: 'लेख', nav_contact: 'संपर्क',
+          cta_need_job: 'नौकरी चाहिए?', cta_request_service: 'सेवा अनुरोध', cta_explore_services: 'हमारी सेवाएँ देखें', cta_custom_workforce: 'कस्टम कार्यबल पूछताछ',
+          hero_badge: 'विश्वसनीय कॉर्पोरेट एवं घरेलू कार्यबल भागीदार',
+          hero_headline_default: 'विश्वसनीय सुरक्षा और संपूर्ण कार्यबल समाधान एक ही छत के नीचे।',
+          hero_subtext_default: 'प्रशिक्षित सुरक्षा कर्मियों से लेकर हाउसकीपिंग और घरेलू स्टाफिंग तक, ANAR Security Enterprises आपकी आवश्यकताओं के अनुसार भरोसेमंद कार्यबल समाधान प्रदान करता है।',
+          wa_support: 'व्हाट्सएप सहायता', hero_careers_link: 'क्या आप रोजगार की तलाश में हैं? हमारे करियर पोर्टल पर आवेदन करें',
+          strip_call: 'कॉल करें', strip_wa: 'व्हाट्सएप', strip_wa_sub: 'तुरंत चैट करें', strip_email: 'ईमेल', strip_hours: 'कार्य समय', strip_location: 'कार्यालय पता', strip_maps: 'गूगल मैप्स पर देखें',
+          services_eyebrow: 'हमारी प्रमुख सेवाएँ', services_heading: 'संपूर्ण सुरक्षा एवं कार्यबल सेवाएँ', services_subtext: 'अपने परिसर के लिए प्रशिक्षित और सत्यापित कर्मियों की सेवा लेने हेतु नीचे अपनी आवश्यकता चुनें।',
+          tab_all: 'सभी', tab_security: 'सुरक्षा सेवाएँ', tab_housekeeping: 'हाउसकीपिंग सेवाएँ', tab_domestic: 'घरेलू स्टाफिंग', tab_other: 'अन्य सेवाएँ',
+          btn_enquire_hire: 'पूछताछ / हायर करें', reading_lang: 'भाषा:',
+          articles_eyebrow: 'समाचार और अपडेट', articles_heading: 'नवीनतम लेख और घोषणाएँ',
+          about_eyebrow: 'हमारे बारे में', about_heading: 'अनुशासन, ईमानदारी और विश्वसनीयता पर आधारित', about_values_label: 'हमारे मूल मूल्य', about_mission_title: 'हमारा मिशन', about_vision_title: 'हमारा विज़न',
+          footer_quick_links: 'त्वरित लिंक', footer_careers_portal: 'करियर पोर्टल →', footer_contact_heading: 'संपर्क जानकारी', footer_wa_chat: 'हमारी टीम से चैट करें', footer_privacy: 'गोपनीयता नीति', footer_terms: 'नियम एवं शर्तें',
+          modal_eyebrow: 'सेवा पूछताछ', modal_title: 'हमें बताएं कि आपको किस सेवा की आवश्यकता है',
+          lbl_name: 'पूरा नाम', lbl_mobile: 'मोबाइल नंबर', lbl_email: 'ईमेल पता', lbl_optional: '(वैकल्पिक)', lbl_city: 'शहर', lbl_location: 'स्थान / क्षेत्र', lbl_service: 'आवश्यक सेवा', lbl_personnel: 'आवश्यक कर्मियों की संख्या', lbl_start_date: 'सेवा प्रारंभ तिथि', lbl_duration: 'सेवा की अवधि', lbl_notes: 'अतिरिक्त आवश्यकताएँ',
+          btn_cancel: 'रद्द करें', btn_submit_inquiry: 'सेवा पूछताछ जमा करें',
+          conf_title: 'पूछताछ सफलतापूर्वक प्राप्त हुई', conf_sub: 'ANAR Security Enterprises से संपर्क करने के लिए धन्यवाद। हमारी टीम शीघ्र ही आपसे संपर्क करेगी।', conf_wa_btn: 'व्हाट्सएप पर विवरण भेजें', conf_done_btn: 'पूर्ण / नया अनुरोध',
+          articles_empty: 'अभी कोई लेख या अपडेट प्रकाशित नहीं किया गया है।',
+          read_more: 'पूरा पढ़ें',
         },
-        {
-          id: 'demo-art-2',
-          category: 'Housekeeping Tips',
-          publish_date: '2026-12-01',
-          title_en: 'Why Professional Office Housekeeping Boosts Workplace Productivity',
-          summary_en: 'A clean, sanitized workspace reduces sick days, improves morale, and leaves a lasting impression on visiting clients.',
-          content_en: 'A clean, sanitized, and well-organized workspace directly impacts employee morale, health, and client impressions.\n\nOur commercial housekeeping teams follow color-coded microfiber cleaning standards to prevent cross-contamination between workstations, washrooms, and pantry areas.',
-          title_hi: 'पेशेवर ऑफिस हाउसकीपिंग कार्यस्थल की उत्पादकता को कैसे बढ़ाती है',
-          summary_hi: 'स्वच्छ और सैनिटाइज़्ड कार्यस्थल कर्मचारियों के स्वास्थ्य, मनोबल और ग्राहकों के अनुभव को बेहतर बनाता है।',
-          content_hi: 'एक स्वच्छ, सैनिटाइज़्ड और सुव्यवस्थित कार्यस्थल सीधे कर्मचारियों के मनोबल, स्वास्थ्य और ग्राहकों के अनुभव को प्रभावित करता है।\n\nहमारी कमर्शियल हाउसकीपिंग टीमें वर्कस्टेशन, वॉशरूम और पैंट्री के लिए अलग-अलग सफाई मानकों का पालन करती हैं।',
-          cover_image_url: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=80',
+        en: {
+          nav_home: 'Home', nav_services: 'Services', nav_about: 'About Us', nav_articles: 'Articles', nav_contact: 'Contact',
+          cta_need_job: 'Need a Job?', cta_request_service: 'Request a Service', cta_explore_services: 'Explore Services', cta_custom_workforce: 'Custom Workforce Enquiry',
+          hero_badge: 'Trusted Corporate & Domestic Workforce Partner',
+          hero_headline_default: 'Reliable Security & Complete Workforce Solutions Under One Roof.',
+          hero_subtext_default: 'From professional security personnel to housekeeping and domestic staffing, ANAR Security Enterprises provides dependable workforce solutions tailored to your needs.',
+          wa_support: 'WhatsApp Support', hero_careers_link: 'Looking for employment? Apply on our Careers Portal',
+          strip_call: 'Call Us', strip_wa: 'WhatsApp', strip_wa_sub: 'Instant Chat', strip_email: 'Email', strip_hours: 'Business Hours', strip_location: 'Office Location', strip_maps: 'View on Google Maps',
+          services_eyebrow: 'Our Core Capabilities', services_heading: 'Comprehensive Security & Workforce Services', services_subtext: 'Select a service below to enquire or hire trained, verified personnel for your premises.',
+          tab_all: 'All', tab_security: 'Security Services', tab_housekeeping: 'Housekeeping Services', tab_domestic: 'Domestic Staffing', tab_other: 'Other Services',
+          btn_enquire_hire: 'Enquire / Hire', reading_lang: 'Language:',
+          articles_eyebrow: 'News & Updates', articles_heading: 'Latest Articles & Announcements',
+          about_eyebrow: 'About Us', about_heading: 'Built on Discipline, Integrity & Operational Reliability', about_values_label: 'Core Values', about_mission_title: 'Our Mission', about_vision_title: 'Our Vision',
+          footer_quick_links: 'Quick Links', footer_careers_portal: 'Careers Portal →', footer_contact_heading: 'Contact Information', footer_wa_chat: 'Chat with our team', footer_privacy: 'Privacy Policy', footer_terms: 'Terms & Conditions',
+          modal_eyebrow: 'Service Enquiry', modal_title: 'Tell Us What Service You Need',
+          lbl_name: 'Full Name', lbl_mobile: 'Mobile Number', lbl_email: 'Email Address', lbl_optional: '(Optional)', lbl_city: 'City', lbl_location: 'Location / Area', lbl_service: 'Service Required', lbl_personnel: 'Number of Personnel', lbl_start_date: 'Required Start Date', lbl_duration: 'Duration of Service', lbl_notes: 'Additional Requirements',
+          btn_cancel: 'Cancel', btn_submit_inquiry: 'Submit Service Enquiry',
+          conf_title: 'Enquiry Submitted Successfully', conf_sub: 'Thank you for contacting ANAR Security Enterprises. Our operations team will reach out to you shortly.', conf_wa_btn: 'Send Details on WhatsApp', conf_done_btn: 'Done / Submit Another',
+          articles_empty: 'No articles or updates have been published yet.',
+          read_more: 'Read More',
         },
-      ];
+      };
 
       // ---------------------------------------------------------------------
-      // 3. STATE
+      // 3. STATE (Default Language = Hindi 'hi', Zero Hardcoded Articles)
       // ---------------------------------------------------------------------
-      let currentLang = localStorage.getItem('anar_lang') || 'en';
+      let currentLang = safeGetStorage('anar_lang', 'hi');
       let settings = { ...DEFAULT_SETTINGS };
       let services = [...DEFAULT_SERVICES];
-      let articles = [...DEFAULT_ARTICLES];
-      let certificates = [];
+      let articles = [];
+      let articlesLoading = true;
       let adminFormDef = { version: 1, fields: [] };
       let activeServiceCat = 'All';
 
@@ -782,9 +821,9 @@
         ta.select();
         try {
           document.execCommand('copy');
-          showToast('Link copied to clipboard.');
+          showToast(currentLang === 'hi' ? 'लिंक कॉपी हो गया।' : 'Link copied to clipboard.');
         } catch {
-          showToast('Unable to copy link.', true);
+          showToast(currentLang === 'hi' ? 'लिंक कॉपी नहीं हो सका।' : 'Unable to copy link.', true);
         }
         document.body.removeChild(ta);
       }
@@ -804,6 +843,13 @@
         return 'Other Services';
       }
 
+      function formatDate(d) {
+        if (!d) return '';
+        const parsed = new Date(d);
+        if (isNaN(parsed.getTime())) return String(d).slice(0, 10);
+        return parsed.toLocaleDateString(currentLang === 'hi' ? 'hi-IN' : 'en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      }
+
       // ---------------------------------------------------------------------
       // 5. RENDERERS
       // ---------------------------------------------------------------------
@@ -815,13 +861,21 @@
           }
         });
 
-        document.title = `${settings.company_name} | Reliable Security & Complete Workforce Solutions`;
+        const dict = I18N[currentLang] || I18N.hi;
+        const heroH = document.getElementById('hero-headline-el');
+        const heroS = document.getElementById('hero-subtext-el');
+        const footS = document.getElementById('footer-subtext-el');
+        if (heroH) heroH.textContent = currentLang === 'hi' ? dict.hero_headline_default : (settings.hero_headline || dict.hero_headline_default);
+        if (heroS) heroS.textContent = currentLang === 'hi' ? dict.hero_subtext_default : (settings.hero_subtext || dict.hero_subtext_default);
+        if (footS) footS.textContent = currentLang === 'hi' ? dict.hero_subtext_default : (settings.hero_subtext || dict.hero_subtext_default);
 
+        document.title = `${settings.company_name} | ${currentLang === 'hi' ? 'विश्वसनीय सुरक्षा एवं कार्यबल समाधान' : 'Reliable Security & Complete Workforce Solutions'}`;
+
+        const waDigits = String(settings.whatsapp || '').replace(/\D/g, '');
         const telHref = `tel:${settings.phone || ''}`;
         const mailHref = `mailto:${settings.email || ''}`;
-        const waDigits = String(settings.whatsapp || '').replace(/\D/g, '');
         const waHref = `https://wa.me/${waDigits}?text=${encodeURIComponent(`Hello ${settings.company_name}, I would like to enquire about your services.`)}`;
-        const mapsHref = settings.maps_url || `https://maps.google.com/?q=${encodeURIComponent(settings.address || 'Ranchi, Jharkhand')}`;
+        const mapsHref = settings.maps_url || settings.google_maps_url || `https://maps.google.com/?q=${encodeURIComponent(settings.address || 'Ranchi, Jharkhand')}`;
 
         ['hero-call-link', 'strip-phone-link', 'footer-phone-link'].forEach((id) => {
           const el = document.getElementById(id);
@@ -840,23 +894,26 @@
           if (el) el.href = mapsHref;
         });
 
-        if (settings.logo_url) {
-          const wrap = document.getElementById('brand-logo-wrap');
-          if (wrap) wrap.innerHTML = `<img src="${esc(settings.logo_url)}" alt="${esc(settings.company_name)}" class="w-full h-full object-cover" onerror="this.parentElement.textContent='AS'" />`;
-        }
-        if (settings.hero_image_url) {
-          const bg = document.getElementById('hero-bg');
-          if (bg) bg.style.backgroundImage = `url('${settings.hero_image_url}')`;
+        // Dynamic Brand Logo
+        const logoWrap = document.getElementById('brand-logo-wrap');
+        if (logoWrap && settings.logo_url) {
+          logoWrap.innerHTML = `<img src="${esc(settings.logo_url)}" alt="${esc(settings.company_name)}" class="w-full h-full object-contain p-0.5 bg-white" onerror="this.parentElement.textContent='AS'" />`;
         }
 
-        // About Us
+        // Dynamic Hero Cover Background
+        const heroBg = document.getElementById('hero-bg');
+        if (heroBg && settings.hero_image_url) {
+          heroBg.style.backgroundImage = `url('${settings.hero_image_url}')`;
+        }
+
+        // About Us Content
         const introEl = document.getElementById('about-intro');
         const histEl = document.getElementById('about-history');
-        const missionEl = document.getElementById('about-mission');
-        const visionEl = document.getElementById('about-vision');
-        const valuesEl = document.getElementById('about-values');
+        const misEl = document.getElementById('about-mission');
+        const visEl = document.getElementById('about-vision');
+        const valEl = document.getElementById('about-values');
 
-        if (introEl) introEl.textContent = settings.about_intro || '';
+        if (introEl) introEl.textContent = settings.about_intro || DEFAULT_SETTINGS.about_intro;
         if (histEl) {
           if (settings.about_history) {
             histEl.textContent = settings.about_history;
@@ -865,11 +922,11 @@
             histEl.classList.add('hidden');
           }
         }
-        if (missionEl) missionEl.textContent = settings.about_mission || '';
-        if (visionEl) visionEl.textContent = settings.about_vision || '';
-        if (valuesEl) {
-          const vals = String(settings.about_values || '').split(',').map((v) => v.trim()).filter(Boolean);
-          valuesEl.innerHTML = vals.map((v) => `<span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-navy shadow-2xs">${esc(v)}</span>`).join('');
+        if (misEl) misEl.textContent = settings.about_mission || DEFAULT_SETTINGS.about_mission;
+        if (visEl) visEl.textContent = settings.about_vision || DEFAULT_SETTINGS.about_vision;
+        if (valEl) {
+          const vals = String(settings.about_values || DEFAULT_SETTINGS.about_values).split(',').map((v) => v.trim()).filter(Boolean);
+          valEl.innerHTML = vals.map((v) => `<span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-navy shadow-2xs">${esc(v)}</span>`).join('');
         }
 
         // Footer Copyright & Socials
@@ -885,89 +942,115 @@
           ].filter((s) => Boolean(s.url));
           socialBox.innerHTML = links.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noreferrer" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-gold hover:text-navy text-xs font-semibold transition-colors">${s.label}</a>`).join('');
         }
-
-        if (window.lucide) lucide.createIcons();
       }
 
       function renderServices() {
         const grid = document.getElementById('services-grid');
         if (!grid) return;
-        const list = activeServiceCat === 'All'
+        const dict = I18N[currentLang] || I18N.hi;
+        const filtered = activeServiceCat === 'All'
           ? services
           : services.filter((s) => (s.category || '').toLowerCase() === activeServiceCat.toLowerCase());
 
-        if (!list.length) {
-          grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 border border-slate-200 text-center text-sm text-slate-500">No services listed in this category yet.</div>`;
+        if (!filtered.length) {
+          grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 border border-slate-200 text-center text-sm text-slate-500">${currentLang === 'hi' ? 'इस श्रेणी में कोई सेवा उपलब्ध नहीं है।' : 'No services found in this category.'}</div>`;
           return;
         }
 
-        grid.innerHTML = list.map((s) => {
-          const icon = (s.category || '').includes('Security') ? 'shield-check'
+        grid.innerHTML = filtered.map((s) => {
+          const iconName = (s.category || '').includes('Security') ? 'shield-check'
             : (s.category || '').includes('Housekeeping') ? 'sparkles'
-            : (s.category || '').includes('Domestic') ? 'users' : 'briefcase';
+            : (s.category || '').includes('Domestic') ? 'home' : 'briefcase';
 
           return `
-            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:border-gold hover:shadow-md transition-all flex flex-col">
-              ${s.image_url ? `<img src="${esc(s.image_url)}" alt="${esc(s.title)}" class="w-full h-44 object-cover" onerror="this.style.display='none'" />` : ''}
-              <div class="p-6 flex-1 flex flex-col">
-                <div class="flex items-center justify-between gap-2 mb-3">
-                  <div class="w-10 h-10 rounded-xl bg-navy text-gold flex items-center justify-center shrink-0">
-                    <i data-lucide="${icon}" class="w-5 h-5"></i>
-                  </div>
-                  <span class="px-2.5 py-1 rounded-lg bg-surface border border-slate-200 text-[11px] font-semibold text-slate-600">${esc(s.category || 'Service')}</span>
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs hover:border-gold hover:shadow-md transition-all flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <div class="w-11 h-11 rounded-xl bg-navy text-gold flex items-center justify-center shrink-0">
+                  <i data-lucide="${iconName}" class="w-5 h-5"></i>
                 </div>
-                <h3 class="font-display font-bold text-lg text-navy mb-2">${esc(s.title)}</h3>
-                <p class="text-sm text-slate-600 leading-relaxed flex-1 mb-5">${esc(s.description || '')}</p>
-                <button type="button" data-hire-service="${esc(s.title)}" class="hire-service-btn w-full py-2.5 px-4 rounded-xl border border-navy text-navy font-bold text-xs sm:text-sm hover:bg-navy hover:text-white transition-colors inline-flex items-center justify-center gap-1.5">
-                  <span>Enquire / Hire</span>
-                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                </button>
+                <span class="px-2.5 py-1 rounded-lg bg-surface border border-slate-200 text-[11px] font-semibold text-slate-600">${esc(s.category || 'Service')}</span>
               </div>
+              <h3 class="font-display font-bold text-lg text-navy mb-2">${esc(s.title)}</h3>
+              <p class="text-sm text-slate-600 leading-relaxed flex-1 mb-5">${esc(s.description || '')}</p>
+              <button type="button" data-service-preselect="${esc(s.title)}" class="svc-enquire-btn w-full py-2.5 px-4 rounded-xl border border-navy text-navy font-bold text-xs sm:text-sm hover:bg-navy hover:text-white transition-colors inline-flex items-center justify-center gap-1.5">
+                <span>${dict.btn_enquire_hire}</span>
+                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+              </button>
             </div>
           `;
         }).join('');
 
-        grid.querySelectorAll('.hire-service-btn').forEach((btn) => {
-          btn.addEventListener('click', () => openInquiryModal(btn.getAttribute('data-hire-service')));
+        grid.querySelectorAll('.svc-enquire-btn').forEach((btn) => {
+          btn.addEventListener('click', () => openInquiryModal(btn.getAttribute('data-service-preselect')));
         });
         if (window.lucide) lucide.createIcons();
       }
 
       function renderArticles() {
-        const isHi = currentLang === 'hi';
+        const grid = document.getElementById('articles-grid');
+        if (!grid) return;
+        const dict = I18N[currentLang] || I18N.hi;
+
         const eyebrow = document.getElementById('articles-eyebrow');
         const heading = document.getElementById('articles-heading');
         const langLbl = document.getElementById('articles-lang-label');
-        const grid = document.getElementById('articles-grid');
+        if (eyebrow) eyebrow.textContent = dict.articles_eyebrow;
+        if (heading) heading.textContent = dict.articles_heading;
+        if (langLbl) langLbl.textContent = currentLang === 'hi' ? 'हिंदी (Hindi)' : 'English';
 
-        if (eyebrow) eyebrow.textContent = isHi ? 'समाचार और अपडेट' : 'News & Insights';
-        if (heading) heading.textContent = isHi ? 'नवीनतम लेख और घोषणाएँ' : 'Latest Articles & Updates';
-        if (langLbl) langLbl.textContent = isHi ? 'हिंदी (Hindi)' : 'English';
-        if (!grid) return;
-
-        if (!articles.length) {
-          grid.innerHTML = `<div class="col-span-full bg-surface rounded-2xl p-8 border border-slate-200 text-center text-sm text-slate-500">No articles published yet.</div>`;
+        if (articlesLoading) {
+          grid.innerHTML = [1, 2, 3].map(() => `
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+              <div class="h-44 skeleton"></div>
+              <div class="p-5 space-y-3">
+                <div class="h-3 w-24 rounded skeleton"></div>
+                <div class="h-5 w-4/5 rounded skeleton"></div>
+                <div class="h-3 w-full rounded skeleton"></div>
+                <div class="h-3 w-2/3 rounded skeleton"></div>
+              </div>
+            </div>
+          `).join('');
           return;
         }
 
-        grid.innerHTML = articles.map((a) => {
-          const title = (isHi && a.title_hi) ? a.title_hi : a.title_en;
-          const summary = (isHi && a.summary_hi) ? a.summary_hi : (a.summary_en || (isHi && a.content_hi ? a.content_hi : a.content_en) || '');
-          const cover = a.cover_image_url || a.cover_image || 'https://placehold.co/800x450/0B1F3A/C8A24A?text=ANAR+Updates';
-          const dateVal = String(a.published_at || a.publish_date || '').slice(0, 10);
+        if (!articles.length) {
+          grid.innerHTML = `
+            <div class="col-span-full bg-surface rounded-2xl p-10 border border-slate-200 text-center space-y-2">
+              <i data-lucide="newspaper" class="w-8 h-8 text-slate-300 mx-auto"></i>
+              <p class="text-sm font-medium text-slate-500">${dict.articles_empty}</p>
+            </div>
+          `;
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+
+        grid.innerHTML = articles.map((art, idx) => {
+          const title = (currentLang === 'hi' && art.title_hi) ? art.title_hi : (art.title_en || art.title_hi || 'Untitled');
+          const rawBody = (currentLang === 'hi' && art.content_hi) ? art.content_hi : (art.content_en || art.content_hi || '');
+          const summary = (currentLang === 'hi' && art.summary_hi) ? art.summary_hi : (art.summary_en || rawBody.slice(0, 150));
+          const cover = art.cover_image_url || art.cover_image || '';
+          const pubDate = formatDate(art.published_at || art.publish_date || art.created_at);
 
           return `
-            <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition-shadow flex flex-col">
-              <div class="h-48 bg-slate-100 relative overflow-hidden">
-                <img src="${esc(cover)}" alt="${esc(title)}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/800x450/0B1F3A/C8A24A?text=ANAR+Updates'" />
-                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-navy/90 text-white text-[11px] font-semibold">${esc(a.category || 'Update')}</span>
+            <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col">
+              <div class="h-48 bg-surface relative overflow-hidden">
+                ${cover ? `
+                  <img src="${esc(cover)}" alt="${esc(title)}" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+                ` : `
+                  <div class="w-full h-full flex items-center justify-center bg-navy/5">
+                    <i data-lucide="file-text" class="w-10 h-10 text-slate-300"></i>
+                  </div>
+                `}
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-navy/90 text-white text-[11px] font-semibold">
+                  ${esc(art.category || 'Update')}
+                </span>
               </div>
               <div class="p-5 flex-1 flex flex-col">
-                <div class="text-xs text-slate-400 mb-2 flex items-center gap-1.5"><i data-lucide="calendar" class="w-3.5 h-3.5"></i>${esc(dateVal)}</div>
+                ${pubDate ? `<div class="text-xs text-slate-400 mb-2 flex items-center gap-1.5"><i data-lucide="calendar" class="w-3.5 h-3.5"></i>${esc(pubDate)}</div>` : ''}
                 <h3 class="font-display font-bold text-lg text-navy leading-snug mb-2 line-clamp-2">${esc(title)}</h3>
                 <p class="text-sm text-slate-600 line-clamp-3 mb-5 flex-1">${esc(summary)}</p>
-                <button type="button" data-read-article="${esc(a.id)}" class="read-article-btn inline-flex items-center gap-1.5 text-sm font-bold text-navy hover:text-gold-dark transition-colors">
-                  <span>${isHi ? 'पूरा लेख पढ़ें' : 'Read Article'}</span>
+                <button type="button" data-article-idx="${idx}" class="read-article-btn inline-flex items-center gap-1.5 text-sm font-bold text-navy hover:text-gold-dark transition-colors">
+                  <span>${dict.read_more}</span>
                   <i data-lucide="chevron-right" class="w-4 h-4"></i>
                 </button>
               </div>
@@ -976,74 +1059,12 @@
         }).join('');
 
         grid.querySelectorAll('.read-article-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const art = articles.find((x) => String(x.id) === btn.getAttribute('data-read-article'));
-            if (art) openArticleReader(art);
-          });
+          btn.addEventListener('click', () => openArticleModal(articles[Number(btn.getAttribute('data-article-idx'))]));
         });
         if (window.lucide) lucide.createIcons();
       }
 
-      function renderCertificates() {
-        const grid = document.getElementById('certificates-grid');
-        if (!grid) return;
-
-        if (!certificates.length) {
-          grid.innerHTML = `
-            <div class="col-span-full bg-surface rounded-2xl p-8 border border-slate-200 text-center max-w-2xl mx-auto">
-              <div class="w-12 h-12 rounded-xl bg-navy/5 text-gold-dark flex items-center justify-center mx-auto mb-3">
-                <i data-lucide="award" class="w-6 h-6"></i>
-              </div>
-              <h3 class="font-display font-bold text-base text-navy mb-1">Verified Corporate Credentials</h3>
-              <p class="text-xs sm:text-sm text-slate-600">
-                Official registrations, licences, and compliance certificates are published here once verified and approved for public display.
-              </p>
-            </div>
-          `;
-          if (window.lucide) lucide.createIcons();
-          return;
-        }
-
-        grid.innerHTML = certificates.map((c) => {
-          const docUrl = c.document_url || c.file_url || '';
-          return `
-            <div class="bg-surface rounded-2xl p-6 border border-slate-200 flex flex-col">
-              <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 text-gold-dark flex items-center justify-center mb-3">
-                <i data-lucide="award" class="w-5 h-5"></i>
-              </div>
-              <h3 class="font-display font-bold text-base text-navy mb-1.5">${esc(c.title)}</h3>
-              <p class="text-xs text-slate-600 leading-relaxed flex-1 mb-4">${esc(c.description || '')}</p>
-              <div class="text-[11px] text-slate-500 flex flex-wrap gap-3 pt-3 border-t border-slate-200/80 mb-3">
-                ${c.issue_date ? `<span>Issued: ${esc(c.issue_date)}</span>` : ''}
-                ${c.expiry_date ? `<span>Valid Until: ${esc(c.expiry_date)}</span>` : ''}
-              </div>
-              ${docUrl ? `<button type="button" data-cert-id="${esc(c.id)}" class="view-cert-btn inline-flex items-center gap-1.5 text-xs font-bold text-navy hover:text-gold-dark"><span>View Document</span><i data-lucide="external-link" class="w-3.5 h-3.5"></i></button>` : ''}
-            </div>
-          `;
-        }).join('');
-
-        grid.querySelectorAll('.view-cert-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const cert = certificates.find((x) => String(x.id) === btn.getAttribute('data-cert-id'));
-            if (!cert) return;
-            const docUrl = cert.document_url || cert.file_url || '';
-            const isPdf = (cert.document_type || '').toLowerCase() === 'pdf' || docUrl.toLowerCase().includes('.pdf');
-            const preview = isPdf
-              ? `<iframe src="${esc(docUrl)}" class="w-full h-96 rounded-xl border border-slate-200"></iframe>`
-              : `<img src="${esc(docUrl)}" alt="${esc(cert.title)}" class="w-full max-h-[60vh] object-contain rounded-xl border border-slate-200" />`;
-            openReaderModal(cert.title, `
-              <div class="space-y-4">
-                <p class="text-sm text-slate-600">${esc(cert.description || '')}</p>
-                ${preview}
-                <a href="${esc(docUrl)}" target="_blank" rel="noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy text-white text-xs font-bold">Open Full Document</a>
-              </div>
-            `);
-          });
-        });
-        if (window.lucide) lucide.createIcons();
-      }
-
-      function renderAdminCustomFields() {
+      function renderAdminFormFields() {
         const box = document.getElementById('inq-admin-fields');
         if (!box) return;
         const fields = Array.isArray(adminFormDef.fields) ? adminFormDef.fields : [];
@@ -1070,73 +1091,91 @@
       }
 
       // ---------------------------------------------------------------------
-      // 6. ANIMATED INQUIRY MODAL LOGIC & CONDITIONAL FIELDS
+      // 6. CONDITIONAL INQUIRY FIELDS & MODAL CONTROLS
       // ---------------------------------------------------------------------
       function updateConditionalFields(serviceVal) {
         const box = document.getElementById('inq-conditional-box');
         if (!box) return;
-        const v = (serviceVal || '').toLowerCase();
-        let html = '';
+        const s = (serviceVal || '').toLowerCase();
 
-        if (v.includes('security')) {
-          html = `
-            <div>
-              <label class="block text-xs font-semibold text-navy mb-1">Deployment Location Type</label>
-              <input name="cond_deployment_location" type="text" placeholder="e.g., Society Gate, Office, Plant" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-navy mb-1">Shift Requirement</label>
-              <select name="cond_shift_requirement" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
-                <option value="8-Hour Shift">8-Hour Shift</option>
-                <option value="12-Hour Shift">12-Hour Shift</option>
-                <option value="24x7 Rotational Coverage">24x7 Rotational Coverage</option>
-              </select>
-            </div>`;
-        } else if (v.includes('housekeeping') || v.includes('cleaning') || v.includes('facility') || v.includes('pantry')) {
-          html = `
-            <div>
-              <label class="block text-xs font-semibold text-navy mb-1">Premises Type</label>
-              <input name="cond_premises_type" type="text" placeholder="e.g., Office, Residence, Clinic, Showroom" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-navy mb-1">Cleaning Frequency</label>
-              <select name="cond_cleaning_frequency" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
-                <option value="Daily">Daily</option>
-                <option value="Twice Daily">Twice Daily</option>
-                <option value="Weekly">Weekly</option>
-                <option value="One-Time Deep Clean">One-Time Deep Clean</option>
-              </select>
-            </div>`;
-        } else if (v.includes('cook')) {
-          html = `
-            <div>
-              <label class="block text-xs font-semibold text-navy mb-1">Cuisine Preference</label>
-              <input name="cond_cuisine" type="text" placeholder="e.g., Veg Homestyle, North Indian" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-navy mb-1">Meal Timings</label>
-              <input name="cond_meal_timings" type="text" placeholder="e.g., Breakfast, Lunch & Dinner" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
-            </div>`;
-        } else if (v.includes('driver')) {
-          html = `
-            <div>
-              <label class="block text-xs font-semibold text-navy mb-1">Vehicle Type</label>
-              <input name="cond_vehicle_type" type="text" placeholder="e.g., Automatic SUV, Manual Sedan" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-navy mb-1">Duty Hours</label>
-              <input name="cond_duty_hours" type="text" placeholder="e.g., 9 AM - 7 PM / Full-Time" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
-            </div>`;
-        } else if (v.includes('other') || v.includes('custom')) {
-          html = `
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-navy mb-1">Custom Requirement Description <span class="text-red-500">*</span></label>
-              <input name="cond_custom_requirement" required type="text" placeholder="Describe the specific workforce or service you need" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
-            </div>`;
+        if (!s) {
+          box.innerHTML = '';
+          box.classList.add('hidden');
+          return;
         }
 
-        if (html) {
-          box.innerHTML = html;
+        if (s.includes('other') || s.includes('custom')) {
+          box.innerHTML = `
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-navy mb-1">${currentLang === 'hi' ? 'अपनी विशेष आवश्यकता लिखें *' : 'Specify Custom Service Requirement *'}</label>
+              <input name="cond_custom_service" type="text" required placeholder="${currentLang === 'hi' ? 'आवश्यक स्टाफ या सेवा का विवरण' : 'Describe the workforce or service you need'}"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+            </div>
+          `;
+          box.classList.remove('hidden');
+        } else if (s.includes('security')) {
+          box.innerHTML = `
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1">${currentLang === 'hi' ? 'तैनाती स्थल / साइट का प्रकार' : 'Deployment Site Type'}</label>
+              <input name="cond_deployment_site" type="text" placeholder="e.g., Society Gate, Office, Warehouse"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1">${currentLang === 'hi' ? 'शिफ्ट आवश्यकता' : 'Shift Requirement'}</label>
+              <select name="cond_shift" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                <option value="8-Hour Shift">8-Hour Shift</option>
+                <option value="12-Hour Day Shift">12-Hour Day Shift</option>
+                <option value="12-Hour Night Shift">12-Hour Night Shift</option>
+                <option value="24x7 Rotational">24x7 Rotational Coverage</option>
+              </select>
+            </div>
+          `;
+          box.classList.remove('hidden');
+        } else if (s.includes('housekeeping') || s.includes('cleaning') || s.includes('facility')) {
+          box.innerHTML = `
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1">${currentLang === 'hi' ? 'सफाई की आवृत्ति' : 'Cleaning Frequency'}</label>
+              <select name="cond_cleaning_frequency" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                <option value="Daily">Daily</option>
+                <option value="Twice Daily">Twice Daily</option>
+                <option value="Weekly Deep Clean">Weekly Deep Clean</option>
+                <option value="One-Time Deep Clean">One-Time Deep Clean</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1">${currentLang === 'hi' ? 'परिसर का प्रकार' : 'Premises Type'}</label>
+              <input name="cond_premises_type" type="text" placeholder="e.g., Office, Apartment, Clinic"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+            </div>
+          `;
+          box.classList.remove('hidden');
+        } else if (s.includes('cook')) {
+          box.innerHTML = `
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1">${currentLang === 'hi' ? 'भोजन प्राथमिकता' : 'Cuisine Preference'}</label>
+              <input name="cond_cuisine" type="text" placeholder="e.g., Veg Homestyle, North Indian"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1">${currentLang === 'hi' ? 'कार्य समय' : 'Preferred Working Hours'}</label>
+              <input name="cond_working_hours" type="text" placeholder="e.g., Morning & Evening"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+            </div>
+          `;
+          box.classList.remove('hidden');
+        } else if (s.includes('driver')) {
+          box.innerHTML = `
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1">${currentLang === 'hi' ? 'वाहन का प्रकार' : 'Vehicle Type'}</label>
+              <input name="cond_vehicle_type" type="text" placeholder="e.g., Automatic SUV, Manual Sedan"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-navy mb-1">${currentLang === 'hi' ? 'लाइसेंस आवश्यकता' : 'Licence Requirement'}</label>
+              <input name="cond_licence" type="text" placeholder="e.g., Valid LMV / Commercial"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+            </div>
+          `;
           box.classList.remove('hidden');
         } else {
           box.innerHTML = '';
@@ -1148,147 +1187,168 @@
         const modal = document.getElementById('inquiry-modal');
         const form = document.getElementById('inquiry-form');
         const conf = document.getElementById('inquiry-confirmation');
-        const errBanner = document.getElementById('inquiry-error-banner');
-        const select = document.getElementById('inq-service');
+        const errBox = document.getElementById('inquiry-error-banner');
+        const sel = document.getElementById('inq-service');
 
-        if (errBanner) errBanner.classList.add('hidden');
-        if (conf) conf.classList.add('hidden');
-        if (form) form.classList.remove('hidden');
+        errBox?.classList.add('hidden');
+        conf?.classList.add('hidden');
+        form?.classList.remove('hidden');
 
-        if (preselectService && select) {
-          const lower = preselectService.toLowerCase();
-          const match = Array.from(select.options).find(
-            (o) => o.value.toLowerCase() === lower || o.value.toLowerCase().includes(lower.split(' ')[0])
+        if (preselectService && sel) {
+          const match = Array.from(sel.options).find(
+            (opt) => opt.value.toLowerCase() === preselectService.toLowerCase() || preselectService.toLowerCase().includes(opt.value.toLowerCase()) && opt.value
           );
-          select.value = match ? match.value : 'Other / Custom Requirement';
-          updateConditionalFields(select.value);
+          sel.value = match ? match.value : 'Other / Custom Requirement';
+          updateConditionalFields(sel.value);
         }
 
-        if (modal) {
-          modal.classList.add('is-open');
-          document.body.style.overflow = 'hidden';
-        }
+        modal?.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
         if (window.lucide) lucide.createIcons();
       }
 
       function closeInquiryModal() {
-        const modal = document.getElementById('inquiry-modal');
-        if (modal) modal.classList.remove('is-open');
+        document.getElementById('inquiry-modal')?.classList.remove('is-open');
         document.body.style.overflow = '';
       }
 
-      // ---------------------------------------------------------------------
-      // 7. READER MODAL (ARTICLES, CERTIFICATES, LEGAL)
-      // ---------------------------------------------------------------------
       function openReaderModal(title, html) {
-        const t = document.getElementById('reader-modal-title');
-        const b = document.getElementById('reader-modal-body');
-        const m = document.getElementById('reader-modal');
-        if (t) t.textContent = title;
-        if (b) b.innerHTML = html;
-        if (m) {
-          m.classList.add('is-open');
-          document.body.style.overflow = 'hidden';
-        }
+        const modal = document.getElementById('reader-modal');
+        document.getElementById('reader-modal-title').textContent = title;
+        document.getElementById('reader-modal-body').innerHTML = html;
+        modal?.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
         if (window.lucide) lucide.createIcons();
       }
 
       function closeReaderModal() {
-        const m = document.getElementById('reader-modal');
-        if (m) m.classList.remove('is-open');
+        document.getElementById('reader-modal')?.classList.remove('is-open');
         document.body.style.overflow = '';
       }
 
-      function openArticleReader(art) {
-        const isHi = currentLang === 'hi';
-        const title = (isHi && art.title_hi) ? art.title_hi : art.title_en;
-        const content = (isHi && art.content_hi) ? art.content_hi : art.content_en;
+      function openArticleModal(art, viewLang = currentLang) {
+        if (!art) return;
+        const title = (viewLang === 'hi' && art.title_hi) ? art.title_hi : (art.title_en || art.title_hi || 'Article');
+        const content = (viewLang === 'hi' && art.content_hi) ? art.content_hi : (art.content_en || art.content_hi || '');
         const cover = art.cover_image_url || art.cover_image || '';
-        const dateVal = String(art.published_at || art.publish_date || '').slice(0, 10);
-        const shareUrl = encodeURIComponent(window.location.href);
-        const shareText = encodeURIComponent(`${title} — ${settings.company_name}`);
+        const pubDate = formatDate(art.published_at || art.publish_date || art.created_at);
 
-        openReaderModal(title, `
-          <div class="flex items-center justify-between gap-3 mb-4">
-            <span class="text-xs text-slate-500 font-medium">${esc(art.category || 'Update')} • ${esc(dateVal)}</span>
-            <div class="inline-flex bg-slate-100 rounded-lg p-0.5 text-xs border border-slate-200">
-              <button type="button" id="reader-lang-en" class="px-2.5 py-1 rounded-md font-semibold ${!isHi ? 'bg-navy text-white' : 'text-slate-600'}">English</button>
-              <button type="button" id="reader-lang-hi" class="px-2.5 py-1 rounded-md font-semibold ${isHi ? 'bg-navy text-white' : 'text-slate-600'}">हिंदी</button>
+        openReaderModal(art.category || 'Article', `
+          <div class="space-y-5">
+            ${cover ? `<img src="${esc(cover)}" alt="${esc(title)}" class="w-full h-56 object-cover rounded-xl" />` : ''}
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs text-slate-400">${esc(pubDate)}</span>
+              <div class="inline-flex bg-surface rounded-lg p-0.5 border border-slate-200 text-xs">
+                <button type="button" id="art-modal-hi" class="px-3 py-1 rounded-md font-semibold ${viewLang === 'hi' ? 'bg-navy text-white' : 'text-slate-600'}">हिंदी</button>
+                <button type="button" id="art-modal-en" class="px-3 py-1 rounded-md font-semibold ${viewLang === 'en' ? 'bg-navy text-white' : 'text-slate-600'}">English</button>
+              </div>
             </div>
-          </div>
-          ${cover ? `<img src="${esc(cover)}" alt="${esc(title)}" class="w-full h-56 object-cover rounded-xl mb-5" />` : ''}
-          <div class="text-sm text-slate-700 whitespace-pre-line leading-relaxed mb-6">${esc(content)}</div>
-          <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-            <span class="text-xs font-semibold text-slate-500">Share this article:</span>
-            <div class="flex flex-wrap gap-2">
-              <a href="https://wa.me/?text=${shareText}%20${shareUrl}" target="_blank" rel="noreferrer" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold inline-flex items-center gap-1.5">
-                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
-              </a>
-              <button type="button" id="reader-copy-btn" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-surface">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Link
-              </button>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-navy leading-snug">${esc(title)}</h2>
+            <div class="text-sm text-slate-700 whitespace-pre-line leading-relaxed">${esc(content)}</div>
+            <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <span class="text-xs font-semibold text-slate-500">${viewLang === 'hi' ? 'यह लेख शेयर करें:' : 'Share this article:'}</span>
+              <div class="flex items-center gap-2">
+                <a href="https://wa.me/?text=${encodeURIComponent(`${title} — ${settings.company_name}\n${window.location.href}`)}" target="_blank" rel="noreferrer" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold inline-flex items-center gap-1.5">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
+                </a>
+                <button type="button" id="art-copy-link" class="px-3.5 py-2 rounded-xl border border-slate-300 text-navy text-xs font-bold inline-flex items-center gap-1.5 hover:bg-surface">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> ${viewLang === 'hi' ? 'लिंक कॉपी करें' : 'Copy Link'}
+                </button>
+              </div>
             </div>
           </div>
         `);
 
-        document.getElementById('reader-lang-en')?.addEventListener('click', () => { setLanguage('en'); openArticleReader(art); });
-        document.getElementById('reader-lang-hi')?.addEventListener('click', () => { setLanguage('hi'); openArticleReader(art); });
-        document.getElementById('reader-copy-btn')?.addEventListener('click', () => copyToClipboard(window.location.href));
+        document.getElementById('art-modal-hi')?.addEventListener('click', () => openArticleModal(art, 'hi'));
+        document.getElementById('art-modal-en')?.addEventListener('click', () => openArticleModal(art, 'en'));
+        document.getElementById('art-copy-link')?.addEventListener('click', () => copyToClipboard(window.location.href));
+      }
+
+      // ---------------------------------------------------------------------
+      // 7. LANGUAGE SWITCHER (DEFAULT: HINDI)
+      // ---------------------------------------------------------------------
+      function applyLanguage(lang) {
+        currentLang = lang === 'en' ? 'en' : 'hi';
+        safeSetStorage('anar_lang', currentLang);
+        document.documentElement.lang = currentLang;
+
+        const dict = I18N[currentLang] || I18N.hi;
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) el.textContent = dict[key];
+        });
+
+        const hiBtn = document.getElementById('lang-hi-btn');
+        const enBtn = document.getElementById('lang-en-btn');
+        const mHi = document.getElementById('mob-lang-hi-btn');
+        const mEn = document.getElementById('mob-lang-en-btn');
+
+        if (hiBtn && enBtn) {
+          hiBtn.className = `px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${currentLang === 'hi' ? 'bg-navy text-white' : 'text-slate-600 hover:text-navy'}`;
+          enBtn.className = `px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${currentLang === 'en' ? 'bg-navy text-white' : 'text-slate-600 hover:text-navy'}`;
+        }
+        if (mHi && mEn) {
+          mHi.className = `px-3 py-1 rounded-md text-xs font-semibold ${currentLang === 'hi' ? 'bg-navy text-white' : 'text-slate-600'}`;
+          mEn.className = `px-3 py-1 rounded-md text-xs font-semibold ${currentLang === 'en' ? 'bg-navy text-white' : 'text-slate-600'}`;
+        }
+
+        renderSettings();
+        renderServices();
+        renderArticles();
       }
 
       // ---------------------------------------------------------------------
       // 8. SUPABASE LIVE DATA FETCHING
       // ---------------------------------------------------------------------
       async function fetchLiveData() {
-        if (!sb) return;
+        if (!sb) {
+          articlesLoading = false;
+          renderArticles();
+          return;
+        }
 
-        // 1. site_settings (row id = 'main', fallback to first row)
+        // 1. site_settings
         try {
-          let { data, error } = await sb.from('site_settings').select('*').eq('id', 'main').maybeSingle();
-          if (error || !data) {
-            const fallbackRes = await sb.from('site_settings').select('*').limit(1).maybeSingle();
-            if (!fallbackRes.error && fallbackRes.data) data = fallbackRes.data;
-          }
+          const { data } = await sb.from('site_settings').select('*').limit(1).maybeSingle();
           if (data) {
-            settings = { ...DEFAULT_SETTINGS, ...data };
+            settings = { ...settings, ...data };
             renderSettings();
           }
-        } catch (e) { console.warn('site_settings fetch fallback:', e); }
+        } catch (e) {
+          console.warn('site_settings fetch warning:', e);
+        }
 
         // 2. services
         try {
           const { data, error } = await sb.from('services').select('*').eq('is_active', true).order('sort_order', { ascending: true });
-          if (!error && data && data.length) {
+          if (!error && Array.isArray(data) && data.length > 0) {
             services = data;
             renderServices();
           }
-        } catch (e) { console.warn('services fetch fallback:', e); }
+        } catch (e) {
+          console.warn('services fetch warning:', e);
+        }
 
-        // 3. articles (Published, ordered by published_at DESC with publish_date fallback)
+        // 3. articles (Strictly from Supabase DB — Zero Hardcoded Fallbacks)
         try {
           let { data, error } = await sb.from('articles').select('*').ilike('status', 'published').order('published_at', { ascending: false });
           if (error) {
             const fb = await sb.from('articles').select('*').ilike('status', 'published').order('publish_date', { ascending: false });
-            data = fb.data; error = fb.error;
+            data = fb.data;
+            error = fb.error;
           }
-          if (!error && data && data.length) {
-            articles = data;
-            renderArticles();
-          }
-        } catch (e) { console.warn('articles fetch fallback:', e); }
+          articles = (!error && Array.isArray(data)) ? data : [];
+        } catch (e) {
+          console.warn('articles fetch warning:', e);
+          articles = [];
+        } finally {
+          articlesLoading = false;
+          renderArticles();
+        }
 
-        // 4. certificates (public only)
+        // 4. form_definitions (customer_inquiry)
         try {
-          const { data, error } = await sb.from('certificates').select('*').eq('is_public', true).order('created_at', { ascending: false });
-          if (!error && data) {
-            certificates = data;
-            renderCertificates();
-          }
-        } catch (e) { console.warn('certificates fetch fallback:', e); }
-
-        // 5. form_definitions (customer_inquiry)
-        try {
-          const { data, error } = await sb
+          const { data } = await sb
             .from('form_definitions')
             .select('*')
             .eq('form_type', 'customer_inquiry')
@@ -1296,137 +1356,139 @@
             .order('version', { ascending: false })
             .limit(1)
             .maybeSingle();
-          if (!error && data) {
-            adminFormDef = data;
-            renderAdminCustomFields();
+          if (data && Array.isArray(data.fields)) {
+            adminFormDef = { version: data.version || 1, fields: data.fields };
+            renderAdminFormFields();
           }
-        } catch (e) { console.warn('form_definitions fetch fallback:', e); }
+        } catch (e) {
+          console.warn('form_definitions fetch warning:', e);
+        }
       }
 
       // ---------------------------------------------------------------------
-      // 9. INQUIRY FORM SUBMISSION TO SUPABASE `public.leads`
+      // 9. CUSTOMER INQUIRY SUBMISSION (SCHEMA-RESILIENT)
       // ---------------------------------------------------------------------
-      document.getElementById('inquiry-form')?.addEventListener('submit', async (e) => {
+      async function handleInquirySubmit(e) {
         e.preventDefault();
         const form = e.target;
-        const errBanner = document.getElementById('inquiry-error-banner');
+        const errBox = document.getElementById('inquiry-error-banner');
         const errText = document.getElementById('inquiry-error-text');
         const submitBtn = document.getElementById('inq-submit-btn');
 
-        const showFormError = (msg) => {
-          if (errText) errText.textContent = msg;
-          if (errBanner) errBanner.classList.remove('hidden');
-        };
-        if (errBanner) errBanner.classList.add('hidden');
+        errBox?.classList.add('hidden');
 
-        const fd = new FormData(form);
-        const raw = Object.fromEntries(fd.entries());
-
+        const raw = Object.fromEntries(new FormData(form).entries());
         const fullName = (raw.full_name || '').trim();
-        const mobileDigits = String(raw.mobile || '').replace(/\D/g, '');
+        const mobile = (raw.mobile || '').trim();
+        const mobileDigits = mobile.replace(/\D/g, '');
         const city = (raw.city || '').trim();
-        const locationArea = (raw.location_area || '').trim();
-        const serviceReq = (raw.service_required || '').trim();
+        const location = (raw.location_area || '').trim();
+        const service = (raw.service_required || '').trim();
 
-        if (!fullName) return showFormError('Please enter your full name.');
-        if (mobileDigits.length < 10) return showFormError('Please enter a valid 10-digit mobile number.');
-        if (!city || !locationArea) return showFormError('Please enter your city and location / area.');
-        if (!serviceReq) return showFormError('Please select the service you require.');
+        const showErr = (msg) => {
+          errText.textContent = msg;
+          errBox.classList.remove('hidden');
+        };
 
-        // Collect conditional & custom fields into dynamic_details JSONB
+        if (!fullName) { showErr(currentLang === 'hi' ? 'कृपया अपना पूरा नाम लिखें।' : 'Please enter your Full Name.'); return; }
+        if (mobileDigits.length < 10) { showErr(currentLang === 'hi' ? 'कृपया सही 10 अंकों का मोबाइल नंबर लिखें।' : 'Please enter a valid 10-digit Mobile Number.'); return; }
+        if (!city) { showErr(currentLang === 'hi' ? 'कृपया अपना शहर लिखें।' : 'Please enter your City.'); return; }
+        if (!location) { showErr(currentLang === 'hi' ? 'कृपया स्थान / क्षेत्र लिखें।' : 'Please enter your Location / Area.'); return; }
+        if (!service) { showErr(currentLang === 'hi' ? 'कृपया आवश्यक सेवा चुनें।' : 'Please select the Service Required.'); return; }
+
         const dynamicDetails = {};
         for (const [k, v] of Object.entries(raw)) {
           if ((k.startsWith('cond_') || k.startsWith('custom_')) && String(v).trim()) {
-            dynamicDetails[k.replace(/^(cond_|custom_)/, '')] = String(v).trim();
+            dynamicDetails[k] = String(v).trim();
           }
         }
 
-        const inquiryId = generateInquiryId();
-        const leadRecord = {
-          inquiry_id: inquiryId,
-          full_name: fullName,
-          mobile: raw.mobile.trim(),
-          email: (raw.email || '').trim(),
-          city,
-          location_area: locationArea,
-          service_category: getServiceCategory(serviceReq),
-          service_required: serviceReq,
-          personnel_count: Math.max(1, parseInt(raw.personnel_count, 10) || 1),
-          start_date: raw.start_date || null,
-          duration: raw.duration || 'Ongoing / Permanent',
-          additional_requirements: (raw.additional_requirements || '').trim(),
-          dynamic_details: dynamicDetails,
-          form_version: adminFormDef.version || 1,
-          status: 'New',
-        };
+        const finalService = (service.toLowerCase().includes('other') && dynamicDetails.cond_custom_service)
+          ? `Other: ${dynamicDetails.cond_custom_service}`
+          : service;
 
+        const inquiryId = generateInquiryId();
         submitBtn.disabled = true;
-        submitBtn.innerHTML = `<span class="spinner"></span><span>Submitting...</span>`;
+        submitBtn.innerHTML = `<span class="spinner"></span><span>${currentLang === 'hi' ? 'जमा हो रहा है...' : 'Submitting...'}</span>`;
 
         try {
-          if (!sb) throw new Error('Database client is not initialized.');
-          const { error } = await sb.from('leads').insert([leadRecord]);
+          if (!sb) throw new Error('Database connection is not available.');
+
+          const primaryPayload = {
+            inquiry_id: inquiryId,
+            full_name: fullName,
+            mobile,
+            email: (raw.email || '').trim(),
+            city,
+            location_area: location,
+            service_category: getServiceCategory(finalService),
+            service_required: finalService,
+            personnel_count: Number(raw.personnel_count) || 1,
+            start_date: raw.start_date || null,
+            duration: raw.duration || 'Ongoing / Permanent',
+            additional_requirements: (raw.additional_requirements || '').trim(),
+            dynamic_details: dynamicDetails,
+            form_version: adminFormDef.version || 1,
+            status: 'New',
+          };
+
+          let { error } = await sb.from('leads').insert([primaryPayload]);
+
+          // Schema fallback if table uses `location`, `additional_notes`, `extra_details`
+          if (error) {
+            const fallbackPayload = {
+              inquiry_id: inquiryId,
+              full_name: fullName,
+              mobile,
+              email: (raw.email || '').trim() || null,
+              city,
+              location,
+              service_required: finalService,
+              personnel_count: Number(raw.personnel_count) || 1,
+              start_date: raw.start_date || null,
+              duration: raw.duration || 'Ongoing / Permanent',
+              additional_notes: (raw.additional_requirements || '').trim() || null,
+              extra_details: dynamicDetails,
+              status: 'New',
+            };
+            const fbRes = await sb.from('leads').insert([fallbackPayload]);
+            error = fbRes.error;
+          }
+
           if (error) throw error;
 
-          // Populate Confirmation View
+          // Display Confirmation
           document.getElementById('conf-inquiry-id').textContent = inquiryId;
           document.getElementById('conf-summary').innerHTML = `
-            <div><span class="text-slate-400">Name:</span> <strong class="text-navy">${esc(leadRecord.full_name)}</strong></div>
-            <div><span class="text-slate-400">Service:</span> <strong class="text-navy">${esc(leadRecord.service_required)} (${leadRecord.personnel_count} Personnel)</strong></div>
-            <div><span class="text-slate-400">Location:</span> <strong class="text-navy">${esc(leadRecord.location_area)}, ${esc(leadRecord.city)}</strong></div>
-            <div><span class="text-slate-400">Duration:</span> <strong class="text-navy">${esc(leadRecord.duration)}</strong></div>
+            <div><span class="text-slate-500">${currentLang === 'hi' ? 'नाम:' : 'Name:'}</span> <strong class="text-navy">${esc(fullName)}</strong></div>
+            <div><span class="text-slate-500">${currentLang === 'hi' ? 'सेवा:' : 'Service:'}</span> <strong class="text-navy">${esc(finalService)} (${esc(primaryPayload.personnel_count)})</strong></div>
+            <div><span class="text-slate-500">${currentLang === 'hi' ? 'स्थान:' : 'Location:'}</span> <strong class="text-navy">${esc(location)}, ${esc(city)}</strong></div>
           `;
 
-          const waNum = String(settings.whatsapp || '').replace(/\D/g, '');
-          const waText = encodeURIComponent(
-            `Hello ${settings.company_name},\nI submitted a Service Enquiry.\nInquiry ID: ${inquiryId}\nName: ${leadRecord.full_name}\nService: ${leadRecord.service_required} (${leadRecord.personnel_count})\nLocation: ${leadRecord.location_area}, ${leadRecord.city}`
-          );
-          document.getElementById('conf-wa-btn').href = `https://wa.me/${waNum}?text=${waText}`;
+          const waDigits = String(settings.whatsapp || '').replace(/\D/g, '');
+          const waText = `Hello ${settings.company_name}, I just submitted a service enquiry.\nInquiry ID: ${inquiryId}\nName: ${fullName}\nService: ${finalService} (${primaryPayload.personnel_count} staff)\nLocation: ${location}, ${city}`;
+          document.getElementById('conf-wa-btn').href = `https://wa.me/${waDigits}?text=${encodeURIComponent(waText)}`;
 
           form.classList.add('hidden');
           document.getElementById('inquiry-confirmation').classList.remove('hidden');
-          showToast(`Enquiry ${inquiryId} submitted!`);
+          form.reset();
+          updateConditionalFields('');
+          showToast(currentLang === 'hi' ? `पूछताछ ${inquiryId} सफलतापूर्वक जमा हुई!` : `Enquiry ${inquiryId} submitted successfully!`);
+          if (window.lucide) lucide.createIcons();
         } catch (err) {
           console.error('Lead insert error:', err);
-          showFormError(`Could not submit enquiry: ${err.message || 'Please try again or contact us via WhatsApp.'}`);
+          showErr(err.message || (currentLang === 'hi' ? 'पूछताछ जमा करने में त्रुटि हुई। कृपया पुनः प्रयास करें।' : 'Failed to submit enquiry. Please try again.'));
         } finally {
+          const dict = I18N[currentLang] || I18N.hi;
           submitBtn.disabled = false;
-          submitBtn.innerHTML = `<span>Submit Service Enquiry</span><i data-lucide="send" class="w-4 h-4 text-gold"></i>`;
+          submitBtn.innerHTML = `<span>${dict.btn_submit_inquiry}</span><i data-lucide="send" class="w-4 h-4 text-gold"></i>`;
           if (window.lucide) lucide.createIcons();
         }
-      });
-
-      // ---------------------------------------------------------------------
-      // 10. LANGUAGE & UI EVENT WIRING
-      // ---------------------------------------------------------------------
-      function setLanguage(lang) {
-        currentLang = lang;
-        localStorage.setItem('anar_lang', lang);
-
-        const activeDesk = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-navy text-white transition-colors';
-        const idleDesk = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy transition-colors';
-        const activeMob = 'px-3 py-1 rounded-md text-xs font-semibold bg-navy text-white';
-        const idleMob = 'px-3 py-1 rounded-md text-xs font-semibold text-slate-600';
-
-        const enD = document.getElementById('lang-en-btn');
-        const hiD = document.getElementById('lang-hi-btn');
-        const enM = document.getElementById('mob-lang-en-btn');
-        const hiM = document.getElementById('mob-lang-hi-btn');
-
-        if (enD) enD.className = lang === 'en' ? activeDesk : idleDesk;
-        if (hiD) hiD.className = lang === 'hi' ? activeDesk : idleDesk;
-        if (enM) enM.className = lang === 'en' ? activeMob : idleMob;
-        if (hiM) hiM.className = lang === 'hi' ? activeMob : idleMob;
-
-        renderArticles();
       }
 
-      document.getElementById('lang-en-btn')?.addEventListener('click', () => setLanguage('en'));
-      document.getElementById('lang-hi-btn')?.addEventListener('click', () => setLanguage('hi'));
-      document.getElementById('mob-lang-en-btn')?.addEventListener('click', () => setLanguage('en'));
-      document.getElementById('mob-lang-hi-btn')?.addEventListener('click', () => setLanguage('hi'));
-
-      // Mobile Menu
+      // ---------------------------------------------------------------------
+      // 10. EVENT WIRING & BOOTSTRAP
+      // ---------------------------------------------------------------------
       document.getElementById('mobile-menu-btn')?.addEventListener('click', () => {
         document.getElementById('mobile-menu')?.classList.toggle('hidden');
       });
@@ -1434,65 +1496,70 @@
         el.addEventListener('click', () => document.getElementById('mobile-menu')?.classList.add('hidden'));
       });
 
-      // Service Category Tabs
-      document.querySelectorAll('.service-tab').forEach((tab) => {
-        tab.addEventListener('click', () => {
-          activeServiceCat = tab.getAttribute('data-cat');
-          document.querySelectorAll('.service-tab').forEach((t) => {
-            t.className = 'service-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:border-navy transition-colors';
-          });
-          tab.className = 'service-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-navy text-white transition-colors';
-          renderServices();
-        });
-      });
+      document.getElementById('lang-hi-btn')?.addEventListener('click', () => applyLanguage('hi'));
+      document.getElementById('lang-en-btn')?.addEventListener('click', () => applyLanguage('en'));
+      document.getElementById('mob-lang-hi-btn')?.addEventListener('click', () => applyLanguage('hi'));
+      document.getElementById('mob-lang-en-btn')?.addEventListener('click', () => applyLanguage('en'));
 
-      // Global Inquiry Modal Triggers
       document.querySelectorAll('[data-open-inquiry]').forEach((btn) => {
         btn.addEventListener('click', () => openInquiryModal(''));
       });
-      document.getElementById('inq-service')?.addEventListener('change', (e) => updateConditionalFields(e.target.value));
+
       document.getElementById('inquiry-modal-close')?.addEventListener('click', closeInquiryModal);
       document.getElementById('inq-cancel-btn')?.addEventListener('click', closeInquiryModal);
+      document.getElementById('conf-done-btn')?.addEventListener('click', closeInquiryModal);
       document.getElementById('inquiry-modal')?.addEventListener('click', (e) => {
         if (e.target.id === 'inquiry-modal') closeInquiryModal();
       });
-      document.getElementById('conf-done-btn')?.addEventListener('click', () => {
-        document.getElementById('inquiry-form')?.reset();
-        updateConditionalFields('');
-        closeInquiryModal();
-      });
 
-      // Reader Modal Close
       document.getElementById('reader-modal-close')?.addEventListener('click', closeReaderModal);
       document.getElementById('reader-modal')?.addEventListener('click', (e) => {
         if (e.target.id === 'reader-modal') closeReaderModal();
       });
 
-      // Escape key closes active modal
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          closeInquiryModal();
-          closeReaderModal();
-        }
+      document.getElementById('inq-service')?.addEventListener('change', (e) => {
+        updateConditionalFields(e.target.value);
+      });
+      document.getElementById('inquiry-form')?.addEventListener('submit', handleInquirySubmit);
+
+      // Service Category Tabs
+      document.querySelectorAll('.service-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeServiceCat = tab.getAttribute('data-cat');
+          document.querySelectorAll('.service-tab').forEach((t) => {
+            const isAct = t.getAttribute('data-cat') === activeServiceCat;
+            t.className = `service-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors ${
+              isAct ? 'bg-navy text-white' : 'bg-white text-slate-700 border border-slate-200 hover:border-navy'
+            }`;
+          });
+          renderServices();
+        });
       });
 
-      // Legal Modals
+      // Legal Modals (Privacy Policy & Terms)
       document.getElementById('open-privacy-btn')?.addEventListener('click', () => {
-        openReaderModal('Privacy Policy', `<p class="text-sm text-slate-600 leading-relaxed">We collect only the contact and service enquiry details you voluntarily submit. Your information is kept strictly confidential and used solely to respond to your service requests and operational enquiries. We never sell or share customer data with third parties.</p>`);
-      });
-      document.getElementById('open-terms-btn')?.addEventListener('click', () => {
-        openReaderModal('Terms & Conditions', `<p class="text-sm text-slate-600 leading-relaxed">All security, housekeeping, and staffing deployments are subject to formal service agreements, site assessment, and applicable statutory regulations. Submitting an online service enquiry does not constitute a binding contract.</p>`);
+        openReaderModal(currentLang === 'hi' ? 'गोपनीयता नीति (Privacy Policy)' : 'Privacy Policy', `
+          <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
+            <p><strong>${esc(settings.company_name)}</strong> respects your privacy and protects the personal and business information submitted through our service enquiry and careers forms.</p>
+            <p>Information such as your name, contact number, location, and staffing requirements is used solely to respond to your enquiry, prepare service proposals, and coordinate workforce deployment.</p>
+            <p>We do not sell or rent your contact details to third parties. For privacy requests, contact us at <a href="mailto:${esc(settings.email)}" class="text-navy font-semibold underline">${esc(settings.email)}</a>.</p>
+          </div>
+        `);
       });
 
-      // ---------------------------------------------------------------------
-      // 11. BOOTSTRAP
-      // ---------------------------------------------------------------------
-      setLanguage(currentLang);
-      renderSettings();
-      renderServices();
-      renderArticles();
-      renderCertificates();
+      document.getElementById('open-terms-btn')?.addEventListener('click', () => {
+        openReaderModal(currentLang === 'hi' ? 'नियम एवं शर्तें (Terms & Conditions)' : 'Terms & Conditions', `
+          <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
+            <p>Service requests submitted via this website constitute an enquiry and do not form a binding contract until confirmed in writing by <strong>${esc(settings.company_name)}</strong>.</p>
+            <p>Deployment of security personnel, armed guards (where legally licensed), housekeeping staff, or domestic helpers is subject to site verification, applicable statutory regulations, and mutually agreed commercial terms.</p>
+          </div>
+        `);
+      });
+
+      // Initialize UI & Fetch Live Data from Supabase
+      applyLanguage(currentLang);
       fetchLiveData();
+      if (window.lucide) lucide.createIcons();
     })();
   </script>
 </body>
