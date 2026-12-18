@@ -355,6 +355,16 @@
       const SERVICE_CATEGORIES = [
         'Security Services', 'Housekeeping Services', 'Domestic Staffing', 'Other Services'
       ];
+      const STAFF_PERMISSIONS = [
+        { key: 'view_all_leads', label: 'View All Leads', desc: 'See all customer inquiries (not just assigned ones)', icon: 'fa-clipboard-list' },
+        { key: 'manage_leads', label: 'Update Leads & Notes', desc: 'Change lead status, follow-up date, and add notes', icon: 'fa-pen-to-square' },
+        { key: 'view_all_applications', label: 'View All Job Applications', desc: 'See all candidates (not just assigned ones)', icon: 'fa-briefcase' },
+        { key: 'manage_applications', label: 'Manage Candidates & Docs', desc: 'Update status, schedule interviews & download docs', icon: 'fa-file-shield' },
+        { key: 'manage_tasks', label: 'Manage Follow-Up Tasks', desc: 'Create and complete follow-up reminders', icon: 'fa-list-check' },
+        { key: 'manage_articles', label: 'Publish Articles & Hindi', desc: 'Write, translate, and publish website articles', icon: 'fa-newspaper' },
+        { key: 'manage_services', label: 'Manage Website Services', desc: 'Add, edit, or hide service cards', icon: 'fa-shield-halved' },
+        { key: 'export_data', label: 'Export CSV Reports', desc: 'Download leads & applications as CSV files', icon: 'fa-download' },
+      ];
       const NAV_ITEMS = [
         { id: 'overview', label: 'Dashboard', icon: 'fa-chart-pie' },
         { id: 'leads', label: 'Leads CRM', icon: 'fa-clipboard-list' },
@@ -418,9 +428,11 @@ create table if not exists public.staff (
   department text default 'Operations',
   joining_date date default current_date,
   responsibilities text default '',
+  permissions jsonb default '{}'::jsonb,
   status text default 'Active',
   created_at timestamptz default now()
 );
+alter table public.staff add column if not exists permissions jsonb default '{}'::jsonb;
 
 create table if not exists public.leads (
   id uuid primary key default gen_random_uuid(),
@@ -2061,13 +2073,21 @@ notify pgrst, 'reload schema';`;
       // ---------------------------------------------------------------------
       // MODULE 7: STAFF MANAGEMENT & WORKLOAD
       // ---------------------------------------------------------------------
+      function parseStaffPermissions(raw) {
+        if (!raw) return {};
+        if (typeof raw === 'string') {
+          try { return JSON.parse(raw) || {}; } catch { return {}; }
+        }
+        return typeof raw === 'object' ? raw : {};
+      }
+
       function renderStaff(el) {
         el.innerHTML = `
           <div class="space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h1 class="font-display text-2xl font-extrabold text-navy">Staff Management &amp; Workload</h1>
-                <p class="text-xs text-slate-500">Active staff can log in to <strong>staff.html</strong> using their Email + Staff Code or Mobile Number.</p>
+                <h1 class="font-display text-2xl font-extrabold text-navy">Staff Management &amp; Permissions</h1>
+                <p class="text-xs text-slate-500">Control exactly what each staff member can access in <strong>staff.html</strong> — no need to assign every lead manually.</p>
               </div>
               <button id="add-staff-btn" type="button" class="touch-btn px-4 rounded-xl bg-navy text-white text-xs font-bold inline-flex items-center gap-1.5"><i class="fa-solid fa-user-plus text-gold"></i> Add Staff</button>
             </div>
@@ -2076,6 +2096,8 @@ notify pgrst, 'reload schema';`;
               ${dbState.staff.length === 0 ? `<div class="col-span-full bg-white p-10 rounded-2xl border border-slate-200 text-center text-sm text-slate-500">No staff members added yet.</div>` : dbState.staff.map((s) => {
                 const leadCnt = dbState.leads.filter((l) => String(l.assigned_staff_id) === String(s.id)).length;
                 const appCnt = dbState.applications.filter((a) => String(a.assigned_staff_id) === String(s.id)).length;
+                const perms = parseStaffPermissions(s.permissions);
+                const enabledPerms = STAFF_PERMISSIONS.filter((p) => Boolean(perms[p.key]));
                 return `
                   <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
                     <div class="flex items-start justify-between gap-2">
@@ -2087,13 +2109,22 @@ notify pgrst, 'reload schema';`;
                       <span class="px-2.5 py-0.5 rounded-lg border text-[10px] font-bold ${statusBadgeClass(s.status)}">${esc(s.status)}</span>
                     </div>
                     <div class="text-xs text-slate-600">${esc(s.phone || '')} • ${esc(s.email || '')}</div>
-                    <div class="flex gap-2 text-[11px] font-bold">
-                      <span class="px-2.5 py-1 rounded-lg bg-navy/5 text-navy">${leadCnt} Assigned Leads</span>
-                      <span class="px-2.5 py-1 rounded-lg bg-gold/15 text-navy">${appCnt} Assigned Apps</span>
+                    <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+                      <span class="px-2.5 py-1 rounded-lg bg-navy/5 text-navy">${perms.view_all_leads ? 'All Leads Access' : `${leadCnt} Assigned Leads`}</span>
+                      <span class="px-2.5 py-1 rounded-lg bg-gold/15 text-navy">${perms.view_all_applications ? 'All Apps Access' : `${appCnt} Assigned Apps`}</span>
+                    </div>
+                    <div class="pt-1">
+                      <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Granted Controls</div>
+                      <div class="flex flex-wrap gap-1.5">
+                        ${enabledPerms.length === 0
+                          ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[10px] font-semibold">Assigned Records Only</span>`
+                          : enabledPerms.map((p) => `<span class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-semibold"><i class="fa-solid ${p.icon} mr-1 text-emerald-600"></i>${esc(p.label)}</span>`).join('')
+                        }
+                      </div>
                     </div>
                     <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
                       <button type="button" data-stf-toggle="${esc(s.id)}" class="stf-toggle touch-btn px-3 rounded-xl border border-slate-200 text-xs font-bold text-navy">${s.status === 'Active' ? 'Deactivate' : 'Activate'}</button>
-                      <button type="button" data-stf-edit="${esc(s.id)}" class="stf-edit touch-btn px-3 rounded-xl bg-surface text-xs font-bold text-navy">Edit</button>
+                      <button type="button" data-stf-edit="${esc(s.id)}" class="stf-edit touch-btn px-3 rounded-xl bg-surface text-xs font-bold text-navy">Edit &amp; Controls</button>
                       <button type="button" data-stf-del="${esc(s.id)}" class="stf-del touch-btn px-3 rounded-xl text-red-600 hover:bg-red-50 text-xs font-bold">Delete</button>
                     </div>
                   </div>
@@ -2104,26 +2135,89 @@ notify pgrst, 'reload schema';`;
         `;
 
         const openStaffModal = (stf = null) => {
-          const s = stf || { staff_code: `ANAR-STF-${dbState.staff.length + 1}`, full_name: '', phone: '', email: '', designation: '', department: '', responsibilities: '', status: 'Active' };
-          openModal(stf ? 'Edit Staff Member' : 'Add Staff Member', `
-            <form id="staff-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div><label class="block font-bold mb-1">Full Name *</label><input name="full_name" required value="${esc(s.full_name)}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
-              <div><label class="block font-bold mb-1">Phone *</label><input name="phone" required value="${esc(s.phone || '')}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
-              <div><label class="block font-bold mb-1">Work Email *</label><input name="email" type="email" required value="${esc(s.email || '')}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
-              <div><label class="block font-bold mb-1">Staff Code</label><input name="staff_code" value="${esc(s.staff_code || '')}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
-              <div><label class="block font-bold mb-1">Designation *</label><input name="designation" required value="${esc(s.designation || '')}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
-              <div><label class="block font-bold mb-1">Department</label><input name="department" value="${esc(s.department || '')}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
-              <div class="sm:col-span-2"><label class="block font-bold mb-1">Responsibilities</label><textarea name="responsibilities" rows="2" class="w-full p-3 rounded-xl border border-slate-300">${esc(s.responsibilities || '')}</textarea></div>
-              <div class="sm:col-span-2 flex justify-end pt-2"><button type="submit" class="touch-btn px-6 rounded-xl bg-navy text-white font-bold">Save Staff</button></div>
+          const s = stf || {
+            staff_code: `ANAR-STF-${dbState.staff.length + 1}`,
+            full_name: '', phone: '', email: '', designation: '', department: '', responsibilities: '', status: 'Active',
+            permissions: { view_all_leads: true, manage_leads: true, view_all_applications: true, manage_applications: true, manage_tasks: true },
+          };
+          const currentPerms = parseStaffPermissions(s.permissions);
+
+          openModal(stf ? `Edit Staff & Controls — ${s.full_name}` : 'Add Staff Member & Controls', `
+            <form id="staff-form" class="space-y-5 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="block font-bold mb-1">Full Name *</label><input name="full_name" required value="${esc(s.full_name)}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
+                <div><label class="block font-bold mb-1">Phone *</label><input name="phone" required value="${esc(s.phone || '')}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
+                <div><label class="block font-bold mb-1">Work Email *</label><input name="email" type="email" required value="${esc(s.email || '')}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
+                <div><label class="block font-bold mb-1">Staff Code</label><input name="staff_code" value="${esc(s.staff_code || '')}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
+                <div><label class="block font-bold mb-1">Designation *</label><input name="designation" required value="${esc(s.designation || '')}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
+                <div><label class="block font-bold mb-1">Department</label><input name="department" value="${esc(s.department || '')}" class="touch-btn w-full px-3 rounded-xl border border-slate-300" /></div>
+                <div class="sm:col-span-2"><label class="block font-bold mb-1">Responsibilities</label><textarea name="responsibilities" rows="2" class="w-full p-3 rounded-xl border border-slate-300">${esc(s.responsibilities || '')}</textarea></div>
+              </div>
+
+              <!-- Portal Permissions & Controls Checkboxes -->
+              <div class="p-4 rounded-2xl bg-surface border border-slate-200 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="font-bold text-sm text-navy"><i class="fa-solid fa-sliders text-gold-dark mr-1.5"></i>Staff Portal Controls</div>
+                    <div class="text-[11px] text-slate-500">Tick the permissions this staff member will have in their portal.</div>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button type="button" id="perm-preset-all" class="px-2.5 py-1.5 rounded-lg bg-navy text-white text-[11px] font-bold">Select All</button>
+                    <button type="button" id="perm-preset-ops" class="px-2.5 py-1.5 rounded-lg bg-gold text-navy text-[11px] font-bold">All Leads + Jobs</button>
+                    <button type="button" id="perm-preset-strict" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-[11px] font-bold">Assigned Only</button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  ${STAFF_PERMISSIONS.map((p) => `
+                    <label class="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-slate-200 hover:border-navy cursor-pointer transition-colors">
+                      <input type="checkbox" data-perm-key="${p.key}" class="staff-perm-cb mt-0.5 w-4 h-4 rounded border-slate-300 text-navy accent-[#0B1F3A] shrink-0" ${currentPerms[p.key] ? 'checked' : ''} />
+                      <div class="min-w-0">
+                        <div class="font-bold text-navy leading-tight">${esc(p.label)}</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">${esc(p.desc)}</div>
+                      </div>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="submit" class="touch-btn px-6 rounded-xl bg-navy text-white font-bold">Save Staff &amp; Permissions</button>
+              </div>
             </form>
           `);
+
+          const setPermsUI = (keys) => {
+            document.querySelectorAll('.staff-perm-cb').forEach((cb) => {
+              cb.checked = keys.includes(cb.getAttribute('data-perm-key'));
+            });
+          };
+          document.getElementById('perm-preset-all').addEventListener('click', () => setPermsUI(STAFF_PERMISSIONS.map((p) => p.key)));
+          document.getElementById('perm-preset-ops').addEventListener('click', () => setPermsUI(['view_all_leads', 'manage_leads', 'view_all_applications', 'manage_applications', 'manage_tasks']));
+          document.getElementById('perm-preset-strict').addEventListener('click', () => setPermsUI(['manage_leads', 'manage_applications', 'manage_tasks']));
+
           document.getElementById('staff-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const fd = Object.fromEntries(new FormData(e.target).entries());
-            const res = stf ? await sb.from('staff').update(fd).eq('id', stf.id) : await sb.from('staff').insert([{ ...fd, status: 'Active' }]);
-            if (res.error) { showToast(`Save failed: ${res.error.message}`, true); return; }
-            await logAudit(`Saved staff member ${fd.full_name}`);
-            showToast('Staff member saved!');
+            const permissions = {};
+            document.querySelectorAll('.staff-perm-cb').forEach((cb) => {
+              permissions[cb.getAttribute('data-perm-key')] = cb.checked;
+            });
+            const payload = { ...fd, permissions };
+            const res = stf
+              ? await sb.from('staff').update(payload).eq('id', stf.id)
+              : await sb.from('staff').insert([{ ...payload, status: 'Active' }]);
+            if (res.error) {
+              if (String(res.error.message).toLowerCase().includes('permissions')) {
+                showToast('Run the SQL command to add the "permissions" column to your staff table first.', true);
+                openSqlSetupModal();
+              } else {
+                showToast(`Save failed: ${res.error.message}`, true);
+              }
+              return;
+            }
+            await logAudit(`Saved staff member & permissions for ${fd.full_name}`);
+            showToast('Staff member & permissions saved!');
             closeModal();
             await syncAllData();
           });
