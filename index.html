@@ -93,7 +93,7 @@
 
       <!-- Brand Logo & Company Name -->
       <a href="#home" class="flex items-center gap-3 min-w-0 group">
-        <div id="brand-logo-wrap" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-navy text-gold flex items-center justify-center border border-gold/40 overflow-hidden shrink-0 shadow-xs font-display font-extrabold text-sm tracking-wider">
+        <div id="brand-logo-wrap" class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-navy text-gold flex items-center justify-center border border-gold/40 overflow-hidden shrink-0 shadow-xs font-display font-extrabold text-sm tracking-wider">
           AS
         </div>
         <div class="min-w-0">
@@ -391,7 +391,7 @@
         <!-- Company Info -->
         <div class="lg:col-span-4 space-y-4">
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-white/10 border border-gold/40 text-gold flex items-center justify-center font-display font-bold">
+            <div id="footer-logo-wrap" class="w-11 h-11 rounded-xl bg-white/10 border border-gold/40 text-gold flex items-center justify-center font-display font-bold overflow-hidden shrink-0">
               <i data-lucide="shield-check" class="w-5 h-5"></i>
             </div>
             <span data-bind="company_name" class="font-display font-bold text-lg text-white">ANAR Security Enterprises</span>
@@ -894,10 +894,16 @@
           if (el) el.href = mapsHref;
         });
 
-        // Dynamic Brand Logo
-        const logoWrap = document.getElementById('brand-logo-wrap');
-        if (logoWrap && settings.logo_url) {
-          logoWrap.innerHTML = `<img src="${esc(settings.logo_url)}" alt="${esc(settings.company_name)}" class="w-full h-full object-contain p-0.5 bg-white" onerror="this.parentElement.textContent='AS'" />`;
+        // Dynamic Brand Logo (Header & Footer — edge-to-edge, no white borders)
+        if (settings.logo_url) {
+          ['brand-logo-wrap', 'footer-logo-wrap'].forEach((id) => {
+            const wrap = document.getElementById(id);
+            if (wrap) {
+              wrap.classList.remove('bg-navy', 'bg-white/10', 'border', 'border-gold/40');
+              wrap.classList.add('bg-transparent');
+              wrap.innerHTML = `<img src="${esc(settings.logo_url)}" alt="${esc(settings.company_name)}" class="w-full h-full object-cover rounded-xl" onerror="this.parentElement.textContent='AS'" />`;
+            }
+          });
         }
 
         // Dynamic Hero Cover Background
@@ -1196,7 +1202,7 @@
 
         if (preselectService && sel) {
           const match = Array.from(sel.options).find(
-            (opt) => opt.value.toLowerCase() === preselectService.toLowerCase() || preselectService.toLowerCase().includes(opt.value.toLowerCase()) && opt.value
+            (opt) => opt.value.toLowerCase() === preselectService.toLowerCase() || (preselectService.toLowerCase().includes(opt.value.toLowerCase()) && opt.value)
           );
           sel.value = match ? match.value : 'Other / Custom Requirement';
           updateConditionalFields(sel.value);
