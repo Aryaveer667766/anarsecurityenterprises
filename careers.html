@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="hi" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Careers | ANAR Security Enterprises</title>
+  <title>करियर एवं नौकरियाँ | ANAR Security Enterprises</title>
 
-  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <!-- Google Fonts: Noto Sans Devanagari, Plus Jakarta Sans & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -23,8 +23,8 @@
             ink: '#1E293B',
           },
           fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+            sans: ['"Noto Sans Devanagari"', 'Inter', 'system-ui', 'sans-serif'],
+            display: ['"Noto Sans Devanagari"', '"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
           },
         },
       },
@@ -80,7 +80,7 @@
 
       <!-- Brand Logo & Company Name -->
       <a href="index.html" class="flex items-center gap-3 min-w-0 group">
-        <div id="brand-logo-wrap" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-navy text-gold flex items-center justify-center border border-gold/40 overflow-hidden shrink-0 shadow-xs font-display font-extrabold text-sm tracking-wider">
+        <div id="brand-logo-wrap" class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-navy text-gold flex items-center justify-center border border-gold/40 overflow-hidden shrink-0 shadow-xs font-display font-extrabold text-sm tracking-wider">
           AS
         </div>
         <div class="min-w-0">
@@ -88,31 +88,31 @@
             ANAR Security Enterprises
           </div>
           <div class="text-[10px] sm:text-[11px] font-medium text-slate-500 uppercase tracking-wider truncate">
-            Security • Housekeeping • Staffing
+            सुरक्षा • साफ-सफाई • घरेलू व ऑफिस स्टाफ
           </div>
         </div>
       </a>
 
       <!-- Desktop Navigation Links -->
       <nav class="hidden xl:flex items-center gap-6 text-sm font-medium text-slate-700">
-        <a href="index.html" class="hover:text-navy transition-colors" data-i18n="nav_home">Home</a>
-        <a href="index.html#about" class="hover:text-navy transition-colors" data-i18n="nav_about">About Us</a>
-        <a href="index.html#services" class="hover:text-navy transition-colors" data-i18n="nav_services">Services</a>
-        <a href="index.html#articles" class="hover:text-navy transition-colors" data-i18n="nav_articles">Articles</a>
-        <a href="careers.html" class="text-navy font-bold border-b-2 border-gold pb-0.5" data-i18n="nav_careers">Careers</a>
-        <a href="#contact" class="hover:text-navy transition-colors" data-i18n="nav_contact">Contact</a>
+        <a href="index.html" class="hover:text-navy transition-colors" data-i18n="nav_home">होम</a>
+        <a href="index.html#about" class="hover:text-navy transition-colors" data-i18n="nav_about">हमारे बारे में</a>
+        <a href="index.html#services" class="hover:text-navy transition-colors" data-i18n="nav_services">सेवाएँ</a>
+        <a href="index.html#articles" class="hover:text-navy transition-colors" data-i18n="nav_articles">लेख</a>
+        <a href="careers.html" class="text-navy font-bold border-b-2 border-gold pb-0.5" data-i18n="nav_careers">करियर</a>
+        <a href="#contact" class="hover:text-navy transition-colors" data-i18n="nav_contact">संपर्क</a>
       </nav>
 
       <!-- Right Controls: Language Toggle + Apply for a Job CTA -->
       <div class="hidden lg:flex items-center gap-3 shrink-0">
         <div class="inline-flex items-center bg-slate-100 rounded-xl p-0.5 border border-slate-200">
-          <button id="lang-en-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-navy text-white transition-colors">EN</button>
-          <button id="lang-hi-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy transition-colors">हिंदी</button>
+          <button id="lang-hi-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-navy text-white transition-colors">हिंदी</button>
+          <button id="lang-en-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy transition-colors">EN</button>
         </div>
 
         <button type="button" data-open-apply class="px-5 py-2.5 rounded-xl bg-gold text-navy font-bold text-xs xl:text-sm hover:bg-gold-light transition-colors shadow-xs inline-flex items-center gap-2">
           <i data-lucide="briefcase" class="w-4 h-4"></i>
-          <span data-i18n="cta_apply">Apply for a Job</span>
+          <span data-i18n="cta_apply">नौकरी के लिए आवेदन करें</span>
         </button>
       </div>
 
@@ -120,7 +120,7 @@
       <div class="flex lg:hidden items-center gap-2 shrink-0">
         <button type="button" data-open-apply class="px-3 py-2 rounded-xl bg-gold text-navy font-bold text-xs inline-flex items-center gap-1 shadow-xs">
           <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
-          <span data-i18n="cta_apply_short">Apply</span>
+          <span data-i18n="cta_apply_short">आवेदन करें</span>
         </button>
         <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" class="p-2.5 rounded-xl border border-slate-200 text-navy hover:bg-slate-50">
           <i data-lucide="menu" class="w-5 h-5"></i>
@@ -131,24 +131,24 @@
     <!-- Mobile Menu Drawer -->
     <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 py-4 space-y-2 shadow-xl">
       <div class="flex items-center justify-between pb-2.5 mb-1 border-b border-slate-100">
-        <span class="text-xs font-semibold text-slate-500">Language / भाषा</span>
+        <span class="text-xs font-semibold text-slate-500">भाषा / Language</span>
         <div class="inline-flex bg-slate-100 rounded-lg p-0.5 border border-slate-200">
-          <button id="mob-lang-en-btn" type="button" class="px-3 py-1 rounded-md text-xs font-semibold bg-navy text-white">English</button>
-          <button id="mob-lang-hi-btn" type="button" class="px-3 py-1 rounded-md text-xs font-semibold text-slate-600">हिंदी</button>
+          <button id="mob-lang-hi-btn" type="button" class="px-3 py-1 rounded-md text-xs font-semibold bg-navy text-white">हिंदी</button>
+          <button id="mob-lang-en-btn" type="button" class="px-3 py-1 rounded-md text-xs font-semibold text-slate-600">English</button>
         </div>
       </div>
 
-      <a href="index.html" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface" data-i18n="nav_home">Home</a>
-      <a href="index.html#about" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface" data-i18n="nav_about">About Us</a>
-      <a href="index.html#services" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface" data-i18n="nav_services">Services</a>
-      <a href="index.html#articles" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface" data-i18n="nav_articles">Articles</a>
-      <a href="careers.html" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-bold text-navy bg-gold/10" data-i18n="nav_careers">Careers</a>
-      <a href="#contact" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface" data-i18n="nav_contact">Contact</a>
+      <a href="index.html" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface" data-i18n="nav_home">होम</a>
+      <a href="index.html#about" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface" data-i18n="nav_about">हमारे बारे में</a>
+      <a href="index.html#services" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface" data-i18n="nav_services">सेवाएँ</a>
+      <a href="index.html#articles" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface" data-i18n="nav_articles">लेख</a>
+      <a href="careers.html" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-bold text-navy bg-gold/10" data-i18n="nav_careers">करियर</a>
+      <a href="#contact" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-surface" data-i18n="nav_contact">संपर्क</a>
 
       <div class="pt-3 border-t border-slate-100">
         <button type="button" data-open-apply class="mobile-nav-link w-full py-3 rounded-xl bg-gold text-navy font-bold text-sm text-center inline-flex items-center justify-center gap-2">
           <i data-lucide="briefcase" class="w-4 h-4"></i>
-          <span data-i18n="cta_apply">Apply for a Job</span>
+          <span data-i18n="cta_apply">नौकरी के लिए आवेदन करें</span>
         </button>
       </div>
     </div>
@@ -168,24 +168,24 @@
         <div class="max-w-3xl">
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-gold/40 text-gold-light text-xs font-semibold uppercase tracking-wider mb-6">
             <i data-lucide="users" class="w-4 h-4"></i>
-            <span data-i18n="hero_badge">Careers &amp; Recruitment Portal</span>
+            <span data-i18n="hero_badge">करियर और नौकरी पोर्टल</span>
           </div>
 
-          <h1 data-i18n="hero_title" class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.15] text-white">
-            Build Your Career with ANAR Security Enterprises
+          <h1 data-i18n="hero_title" class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.2] text-white">
+            ANAR Security Enterprises के साथ अपना काम शुरू करें
           </h1>
 
           <p data-i18n="hero_subtitle" class="mt-5 text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
-            Join our growing workforce and explore employment opportunities across security, housekeeping, domestic services and facility management.
+            सिक्योरिटी गार्ड, साफ-सफाई (हाउसकीपिंग), घरेलू काम (मेड, कुक, ड्राइवर) और ऑफिस के काम के लिए हमारी टीम से जुड़ें।
           </p>
 
           <div class="mt-8 flex flex-wrap items-center gap-3.5">
             <button type="button" data-open-apply class="px-6 py-3.5 rounded-xl bg-gold text-navy font-bold text-sm hover:bg-gold-light transition-colors shadow-md inline-flex items-center gap-2">
-              <span data-i18n="cta_apply">Apply for a Job</span>
+              <span data-i18n="cta_apply">नौकरी के लिए आवेदन करें</span>
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
             <a href="#roles" class="px-6 py-3.5 rounded-xl bg-white/10 border border-white/25 text-white font-semibold text-sm hover:bg-white/20 transition-colors" data-i18n="cta_explore_roles">
-              Explore Open Roles
+              उपलब्ध काम देखें
             </a>
           </div>
         </div>
@@ -197,19 +197,19 @@
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs sm:text-sm">
             <div class="flex items-center gap-3">
               <span class="w-9 h-9 rounded-xl bg-white/10 text-gold flex items-center justify-center shrink-0"><i data-lucide="wallet" class="w-4 h-4"></i></span>
-              <span class="font-semibold text-slate-100" data-i18n="benefit_1">Timely Salary</span>
+              <span class="font-semibold text-slate-100" data-i18n="benefit_1">समय पर वेतन</span>
             </div>
             <div class="flex items-center gap-3">
               <span class="w-9 h-9 rounded-xl bg-white/10 text-gold flex items-center justify-center shrink-0"><i data-lucide="shield-check" class="w-4 h-4"></i></span>
-              <span class="font-semibold text-slate-100" data-i18n="benefit_2">Verified Placements</span>
+              <span class="font-semibold text-slate-100" data-i18n="benefit_2">सुरक्षित और भरोसेमंद जगह</span>
             </div>
             <div class="flex items-center gap-3">
               <span class="w-9 h-9 rounded-xl bg-white/10 text-gold flex items-center justify-center shrink-0"><i data-lucide="clock" class="w-4 h-4"></i></span>
-              <span class="font-semibold text-slate-100" data-i18n="benefit_3">Flexible Shift Options</span>
+              <span class="font-semibold text-slate-100" data-i18n="benefit_3">सुविधाजनक शिफ्ट समय</span>
             </div>
             <div class="flex items-center gap-3">
               <span class="w-9 h-9 rounded-xl bg-white/10 text-gold flex items-center justify-center shrink-0"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
-              <span class="font-semibold text-slate-100" data-i18n="benefit_4">Growth &amp; Training</span>
+              <span class="font-semibold text-slate-100" data-i18n="benefit_4">ट्रेनिंग और आगे बढ़ने का मौका</span>
             </div>
           </div>
         </div>
@@ -223,16 +223,16 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
           <div class="max-w-2xl">
-            <div class="text-xs font-bold uppercase tracking-wider text-gold-dark mb-2" data-i18n="roles_eyebrow">Current Opportunities</div>
+            <div class="text-xs font-bold uppercase tracking-wider text-gold-dark mb-2" data-i18n="roles_eyebrow">अभी उपलब्ध काम</div>
             <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-navy" data-i18n="roles_heading">
-              Open Positions Across Our Workforce
+              हमारे पास इन कामों के लिए जगह खाली है
             </h2>
             <p class="mt-2 text-sm sm:text-base text-slate-600" data-i18n="roles_subtext">
-              Select a role below to start your online application with that position pre-selected.
+              अपनी पसंद का काम चुनें — आवेदन फॉर्म में वही काम अपने आप सेलेक्ट हो जाएगा।
             </p>
           </div>
           <button type="button" data-open-apply="Other" class="self-start md:self-auto px-5 py-2.5 rounded-xl bg-navy text-white text-xs sm:text-sm font-bold hover:bg-navy-light transition-colors inline-flex items-center gap-2">
-            <span data-i18n="cta_other_role">Apply for Another Role</span>
+            <span data-i18n="cta_other_role">किसी और काम के लिए आवेदन करें</span>
             <i data-lucide="arrow-up-right" class="w-4 h-4 text-gold"></i>
           </button>
         </div>
@@ -247,12 +247,12 @@
     <section class="py-16 sm:py-20 bg-white border-b border-slate-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-2xl mx-auto mb-12">
-          <div class="text-xs font-bold uppercase tracking-wider text-gold-dark mb-2" data-i18n="process_eyebrow">How It Works</div>
+          <div class="text-xs font-bold uppercase tracking-wider text-gold-dark mb-2" data-i18n="process_eyebrow">काम कैसे मिलेगा</div>
           <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-navy" data-i18n="process_heading">
-            Simple 3-Step Hiring Process
+            3 आसान स्टेप में नौकरी पाएँ
           </h2>
           <p class="mt-2.5 text-sm sm:text-base text-slate-600" data-i18n="process_subtext">
-            A transparent, straightforward recruitment process designed to get you placed quickly and safely.
+            सीधी और साफ़ प्रक्रिया ताकि आपको जल्दी और सुरक्षित जगह काम मिल सके।
           </p>
         </div>
 
@@ -264,9 +264,9 @@
               </div>
               <span class="font-display text-2xl font-extrabold text-slate-300">01</span>
             </div>
-            <h3 class="font-display font-bold text-lg text-navy mb-2" data-i18n="step1_title">Submit Application Online</h3>
+            <h3 class="font-display font-bold text-lg text-navy mb-2" data-i18n="step1_title">ऑनलाइन फॉर्म भरें</h3>
             <p class="text-sm text-slate-600 leading-relaxed" data-i18n="step1_desc">
-              Fill out your personal details, select your preferred role and shift hours, and upload your supporting documents securely.
+              अपना नाम, मोबाइल नंबर, पसंद का काम और समय चुनें, और अपने कागज़ सुरक्षित तरीके से अपलोड करें।
             </p>
           </div>
 
@@ -277,9 +277,9 @@
               </div>
               <span class="font-display text-2xl font-extrabold text-slate-300">02</span>
             </div>
-            <h3 class="font-display font-bold text-lg text-navy mb-2" data-i18n="step2_title">Verification &amp; Shortlisting</h3>
+            <h3 class="font-display font-bold text-lg text-navy mb-2" data-i18n="step2_title">जाँच और बातचीत</h3>
             <p class="text-sm text-slate-600 leading-relaxed" data-i18n="step2_desc">
-              Our HR team reviews your profile, verifies experience and documents, and contacts shortlisted candidates for a brief interview.
+              हमारी टीम आपके फॉर्म और कागज़ की जाँच करती है और चुने हुए लोगों को इंटरव्यू के लिए फोन करती है।
             </p>
           </div>
 
@@ -290,9 +290,9 @@
               </div>
               <span class="font-display text-2xl font-extrabold text-slate-300">03</span>
             </div>
-            <h3 class="font-display font-bold text-lg text-navy mb-2" data-i18n="step3_title">Placement &amp; Onboarding</h3>
+            <h3 class="font-display font-bold text-lg text-navy mb-2" data-i18n="step3_title">जॉइनिंग और ड्यूटी</h3>
             <p class="text-sm text-slate-600 leading-relaxed" data-i18n="step3_desc">
-              Selected candidates receive role briefing, site orientation, and deployment at verified corporate, residential, or domestic sites.
+              चुने जाने के बाद काम की पूरी जानकारी देकर आपको सुरक्षित ऑफिस, सोसायटी या घर पर ड्यूटी दी जाती है।
             </p>
           </div>
         </div>
@@ -309,20 +309,20 @@
         <!-- Company Info -->
         <div class="lg:col-span-4 space-y-4">
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-white/10 border border-gold/40 text-gold flex items-center justify-center">
+            <div id="footer-logo-wrap" class="w-11 h-11 rounded-xl bg-white/10 border border-gold/40 text-gold flex items-center justify-center overflow-hidden shrink-0">
               <i data-lucide="shield-check" class="w-5 h-5"></i>
             </div>
             <span data-bind="company_name" class="font-display font-bold text-lg text-white">ANAR Security Enterprises</span>
           </div>
-          <p data-bind="hero_subtext" class="text-xs text-slate-400 leading-relaxed">
-            From professional security personnel to housekeeping and domestic staffing, ANAR Security Enterprises provides dependable workforce solutions tailored to your needs.
+          <p id="footer-subtext-el" class="text-xs text-slate-400 leading-relaxed">
+            प्रशिक्षित सुरक्षा गार्ड, साफ-सफाई (हाउसकीपिंग) और भरोसेमंद घरेलू व ऑफिस स्टाफ उपलब्ध कराने वाली विश्वसनीय संस्था।
           </p>
           <div class="flex flex-wrap gap-2.5 pt-1">
             <button type="button" data-open-apply class="px-4 py-2.5 rounded-xl bg-gold text-navy font-bold text-xs hover:bg-gold-light transition-colors" data-i18n="cta_apply">
-              Apply for a Job
+              नौकरी के लिए आवेदन करें
             </button>
-            <a href="index.html" class="px-4 py-2.5 rounded-xl border border-white/25 text-white font-semibold text-xs hover:bg-white/10 transition-colors">
-              Back to Main Website
+            <a href="index.html" class="px-4 py-2.5 rounded-xl border border-white/25 text-white font-semibold text-xs hover:bg-white/10 transition-colors" data-i18n="footer_back_home">
+              मुख्य वेबसाइट पर जाएँ
             </a>
           </div>
           <div id="footer-socials" class="flex items-center gap-2 pt-2"></div>
@@ -330,43 +330,43 @@
 
         <!-- Quick Links -->
         <div class="lg:col-span-3">
-          <h4 class="font-display font-bold text-white text-sm mb-4">Quick Links</h4>
+          <h4 class="font-display font-bold text-white text-sm mb-4" data-i18n="footer_quick_links">जरूरी लिंक</h4>
           <ul class="space-y-2.5 text-xs">
-            <li><a href="index.html" class="hover:text-gold transition-colors">Home</a></li>
-            <li><a href="index.html#about" class="hover:text-gold transition-colors">About Us</a></li>
-            <li><a href="index.html#services" class="hover:text-gold transition-colors">Our Services</a></li>
-            <li><a href="index.html#articles" class="hover:text-gold transition-colors">Articles &amp; Updates</a></li>
-            <li><a href="#roles" class="text-gold-light font-semibold hover:text-white transition-colors">Open Positions</a></li>
+            <li><a href="index.html" class="hover:text-gold transition-colors" data-i18n="nav_home">होम</a></li>
+            <li><a href="index.html#about" class="hover:text-gold transition-colors" data-i18n="nav_about">हमारे बारे में</a></li>
+            <li><a href="index.html#services" class="hover:text-gold transition-colors" data-i18n="nav_services">सेवाएँ</a></li>
+            <li><a href="index.html#articles" class="hover:text-gold transition-colors" data-i18n="nav_articles">लेख और जानकारी</a></li>
+            <li><a href="#roles" class="text-gold-light font-semibold hover:text-white transition-colors" data-i18n="footer_open_roles">उपलब्ध काम</a></li>
           </ul>
         </div>
 
         <!-- Contact Details (Dynamically Hydrated from site_settings) -->
         <div class="lg:col-span-5">
-          <h4 class="font-display font-bold text-white text-sm mb-4">Recruitment &amp; Office Contact</h4>
+          <h4 class="font-display font-bold text-white text-sm mb-4" data-i18n="footer_contact_title">भर्ती एवं ऑफिस संपर्क</h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <a id="footer-phone-link" href="tel:+919876543210" class="flex items-start gap-2.5 hover:text-gold transition-colors">
               <i data-lucide="phone" class="w-4 h-4 text-gold shrink-0 mt-0.5"></i>
-              <div><div class="font-semibold text-white">Phone</div><div data-bind="phone">+91 98765 43210</div></div>
+              <div><div class="font-semibold text-white" data-i18n="lbl_phone">फोन नंबर</div><div data-bind="phone">+91 98765 43210</div></div>
             </a>
             <a id="footer-wa-link" href="https://wa.me/919876543210" target="_blank" rel="noreferrer" class="flex items-start gap-2.5 hover:text-emerald-400 transition-colors">
               <i data-lucide="message-circle" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
-              <div><div class="font-semibold text-white">WhatsApp</div><div>Chat with HR Desk</div></div>
+              <div><div class="font-semibold text-white" data-i18n="lbl_wa">व्हाट्सएप</div><div data-i18n="footer_wa_desc">हमारी HR टीम से बात करें</div></div>
             </a>
             <a id="footer-email-link" href="mailto:info@anarsecurity.com" class="flex items-start gap-2.5 hover:text-gold transition-colors">
               <i data-lucide="mail" class="w-4 h-4 text-gold shrink-0 mt-0.5"></i>
-              <div><div class="font-semibold text-white">Email</div><div data-bind="email">info@anarsecurity.com</div></div>
+              <div><div class="font-semibold text-white" data-i18n="lbl_email_short">ईमेल</div><div data-bind="email">info@anarsecurity.com</div></div>
             </a>
             <div class="flex items-start gap-2.5">
               <i data-lucide="clock" class="w-4 h-4 text-gold shrink-0 mt-0.5"></i>
-              <div><div class="font-semibold text-white">Business Hours</div><div data-bind="business_hours">Mon - Sat: 9:00 AM - 7:00 PM</div></div>
+              <div><div class="font-semibold text-white" data-i18n="lbl_hours">ऑफिस का समय</div><div data-bind="business_hours">Mon - Sat: 9:00 AM - 7:00 PM</div></div>
             </div>
             <div class="sm:col-span-2 flex items-start gap-2.5">
               <i data-lucide="map-pin" class="w-4 h-4 text-gold shrink-0 mt-0.5"></i>
               <div>
-                <div class="font-semibold text-white">Office Address</div>
+                <div class="font-semibold text-white" data-i18n="lbl_office_addr">ऑफिस का पता</div>
                 <div data-bind="address" class="mb-2">Ranchi, Jharkhand, India</div>
                 <a id="footer-maps-link" href="https://maps.google.com/?q=Ranchi,Jharkhand" target="_blank" rel="noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-gold hover:text-navy text-xs font-semibold transition-colors">
-                  <i data-lucide="navigation" class="w-3.5 h-3.5"></i> Open in Google Maps
+                  <i data-lucide="navigation" class="w-3.5 h-3.5"></i> <span data-i18n="footer_open_maps">गूगल मैप्स में खोलें</span>
                 </a>
               </div>
             </div>
@@ -376,7 +376,7 @@
 
       <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
         <div id="footer-copyright">&copy; 2026 ANAR Security Enterprises. All rights reserved.</div>
-        <div>Equal Opportunity Employer</div>
+        <div data-i18n="footer_equal_opp">सभी के लिए समान रोज़गार के अवसर</div>
       </div>
     </div>
   </footer>
@@ -390,8 +390,8 @@
       <!-- Modal Header -->
       <div class="px-5 sm:px-6 py-4 bg-navy text-white flex items-center justify-between gap-3 shrink-0">
         <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-gold-light">Online Job Application</div>
-          <h3 id="apply-modal-title" class="font-display font-bold text-lg sm:text-xl leading-tight">Apply for a Position</h3>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-gold-light" data-i18n="modal_eyebrow">ऑनलाइन नौकरी आवेदन</div>
+          <h3 id="apply-modal-title" class="font-display font-bold text-lg sm:text-xl leading-tight" data-i18n="modal_title">काम के लिए फॉर्म भरें</h3>
         </div>
         <button id="apply-modal-close" type="button" aria-label="Close application modal" class="p-2 rounded-xl hover:bg-white/10 text-slate-300 hover:text-white transition-colors">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -400,10 +400,10 @@
 
       <!-- Inline Close Confirmation Bar (No browser confirm()) -->
       <div id="close-confirm-bar" class="hidden px-5 py-3 bg-amber-50 border-b border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span class="font-semibold text-amber-900">You have unsaved application details. Discard and close?</span>
+        <span class="font-semibold text-amber-900" data-i18n="close_confirm_msg">आपका फॉर्म अभी जमा नहीं हुआ है। क्या आप इसे छोड़कर बंद करना चाहते हैं?</span>
         <div class="flex items-center gap-2">
-          <button id="close-confirm-keep" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 font-semibold">Keep Editing</button>
-          <button id="close-confirm-discard" type="button" class="px-3 py-1.5 rounded-lg bg-red-600 text-white font-bold">Discard &amp; Close</button>
+          <button id="close-confirm-keep" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 font-semibold" data-i18n="close_confirm_keep">भरना जारी रखें</button>
+          <button id="close-confirm-discard" type="button" class="px-3 py-1.5 rounded-lg bg-red-600 text-white font-bold" data-i18n="close_confirm_discard">छोड़कर बंद करें</button>
         </div>
       </div>
 
@@ -412,15 +412,15 @@
         <div class="grid grid-cols-3 gap-2">
           <div id="prog-step-1" class="flex items-center gap-2">
             <span class="step-dot w-6 h-6 rounded-full bg-navy text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
-            <span class="text-xs font-bold text-navy truncate">Personal Details</span>
+            <span class="text-xs font-bold text-navy truncate" data-i18n="prog_1">आपकी जानकारी</span>
           </div>
           <div id="prog-step-2" class="flex items-center gap-2 opacity-50">
             <span class="step-dot w-6 h-6 rounded-full bg-slate-300 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0">2</span>
-            <span class="text-xs font-semibold text-slate-600 truncate">Role &amp; Shift</span>
+            <span class="text-xs font-semibold text-slate-600 truncate" data-i18n="prog_2">काम और समय</span>
           </div>
           <div id="prog-step-3" class="flex items-center gap-2 opacity-50">
             <span class="step-dot w-6 h-6 rounded-full bg-slate-300 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0">3</span>
-            <span class="text-xs font-semibold text-slate-600 truncate">Documents</span>
+            <span class="text-xs font-semibold text-slate-600 truncate" data-i18n="prog_3">कागज़ अपलोड</span>
           </div>
         </div>
       </div>
@@ -440,74 +440,74 @@
           <div id="form-step-1" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label for="app-full-name" class="block text-xs font-semibold text-slate-700 mb-1">Full Name <span class="text-red-500">*</span></label>
-                <input id="app-full-name" name="full_name" type="text" required placeholder="Enter your full name"
+                <label for="app-full-name" class="block text-xs font-semibold text-slate-700 mb-1"><span data-i18n="lbl_full_name">पूरा नाम</span> <span class="text-red-500">*</span></label>
+                <input id="app-full-name" name="full_name" type="text" required data-i18n-placeholder="ph_full_name" placeholder="अपना पूरा नाम लिखें"
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
               </div>
               <div>
-                <label for="app-guardian" class="block text-xs font-semibold text-slate-700 mb-1">Father's / Guardian's Name <span class="text-red-500">*</span></label>
-                <input id="app-guardian" name="guardian_name" type="text" required placeholder="Enter father's or guardian's name"
+                <label for="app-guardian" class="block text-xs font-semibold text-slate-700 mb-1"><span data-i18n="lbl_guardian">पिता / अभिभावक का नाम</span> <span class="text-red-500">*</span></label>
+                <input id="app-guardian" name="guardian_name" type="text" required data-i18n-placeholder="ph_guardian" placeholder="पिता या पति/अभिभावक का नाम"
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
               </div>
               <div>
-                <label for="app-dob" class="block text-xs font-semibold text-slate-700 mb-1">Date of Birth</label>
+                <label for="app-dob" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_dob">जन्म तिथि</label>
                 <input id="app-dob" name="dob" type="date"
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
               </div>
               <div>
-                <label for="app-gender" class="block text-xs font-semibold text-slate-700 mb-1">Gender <span class="text-slate-400 font-normal">(Optional)</span></label>
+                <label for="app-gender" class="block text-xs font-semibold text-slate-700 mb-1"><span data-i18n="lbl_gender">लिंग</span> <span class="text-slate-400 font-normal" data-i18n="lbl_optional">(जरूरी नहीं)</span></label>
                 <select id="app-gender" name="gender" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-navy">
-                  <option value="">-- Select --</option>
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                  <option value="Other">Other</option>
-                  <option value="Prefer not to say">Prefer not to say</option>
+                  <option value="" data-i18n="opt_select">-- चुनें --</option>
+                  <option value="Male" data-i18n="opt_male">पुरुष</option>
+                  <option value="Female" data-i18n="opt_female">महिला</option>
+                  <option value="Other" data-i18n="opt_other_gender">अन्य</option>
+                  <option value="Prefer not to say" data-i18n="opt_no_say">बताना नहीं चाहते</option>
                 </select>
               </div>
               <div>
-                <label for="app-mobile" class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number <span class="text-red-500">*</span></label>
-                <input id="app-mobile" name="mobile" type="tel" required placeholder="10-digit mobile number"
+                <label for="app-mobile" class="block text-xs font-semibold text-slate-700 mb-1"><span data-i18n="lbl_mobile">मोबाइल नंबर</span> <span class="text-red-500">*</span></label>
+                <input id="app-mobile" name="mobile" type="tel" required data-i18n-placeholder="ph_mobile" placeholder="10 अंकों का मोबाइल नंबर"
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
               </div>
               <div>
                 <div class="flex items-center justify-between mb-1">
-                  <label for="app-whatsapp" class="block text-xs font-semibold text-slate-700">WhatsApp Number</label>
+                  <label for="app-whatsapp" class="block text-xs font-semibold text-slate-700" data-i18n="lbl_wa_num">व्हाट्सएप नंबर</label>
                   <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-navy cursor-pointer">
                     <input id="same-as-mobile" type="checkbox" class="rounded border-slate-300 text-navy" />
-                    <span>Same as Mobile</span>
+                    <span data-i18n="lbl_same_mobile">मोबाइल नंबर जैसा ही</span>
                   </label>
                 </div>
-                <input id="app-whatsapp" name="whatsapp" type="tel" placeholder="WhatsApp number"
+                <input id="app-whatsapp" name="whatsapp" type="tel" data-i18n-placeholder="ph_wa" placeholder="व्हाट्सएप नंबर लिखें"
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
               </div>
               <div class="sm:col-span-2">
-                <label for="app-email" class="block text-xs font-semibold text-slate-700 mb-1">Email Address <span class="text-slate-400 font-normal">(Optional)</span></label>
+                <label for="app-email" class="block text-xs font-semibold text-slate-700 mb-1"><span data-i18n="lbl_email">ईमेल पता</span> <span class="text-slate-400 font-normal" data-i18n="lbl_optional">(जरूरी नहीं)</span></label>
                 <input id="app-email" name="email" type="email" placeholder="name@example.com"
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
               </div>
               <div class="sm:col-span-2">
-                <label for="app-address" class="block text-xs font-semibold text-slate-700 mb-1">Current Address</label>
-                <input id="app-address" name="address" type="text" placeholder="House No., Street, Colony / Village"
+                <label for="app-address" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_address">अभी का पता</label>
+                <input id="app-address" name="address" type="text" data-i18n-placeholder="ph_address" placeholder="मकान नंबर, गली, मोहल्ला / गाँव"
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
               </div>
               <div>
-                <label for="app-city" class="block text-xs font-semibold text-slate-700 mb-1">City</label>
-                <input id="app-city" name="city" type="text" placeholder="e.g., Ranchi"
+                <label for="app-city" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_city">शहर</label>
+                <input id="app-city" name="city" type="text" data-i18n-placeholder="ph_city" placeholder="जैसे: जमशेदपुर / रांची"
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
               </div>
               <div>
-                <label for="app-district" class="block text-xs font-semibold text-slate-700 mb-1">District</label>
-                <input id="app-district" name="district" type="text" placeholder="e.g., Ranchi"
+                <label for="app-district" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_district">ज़िला</label>
+                <input id="app-district" name="district" type="text" data-i18n-placeholder="ph_district" placeholder="जैसे: पूर्वी सिंहभूम / रांची"
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
               </div>
               <div>
-                <label for="app-state" class="block text-xs font-semibold text-slate-700 mb-1">State</label>
-                <input id="app-state" name="state" type="text" placeholder="e.g., Jharkhand"
+                <label for="app-state" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_state">राज्य</label>
+                <input id="app-state" name="state" type="text" data-i18n-placeholder="ph_state" placeholder="जैसे: झारखंड"
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
               </div>
               <div>
-                <label for="app-pincode" class="block text-xs font-semibold text-slate-700 mb-1">PIN Code</label>
-                <input id="app-pincode" name="pin_code" type="text" maxlength="6" placeholder="6-digit PIN"
+                <label for="app-pincode" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_pincode">पिन कोड</label>
+                <input id="app-pincode" name="pin_code" type="text" maxlength="6" data-i18n-placeholder="ph_pincode" placeholder="6 अंकों का पिन कोड"
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
               </div>
             </div>
@@ -519,62 +519,62 @@
           <div id="form-step-2" class="hidden space-y-5">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label for="app-position" class="block text-xs font-semibold text-slate-700 mb-1">Position Applying For <span class="text-red-500">*</span></label>
+                <label for="app-position" class="block text-xs font-semibold text-slate-700 mb-1"><span data-i18n="lbl_position">किस काम के लिए आवेदन कर रहे हैं</span> <span class="text-red-500">*</span></label>
                 <select id="app-position" name="position" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-navy">
-                  <option value="">-- Select Position --</option>
-                  <option value="Security Guard">Security Guard</option>
-                  <option value="Housekeeping Staff">Housekeeping Staff</option>
-                  <option value="Maid">Maid</option>
-                  <option value="Cook">Cook</option>
-                  <option value="Driver">Driver</option>
-                  <option value="Office Helper">Office Helper</option>
-                  <option value="Supervisor">Supervisor</option>
-                  <option value="Receptionist">Receptionist</option>
-                  <option value="Caretaker">Caretaker</option>
-                  <option value="Other">Other</option>
+                  <option value="" data-i18n="opt_select_pos">-- काम चुनें --</option>
+                  <option value="Security Guard" data-i18n="pos_guard">सिक्योरिटी गार्ड (सुरक्षा कर्मी)</option>
+                  <option value="Housekeeping Staff" data-i18n="pos_housekeeping">हाउसकीपिंग (साफ-सफाई स्टाफ)</option>
+                  <option value="Maid" data-i18n="pos_maid">मेड / दाई (घरेलू काम)</option>
+                  <option value="Cook" data-i18n="pos_cook">कुक / रसोइया (खाना बनाने वाले)</option>
+                  <option value="Driver" data-i18n="pos_driver">ड्राइवर (गाड़ी चालक)</option>
+                  <option value="Office Helper" data-i18n="pos_helper">ऑफिस हेल्पर / चपरासी</option>
+                  <option value="Supervisor" data-i18n="pos_supervisor">सुपरवाइज़र (देखरेख करने वाले)</option>
+                  <option value="Receptionist" data-i18n="pos_receptionist">रिसेप्शनिस्ट</option>
+                  <option value="Caretaker" data-i18n="pos_caretaker">केयरटेकर (देखभाल करने वाले)</option>
+                  <option value="Other" data-i18n="pos_other">अन्य काम</option>
                 </select>
               </div>
               <div id="custom-position-wrap" class="hidden">
-                <label for="app-custom-position" class="block text-xs font-semibold text-slate-700 mb-1">Specify Position <span class="text-red-500">*</span></label>
-                <input id="app-custom-position" name="custom_position" type="text" placeholder="Enter role you are applying for"
+                <label for="app-custom-position" class="block text-xs font-semibold text-slate-700 mb-1"><span data-i18n="lbl_custom_pos">काम का नाम लिखें</span> <span class="text-red-500">*</span></label>
+                <input id="app-custom-position" name="custom_position" type="text" data-i18n-placeholder="ph_custom_pos" placeholder="आप कौन सा काम करना चाहते हैं?"
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
               </div>
               <div>
-                <label for="app-pref-loc" class="block text-xs font-semibold text-slate-700 mb-1">Preferred Work Location</label>
-                <input id="app-pref-loc" name="preferred_location" type="text" placeholder="e.g., Ranchi Urban / Kanke"
+                <label for="app-pref-loc" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_pref_loc">किस इलाके में काम करना चाहते हैं</label>
+                <input id="app-pref-loc" name="preferred_location" type="text" data-i18n-placeholder="ph_pref_loc" placeholder="जैसे: साकची / बिष्टुपुर / रांची"
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
               </div>
               <div>
-                <label for="app-years-exp" class="block text-xs font-semibold text-slate-700 mb-1">Years of Experience</label>
+                <label for="app-years-exp" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_years_exp">काम का कितना अनुभव है</label>
                 <select id="app-years-exp" name="years_experience" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-navy">
-                  <option value="Fresher (0 Years)">Fresher (0 Years)</option>
-                  <option value="1-2 Years">1–2 Years</option>
-                  <option value="3-5 Years">3–5 Years</option>
-                  <option value="5+ Years">5+ Years</option>
+                  <option value="Fresher (0 Years)" data-i18n="exp_0">नया / कोई अनुभव नहीं (0 साल)</option>
+                  <option value="1-2 Years" data-i18n="exp_1_2">1 से 2 साल</option>
+                  <option value="3-5 Years" data-i18n="exp_3_5">3 से 5 साल</option>
+                  <option value="5+ Years" data-i18n="exp_5_plus">5 साल से ज़्यादा</option>
                 </select>
               </div>
               <div>
-                <label for="app-salary" class="block text-xs font-semibold text-slate-700 mb-1">Expected Salary (Monthly ₹)</label>
-                <input id="app-salary" name="expected_salary" type="text" placeholder="e.g., 14,000"
+                <label for="app-salary" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_salary">आप कितना महीना वेतन चाहते हैं (₹)</label>
+                <input id="app-salary" name="expected_salary" type="text" data-i18n-placeholder="ph_salary" placeholder="जैसे: 12,000 या 15,000"
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
               </div>
               <div>
-                <label for="app-joining" class="block text-xs font-semibold text-slate-700 mb-1">Availability / Joining Date</label>
+                <label for="app-joining" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_joining">आप कब से काम शुरू कर सकते हैं</label>
                 <input id="app-joining" name="joining_date" type="date"
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
               </div>
               <div>
-                <label for="app-emp-type" class="block text-xs font-semibold text-slate-700 mb-1">Preferred Employment Type</label>
+                <label for="app-emp-type" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_emp_type">कैसी नौकरी चाहिए</label>
                 <select id="app-emp-type" name="employment_type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-navy">
-                  <option value="Full-Time">Full-Time</option>
-                  <option value="Part-Time">Part-Time</option>
-                  <option value="Contract">Contract</option>
-                  <option value="Shift-Based">Shift-Based</option>
+                  <option value="Full-Time" data-i18n="emp_full">फुल-टाइम (पूरा दिन)</option>
+                  <option value="Part-Time" data-i18n="emp_part">पार्ट-टाइम (कुछ घंटे)</option>
+                  <option value="Contract" data-i18n="emp_contract">कॉन्ट्रैक्ट / तय समय के लिए</option>
+                  <option value="Shift-Based" data-i18n="emp_shift">शिफ्ट के हिसाब से</option>
                 </select>
               </div>
               <div class="sm:col-span-2">
-                <label for="app-prev-exp" class="block text-xs font-semibold text-slate-700 mb-1">Previous Work Experience (Brief Description)</label>
-                <input id="app-prev-exp" name="previous_experience" type="text" placeholder="e.g., 2 years as Security Guard at City Mall"
+                <label for="app-prev-exp" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl_prev_exp">पहले कहाँ काम किया है (थोड़ी जानकारी)</label>
+                <input id="app-prev-exp" name="previous_experience" type="text" data-i18n-placeholder="ph_prev_exp" placeholder="जैसे: 2 साल मॉल में गार्ड का काम किया या 3 साल घर में खाना बनाया"
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy" />
               </div>
             </div>
@@ -582,13 +582,13 @@
             <!-- Shift Duration Selection (All 13 Options) -->
             <div class="pt-2">
               <label class="block text-xs font-bold text-navy uppercase tracking-wider mb-2.5">
-                Preferred Working Hours / Shift Duration <span class="text-red-500">*</span>
+                <span data-i18n="lbl_shift_heading">आप कितने घंटे की ड्यूटी करना चाहते हैं</span> <span class="text-red-500">*</span>
               </label>
               <div id="shift-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
               <div class="mt-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed flex items-start gap-2.5">
                 <i data-lucide="info" class="w-4 h-4 text-amber-700 shrink-0 mt-0.5"></i>
-                <span>
-                  <strong>Note:</strong> This indicates your preferred availability and is not a guaranteed work schedule. Actual working hours and shifts depend on the assigned position, client requirements, and employment terms.
+                <span id="shift-disclaimer-text">
+                  <strong>ध्यान दें:</strong> यह सिर्फ़ आपकी पसंद का समय है, पक्की शिफ्ट नहीं है। असली ड्यूटी का समय आपके काम, ग्राहक की ज़रूरत और नौकरी की शर्तों के हिसाब से तय होगा।
                 </span>
               </div>
             </div>
@@ -603,8 +603,8 @@
           <div id="form-step-3" class="hidden space-y-5">
             <div class="p-3.5 rounded-xl bg-navy/5 border border-navy/15 flex items-start gap-2.5 text-xs text-navy">
               <i data-lucide="lock" class="w-4 h-4 text-gold-dark shrink-0 mt-0.5"></i>
-              <span>
-                <strong>Private &amp; Encrypted Storage:</strong> Your documents are uploaded to encrypted private storage and are strictly restricted to authorized ANAR HR personnel. Accepted: PDF, JPG, PNG (Max 5 MB each).
+              <span id="docs-privacy-note">
+                <strong>आपके कागज़ पूरी तरह सुरक्षित हैं:</strong> आपके अपलोड किए गए कागज़ सिर्फ़ हमारी HR टीम ही देख सकती है, किसी बाहरी व्यक्ति को नहीं दिखते। PDF, JPG या PNG फ़ाइल डालें (अधिकतम 5 MB प्रति फ़ाइल)।
               </span>
             </div>
 
@@ -613,7 +613,7 @@
             <!-- Upload Progress Bar (Shown during submission) -->
             <div id="upload-progress-wrap" class="hidden p-4 rounded-xl bg-surface border border-slate-200 space-y-2">
               <div class="flex items-center justify-between text-xs font-semibold text-navy">
-                <span id="upload-progress-label">Uploading documents...</span>
+                <span id="upload-progress-label">कागज़ अपलोड हो रहे हैं...</span>
                 <span id="upload-progress-pct">0%</span>
               </div>
               <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
@@ -631,16 +631,16 @@
             <i data-lucide="check-circle-2" class="w-9 h-9"></i>
           </div>
           <div>
-            <h4 class="font-display text-xl sm:text-2xl font-bold text-navy">Application Submitted Successfully!</h4>
-            <p class="text-sm text-slate-600 mt-1 max-w-md mx-auto">
-              Thank you for applying to ANAR Security Enterprises. Our HR team will review your profile and reach out to shortlisted candidates.
+            <h4 class="font-display text-xl sm:text-2xl font-bold text-navy" data-i18n="conf_title">आपका आवेदन सफलतापूर्वक जमा हो गया!</h4>
+            <p class="text-sm text-slate-600 mt-1 max-w-md mx-auto" data-i18n="conf_sub">
+              ANAR Security Enterprises में आवेदन करने के लिए धन्यवाद। हमारी टीम आपका फॉर्म देखकर आपसे जल्द ही संपर्क करेगी।
             </p>
           </div>
 
           <div class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-navy/5 border border-navy/15">
-            <span class="font-mono text-sm font-bold text-navy">ID: <span id="conf-app-id"></span></span>
+            <span class="font-mono text-sm font-bold text-navy"><span data-i18n="conf_id_lbl">आवेदन नंबर:</span> <span id="conf-app-id"></span></span>
             <button id="conf-copy-id-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-navy hover:bg-surface inline-flex items-center gap-1">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> <span data-i18n="btn_copy">कॉपी करें</span>
             </button>
           </div>
 
@@ -648,10 +648,10 @@
 
           <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             <a id="conf-wa-btn" href="#" target="_blank" rel="noreferrer" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 inline-flex items-center justify-center gap-2">
-              <i data-lucide="message-circle" class="w-4 h-4"></i> Send Confirmation on WhatsApp
+              <i data-lucide="message-circle" class="w-4 h-4"></i> <span data-i18n="conf_wa_btn">व्हाट्सएप पर जानकारी भेजें</span>
             </a>
-            <button id="conf-done-btn" type="button" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-navy text-white font-semibold text-sm hover:bg-navy-light">
-              Done / Return to Careers
+            <button id="conf-done-btn" type="button" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-navy text-white font-semibold text-sm hover:bg-navy-light" data-i18n="conf_done_btn">
+              हो गया / बंद करें
             </button>
           </div>
         </div>
@@ -660,15 +660,15 @@
       <!-- Modal Footer (Step Navigation Buttons) -->
       <div id="apply-modal-footer" class="px-5 sm:px-6 py-4 bg-white border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
         <button id="step-back-btn" type="button" class="hidden px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 inline-flex items-center gap-1.5">
-          <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> <span data-i18n="btn_back">पिछला</span>
         </button>
         <div class="flex-1"></div>
         <button id="step-next-btn" type="button" class="px-6 py-2.5 rounded-xl bg-navy text-white font-bold text-sm hover:bg-navy-light transition-colors inline-flex items-center gap-1.5">
-          <span>Next Step</span>
+          <span data-i18n="btn_next">आगे बढ़ें</span>
           <i data-lucide="arrow-right" class="w-4 h-4 text-gold"></i>
         </button>
         <button id="step-submit-btn" type="button" class="hidden px-6 py-2.5 rounded-xl bg-gold text-navy font-bold text-sm hover:bg-gold-light transition-colors inline-flex items-center gap-2 shadow-xs">
-          <span>Submit Application</span>
+          <span data-i18n="btn_submit">आवेदन जमा करें</span>
           <i data-lucide="send" class="w-4 h-4"></i>
         </button>
       </div>
@@ -732,33 +732,141 @@
       };
 
       const OPEN_ROLES = [
-        { title: 'Security Guard', value: 'Security Guard', icon: 'shield-check', shifts: '8 / 12 Hr Shifts', desc: 'Gate access control, visitor register management, and perimeter vigilance for residential, office, and industrial sites.' },
-        { title: 'Housekeeping Staff', value: 'Housekeeping Staff', icon: 'sparkles', shifts: '8 Hr / Full-Time', desc: 'Daily sanitization, floor care, and workspace upkeep for corporate offices, clinics, and commercial premises.' },
-        { title: 'Maid / Domestic Helper', value: 'Maid', icon: 'home', shifts: '2–12 Hr / Full-Time', desc: 'Reliable household cleaning, utensil care, laundry, and daily domestic support for verified family residences.' },
-        { title: 'Cook', value: 'Cook', icon: 'utensils', shifts: 'Part-Time / Full-Time', desc: 'Hygienic homestyle meal preparation for residential households, executive guest houses, and office pantries.' },
-        { title: 'Driver', value: 'Driver', icon: 'car', shifts: '8–12 Hr / Full-Time', desc: 'Safe, courteous private and corporate driving duties for manual and automatic vehicles (valid licence required).' },
-        { title: 'Office Helper', value: 'Office Helper', icon: 'briefcase', shifts: '8–10 Hr Shifts', desc: 'Document handling, pantry service, errand support, and general upkeep for corporate offices and institutions.' },
-        { title: 'Supervisor', value: 'Supervisor', icon: 'clipboard-check', shifts: 'Full-Time / Rotational', desc: 'Site inspection, shift roster coordination, attendance monitoring, and client communication across security or housekeeping teams.' },
-        { title: 'Receptionist', value: 'Receptionist', icon: 'headphones', shifts: '8–9 Hr Day Shift', desc: 'Front-desk visitor welcoming, call handling, and administrative coordination for corporate offices and clinics.' },
-        { title: 'Caretaker', value: 'Caretaker', icon: 'heart-handshake', shifts: '8–24 Hr / Full-Time', desc: 'Compassionate elderly care assistance, patient attendant support, or residential property caretaking.' },
+        {
+          value: 'Security Guard', icon: 'shield-check',
+          titleHi: 'सिक्योरिटी गार्ड', shiftsHi: '8 / 12 घंटे शिफ्ट',
+          descHi: 'सोसायटी, ऑफिस, दुकान और फैक्ट्री के गेट पर रखवाली, आने-जाने वालों की एंट्री और सुरक्षा का काम।',
+          titleEn: 'Security Guard', shiftsEn: '8 / 12 Hr Shifts',
+          descEn: 'Gate access control, visitor register management, and perimeter vigilance for residential, office, and industrial sites.',
+        },
+        {
+          value: 'Housekeeping Staff', icon: 'sparkles',
+          titleHi: 'हाउसकीपिंग (साफ-सफाई)', shiftsHi: '8 घंटे / फुल-टाइम',
+          descHi: 'ऑफिस, क्लिनिक, मॉल और बड़ी बिल्डिंग में रोज़ की झाड़ू-पोछा और साफ-सफाई का काम।',
+          titleEn: 'Housekeeping Staff', shiftsEn: '8 Hr / Full-Time',
+          descEn: 'Daily sanitization, floor care, and workspace upkeep for corporate offices, clinics, and commercial premises.',
+        },
+        {
+          value: 'Maid', icon: 'home',
+          titleHi: 'मेड / दाई (घरेलू काम)', shiftsHi: '2–12 घंटे / फुल-टाइम',
+          descHi: 'घरों में झाड़ू-पोछा, बर्तन, कपड़े धोने और रोज़मर्रा के घरेलू काम।',
+          titleEn: 'Maid / Domestic Helper', shiftsEn: '2–12 Hr / Full-Time',
+          descEn: 'Reliable household cleaning, utensil care, laundry, and daily domestic support for verified family residences.',
+        },
+        {
+          value: 'Cook', icon: 'utensils',
+          titleHi: 'कुक (खाना बनाने वाले)', shiftsHi: 'पार्ट-टाइम / फुल-टाइम',
+          descHi: 'घरों, गेस्ट हाउस और ऑफिस पैंट्री के लिए साफ-सुथरा और घर जैसा खाना बनाने का काम।',
+          titleEn: 'Cook', shiftsEn: 'Part-Time / Full-Time',
+          descEn: 'Hygienic homestyle meal preparation for residential households, executive guest houses, and office pantries.',
+        },
+        {
+          value: 'Driver', icon: 'car',
+          titleHi: 'ड्राइवर (गाड़ी चालक)', shiftsHi: '8–12 घंटे / फुल-टाइम',
+          descHi: 'घरेलू और ऑफिस की कार (मैनुअल या ऑटोमैटिक) सुरक्षित चलाने का काम — सही लाइसेंस ज़रूरी।',
+          titleEn: 'Driver', shiftsEn: '8–12 Hr / Full-Time',
+          descEn: 'Safe, courteous private and corporate driving duties for manual and automatic vehicles (valid licence required).',
+        },
+        {
+          value: 'Office Helper', icon: 'briefcase',
+          titleHi: 'ऑफिस हेल्पर / चपरासी', shiftsHi: '8–10 घंटे शिफ्ट',
+          descHi: 'ऑफिस में चाय-पानी देना, फाइल लाना-ले जाना और बाहर के छोटे-मोटे काम।',
+          titleEn: 'Office Helper', shiftsEn: '8–10 Hr Shifts',
+          descEn: 'Document handling, pantry service, errand support, and general upkeep for corporate offices and institutions.',
+        },
+        {
+          value: 'Supervisor', icon: 'clipboard-check',
+          titleHi: 'सुपरवाइज़र (देखरेख)', shiftsHi: 'फुल-टाइम / शिफ्ट अनुसार',
+          descHi: 'गार्ड और साफ-सफाई टीम की हाज़िरी देखना, ड्यूटी बाँटना और साइट पर नज़र रखना।',
+          titleEn: 'Supervisor', shiftsEn: 'Full-Time / Rotational',
+          descEn: 'Site inspection, shift roster coordination, attendance monitoring, and client communication across security or housekeeping teams.',
+        },
+        {
+          value: 'Receptionist', icon: 'headphones',
+          titleHi: 'रिसेप्शनिस्ट', shiftsHi: '8–9 घंटे दिन की शिफ्ट',
+          descHi: 'ऑफिस या क्लिनिक के काउंटर पर आने वाले लोगों से मिलना, फोन उठाना और एंट्री करना।',
+          titleEn: 'Receptionist', shiftsEn: '8–9 Hr Day Shift',
+          descEn: 'Front-desk visitor welcoming, call handling, and administrative coordination for corporate offices and clinics.',
+        },
+        {
+          value: 'Caretaker', icon: 'heart-handshake',
+          titleHi: 'केयरटेकर (देखभाल करने वाले)', shiftsHi: '8–24 घंटे / फुल-टाइम',
+          descHi: 'बुज़ुर्गों की देखभाल, मरीज़ की सेवा या घर व प्रॉपर्टी की रखवाली और देखभाल का काम।',
+          titleEn: 'Caretaker', shiftsEn: '8–24 Hr / Full-Time',
+          descEn: 'Compassionate elderly care assistance, patient attendant support, or residential property caretaking.',
+        },
       ];
 
       const SHIFT_OPTIONS = [
-        '2 Hours', '4 Hours', '6 Hours', '8 Hours', '10 Hours', '12 Hours',
-        '14 Hours', '16 Hours', '18 Hours', '20 Hours', '22 Hours', '24 Hours',
-        'Full-Time Employment',
+        { value: '2 Hours', labelHi: '2 घंटे', labelEn: '2 Hours' },
+        { value: '4 Hours', labelHi: '4 घंटे', labelEn: '4 Hours' },
+        { value: '6 Hours', labelHi: '6 घंटे', labelEn: '6 Hours' },
+        { value: '8 Hours', labelHi: '8 घंटे', labelEn: '8 Hours' },
+        { value: '10 Hours', labelHi: '10 घंटे', labelEn: '10 Hours' },
+        { value: '12 Hours', labelHi: '12 घंटे', labelEn: '12 Hours' },
+        { value: '14 Hours', labelHi: '14 घंटे', labelEn: '14 Hours' },
+        { value: '16 Hours', labelHi: '16 घंटे', labelEn: '16 Hours' },
+        { value: '18 Hours', labelHi: '18 घंटे', labelEn: '18 Hours' },
+        { value: '20 Hours', labelHi: '20 घंटे', labelEn: '20 Hours' },
+        { value: '22 Hours', labelHi: '22 घंटे', labelEn: '22 Hours' },
+        { value: '24 Hours', labelHi: '24 घंटे', labelEn: '24 Hours' },
+        { value: 'Full-Time Employment', labelHi: 'फुल-टाइम नौकरी (पूरा दिन)', labelEn: 'Full-Time Employment' },
       ];
 
       const DOC_SLOTS = [
-        { key: 'photo', label: 'Recent Photograph', accept: '.jpg,.jpeg,.png', hint: 'JPG or PNG (Max 5 MB)' },
-        { key: 'resume', label: 'Resume / CV', accept: '.pdf,.jpg,.jpeg,.png', hint: 'PDF, JPG, or PNG (Max 5 MB)' },
-        { key: 'education_cert', label: 'Educational Certificates', accept: '.pdf,.jpg,.jpeg,.png', hint: 'PDF, JPG, or PNG (Max 5 MB)' },
-        { key: 'experience_cert', label: 'Experience Certificates', accept: '.pdf,.jpg,.jpeg,.png', hint: 'PDF, JPG, or PNG (Max 5 MB)' },
-        { key: 'id_proof', label: 'Identity Proof (Voter ID / Driving Licence / PAN)', accept: '.pdf,.jpg,.jpeg,.png', hint: 'Do not upload Aadhaar (Max 5 MB)' },
-        { key: 'other_doc', label: 'Other Supporting Documents', accept: '.pdf,.jpg,.jpeg,.png', hint: 'PDF, JPG, or PNG (Max 5 MB)' },
+        { key: 'photo', labelHi: 'हाल की फोटो', labelEn: 'Recent Photograph', accept: '.jpg,.jpeg,.png', hintHi: 'JPG या PNG फोटो (अधिकतम 5 MB)', hintEn: 'JPG or PNG (Max 5 MB)' },
+        { key: 'resume', labelHi: 'रिज़्यूमे / बायोडाटा (CV)', labelEn: 'Resume / CV', accept: '.pdf,.jpg,.jpeg,.png', hintHi: 'PDF, JPG या PNG (अधिकतम 5 MB)', hintEn: 'PDF, JPG, or PNG (Max 5 MB)' },
+        { key: 'education_cert', labelHi: 'पढ़ाई के कागज़ (मार्कशीट)', labelEn: 'Educational Certificates', accept: '.pdf,.jpg,.jpeg,.png', hintHi: 'PDF, JPG या PNG (अधिकतम 5 MB)', hintEn: 'PDF, JPG, or PNG (Max 5 MB)' },
+        { key: 'experience_cert', labelHi: 'पिछले काम का अनुभव सर्टिफिकेट', labelEn: 'Experience Certificates', accept: '.pdf,.jpg,.jpeg,.png', hintHi: 'PDF, JPG या PNG (अधिकतम 5 MB)', hintEn: 'PDF, JPG, or PNG (Max 5 MB)' },
+        { key: 'id_proof', labelHi: 'पहचान पत्र (वोटर आईडी / लाइसेंस / पैन)', labelEn: 'Identity Proof (Voter ID / Driving Licence / PAN)', accept: '.pdf,.jpg,.jpeg,.png', hintHi: 'आधार कार्ड अपलोड न करें (अधिकतम 5 MB)', hintEn: 'Do not upload Aadhaar (Max 5 MB)' },
+        { key: 'other_doc', labelHi: 'अन्य ज़रूरी कागज़', labelEn: 'Other Supporting Documents', accept: '.pdf,.jpg,.jpeg,.png', hintHi: 'PDF, JPG या PNG (अधिकतम 5 MB)', hintEn: 'PDF, JPG, or PNG (Max 5 MB)' },
       ];
 
       const I18N = {
+        hi: {
+          nav_home: 'होम', nav_about: 'हमारे बारे में', nav_services: 'सेवाएँ', nav_articles: 'लेख', nav_careers: 'करियर', nav_contact: 'संपर्क',
+          cta_apply: 'नौकरी के लिए आवेदन करें', cta_apply_short: 'आवेदन करें', cta_explore_roles: 'उपलब्ध काम देखें', cta_other_role: 'किसी और काम के लिए आवेदन करें',
+          hero_badge: 'करियर और नौकरी पोर्टल',
+          hero_title: 'ANAR Security Enterprises के साथ अपना काम शुरू करें',
+          hero_subtitle: 'सिक्योरिटी गार्ड, साफ-सफाई (हाउसकीपिंग), घरेलू काम (मेड, कुक, ड्राइवर) और ऑफिस के काम के लिए हमारी टीम से जुड़ें।',
+          benefit_1: 'समय पर वेतन', benefit_2: 'सुरक्षित और भरोसेमंद जगह', benefit_3: 'सुविधाजनक शिफ्ट समय', benefit_4: 'ट्रेनिंग और आगे बढ़ने का मौका',
+          roles_eyebrow: 'अभी उपलब्ध काम', roles_heading: 'हमारे पास इन कामों के लिए जगह खाली है', roles_subtext: 'अपनी पसंद का काम चुनें — आवेदन फॉर्म में वही काम अपने आप सेलेक्ट हो जाएगा।',
+          process_eyebrow: 'काम कैसे मिलेगा', process_heading: '3 आसान स्टेप में नौकरी पाएँ', process_subtext: 'सीधी और साफ़ प्रक्रिया ताकि आपको जल्दी और सुरक्षित जगह काम मिल सके।',
+          step1_title: 'ऑनलाइन फॉर्म भरें', step1_desc: 'अपना नाम, मोबाइल नंबर, पसंद का काम और समय चुनें, और अपने कागज़ सुरक्षित तरीके से अपलोड करें।',
+          step2_title: 'जाँच और बातचीत', step2_desc: 'हमारी टीम आपके फॉर्म और कागज़ की जाँच करती है और चुने हुए लोगों को इंटरव्यू के लिए फोन करती है।',
+          step3_title: 'जॉइनिंग और ड्यूटी', step3_desc: 'चुने जाने के बाद काम की पूरी जानकारी देकर आपको सुरक्षित ऑफिस, सोसायटी या घर पर ड्यूटी दी जाती है।',
+          footer_subtext: 'प्रशिक्षित सुरक्षा गार्ड, साफ-सफाई (हाउसकीपिंग) और भरोसेमंद घरेलू व ऑफिस स्टाफ उपलब्ध कराने वाली विश्वसनीय संस्था।',
+          footer_back_home: 'मुख्य वेबसाइट पर जाएँ', footer_quick_links: 'जरूरी लिंक', footer_open_roles: 'उपलब्ध काम',
+          footer_contact_title: 'भर्ती एवं ऑफिस संपर्क', lbl_phone: 'फोन नंबर', lbl_wa: 'व्हाट्सएप', footer_wa_desc: 'हमारी HR टीम से बात करें',
+          lbl_email_short: 'ईमेल', lbl_hours: 'ऑफिस का समय', lbl_office_addr: 'ऑफिस का पता', footer_open_maps: 'गूगल मैप्स में खोलें', footer_equal_opp: 'सभी के लिए समान रोज़गार के अवसर',
+          modal_eyebrow: 'ऑनलाइन नौकरी आवेदन', modal_title: 'काम के लिए फॉर्म भरें',
+          close_confirm_msg: 'आपका फॉर्म अभी जमा नहीं हुआ है। क्या आप इसे छोड़कर बंद करना चाहते हैं?', close_confirm_keep: 'भरना जारी रखें', close_confirm_discard: 'छोड़कर बंद करें',
+          prog_1: 'आपकी जानकारी', prog_2: 'काम और समय', prog_3: 'कागज़ अपलोड',
+          lbl_full_name: 'पूरा नाम', ph_full_name: 'अपना पूरा नाम लिखें',
+          lbl_guardian: 'पिता / अभिभावक का नाम', ph_guardian: 'पिता या पति/अभिभावक का नाम',
+          lbl_dob: 'जन्म तिथि', lbl_gender: 'लिंग', lbl_optional: '(जरूरी नहीं)',
+          opt_select: '-- चुनें --', opt_male: 'पुरुष', opt_female: 'महिला', opt_other_gender: 'अन्य', opt_no_say: 'बताना नहीं चाहते',
+          lbl_mobile: 'मोबाइल नंबर', ph_mobile: '10 अंकों का मोबाइल नंबर',
+          lbl_wa_num: 'व्हाट्सएप नंबर', lbl_same_mobile: 'मोबाइल नंबर जैसा ही', ph_wa: 'व्हाट्सएप नंबर लिखें',
+          lbl_email: 'ईमेल पता', lbl_address: 'अभी का पता', ph_address: 'मकान नंबर, गली, मोहल्ला / गाँव',
+          lbl_city: 'शहर', ph_city: 'जैसे: जमशेदपुर / रांची', lbl_district: 'ज़िला', ph_district: 'जैसे: पूर्वी सिंहभूम / रांची',
+          lbl_state: 'राज्य', ph_state: 'जैसे: झारखंड', lbl_pincode: 'पिन कोड', ph_pincode: '6 अंकों का पिन कोड',
+          lbl_position: 'किस काम के लिए आवेदन कर रहे हैं', opt_select_pos: '-- काम चुनें --',
+          pos_guard: 'सिक्योरिटी गार्ड (सुरक्षा कर्मी)', pos_housekeeping: 'हाउसकीपिंग (साफ-सफाई स्टाफ)', pos_maid: 'मेड / दाई (घरेलू काम)',
+          pos_cook: 'कुक / रसोइया (खाना बनाने वाले)', pos_driver: 'ड्राइवर (गाड़ी चालक)', pos_helper: 'ऑफिस हेल्पर / चपरासी',
+          pos_supervisor: 'सुपरवाइज़र (देखरेख करने वाले)', pos_receptionist: 'रिसेप्शनिस्ट', pos_caretaker: 'केयरटेकर (देखभाल करने वाले)', pos_other: 'अन्य काम',
+          lbl_custom_pos: 'काम का नाम लिखें', ph_custom_pos: 'आप कौन सा काम करना चाहते हैं?',
+          lbl_pref_loc: 'किस इलाके में काम करना चाहते हैं', ph_pref_loc: 'जैसे: साकची / बिष्टुपुर / रांची',
+          lbl_years_exp: 'काम का कितना अनुभव है', exp_0: 'नया / कोई अनुभव नहीं (0 साल)', exp_1_2: '1 से 2 साल', exp_3_5: '3 से 5 साल', exp_5_plus: '5 साल से ज़्यादा',
+          lbl_salary: 'आप कितना महीना वेतन चाहते हैं (₹)', ph_salary: 'जैसे: 12,000 या 15,000',
+          lbl_joining: 'आप कब से काम शुरू कर सकते हैं', lbl_emp_type: 'कैसी नौकरी चाहिए',
+          emp_full: 'फुल-टाइम (पूरा दिन)', emp_part: 'पार्ट-टाइम (कुछ घंटे)', emp_contract: 'कॉन्ट्रैक्ट / तय समय के लिए', emp_shift: 'शिफ्ट के हिसाब से',
+          lbl_prev_exp: 'पहले कहाँ काम किया है (थोड़ी जानकारी)', ph_prev_exp: 'जैसे: 2 साल मॉल में गार्ड का काम किया या 3 साल घर में खाना बनाया',
+          lbl_shift_heading: 'आप कितने घंटे की ड्यूटी करना चाहते हैं',
+          conf_title: 'आपका आवेदन सफलतापूर्वक जमा हो गया!', conf_sub: 'ANAR Security Enterprises में आवेदन करने के लिए धन्यवाद। हमारी टीम आपका फॉर्म देखकर आपसे जल्द ही संपर्क करेगी।',
+          conf_id_lbl: 'आवेदन नंबर:', btn_copy: 'कॉपी करें', conf_wa_btn: 'व्हाट्सएप पर जानकारी भेजें', conf_done_btn: 'हो गया / बंद करें',
+          btn_back: 'पिछला', btn_next: 'आगे बढ़ें', btn_submit: 'आवेदन जमा करें',
+        },
         en: {
           nav_home: 'Home', nav_about: 'About Us', nav_services: 'Services', nav_articles: 'Articles', nav_careers: 'Careers', nav_contact: 'Contact',
           cta_apply: 'Apply for a Job', cta_apply_short: 'Apply', cta_explore_roles: 'Explore Open Roles', cta_other_role: 'Apply for Another Role',
@@ -771,26 +879,44 @@
           step1_title: 'Submit Application Online', step1_desc: 'Fill out your personal details, select your preferred role and shift hours, and upload your supporting documents securely.',
           step2_title: 'Verification & Shortlisting', step2_desc: 'Our HR team reviews your profile, verifies experience and documents, and contacts shortlisted candidates for a brief interview.',
           step3_title: 'Placement & Onboarding', step3_desc: 'Selected candidates receive role briefing, site orientation, and deployment at verified corporate, residential, or domestic sites.',
-        },
-        hi: {
-          nav_home: 'होम', nav_about: 'हमारे बारे में', nav_services: 'सेवाएँ', nav_articles: 'लेख', nav_careers: 'करियर', nav_contact: 'संपर्क',
-          cta_apply: 'नौकरी के लिए आवेदन करें', cta_apply_short: 'आवेदन करें', cta_explore_roles: 'उपलब्ध पद देखें', cta_other_role: 'अन्य पद के लिए आवेदन करें',
-          hero_badge: 'करियर एवं भर्ती पोर्टल',
-          hero_title: 'ANAR Security Enterprises के साथ अपना करियर बनाएं',
-          hero_subtitle: 'सुरक्षा, हाउसकीपिंग, घरेलू सेवाओं और फैसिलिटी मैनेजमेंट में रोजगार के अवसरों के लिए हमारी बढ़ती टीम से जुड़ें।',
-          benefit_1: 'समय पर वेतन', benefit_2: 'सत्यापित कार्यस्थल', benefit_3: 'सुविधाजनक शिफ्ट विकल्प', benefit_4: 'प्रशिक्षण एवं उन्नति',
-          roles_eyebrow: 'वर्तमान अवसर', roles_heading: 'हमारे कार्यबल में उपलब्ध पद', roles_subtext: 'ऑनलाइन आवेदन शुरू करने के लिए नीचे अपना पसंदीदा पद चुनें।',
-          process_eyebrow: 'भर्ती प्रक्रिया', process_heading: 'सरल 3-चरणीय भर्ती प्रक्रिया', process_subtext: 'आपको सुरक्षित और शीघ्र रोजगार दिलाने के लिए पारदर्शी चयन प्रक्रिया।',
-          step1_title: 'ऑनलाइन आवेदन जमा करें', step1_desc: 'अपना व्यक्तिगत विवरण भरें, पसंदीदा पद और शिफ्ट चुनें, और अपने दस्तावेज़ सुरक्षित रूप से अपलोड करें।',
-          step2_title: 'सत्यापन और शॉर्टलिस्टिंग', step2_desc: 'हमारी HR टीम आपके आवेदन और दस्तावेजों की जांच करती है और चयनित उम्मीदवारों से संपर्क करती है।',
-          step3_title: 'नियुक्ति और ऑनबोर्डिंग', step3_desc: 'चयनित उम्मीदवारों को आवश्यक प्रशिक्षण के बाद सत्यापित कार्यस्थलों पर नियुक्त किया जाता है।',
+          footer_subtext: 'From professional security personnel to housekeeping and domestic staffing, ANAR Security Enterprises provides dependable workforce solutions tailored to your needs.',
+          footer_back_home: 'Back to Main Website', footer_quick_links: 'Quick Links', footer_open_roles: 'Open Positions',
+          footer_contact_title: 'Recruitment & Office Contact', lbl_phone: 'Phone', lbl_wa: 'WhatsApp', footer_wa_desc: 'Chat with HR Desk',
+          lbl_email_short: 'Email', lbl_hours: 'Business Hours', lbl_office_addr: 'Office Address', footer_open_maps: 'Open in Google Maps', footer_equal_opp: 'Equal Opportunity Employer',
+          modal_eyebrow: 'Online Job Application', modal_title: 'Apply for a Position',
+          close_confirm_msg: 'You have unsaved application details. Discard and close?', close_confirm_keep: 'Keep Editing', close_confirm_discard: 'Discard & Close',
+          prog_1: 'Personal Details', prog_2: 'Role & Shift', prog_3: 'Documents',
+          lbl_full_name: 'Full Name', ph_full_name: 'Enter your full name',
+          lbl_guardian: "Father's / Guardian's Name", ph_guardian: "Enter father's or guardian's name",
+          lbl_dob: 'Date of Birth', lbl_gender: 'Gender', lbl_optional: '(Optional)',
+          opt_select: '-- Select --', opt_male: 'Male', opt_female: 'Female', opt_other_gender: 'Other', opt_no_say: 'Prefer not to say',
+          lbl_mobile: 'Mobile Number', ph_mobile: '10-digit mobile number',
+          lbl_wa_num: 'WhatsApp Number', lbl_same_mobile: 'Same as Mobile', ph_wa: 'WhatsApp number',
+          lbl_email: 'Email Address', lbl_address: 'Current Address', ph_address: 'House No., Street, Colony / Village',
+          lbl_city: 'City', ph_city: 'e.g., Jamshedpur / Ranchi', lbl_district: 'District', ph_district: 'e.g., East Singhbhum / Ranchi',
+          lbl_state: 'State', ph_state: 'e.g., Jharkhand', lbl_pincode: 'PIN Code', ph_pincode: '6-digit PIN',
+          lbl_position: 'Position Applying For', opt_select_pos: '-- Select Position --',
+          pos_guard: 'Security Guard', pos_housekeeping: 'Housekeeping Staff', pos_maid: 'Maid',
+          pos_cook: 'Cook', pos_driver: 'Driver', pos_helper: 'Office Helper',
+          pos_supervisor: 'Supervisor', pos_receptionist: 'Receptionist', pos_caretaker: 'Caretaker', pos_other: 'Other',
+          lbl_custom_pos: 'Specify Position', ph_custom_pos: 'Enter role you are applying for',
+          lbl_pref_loc: 'Preferred Work Location', ph_pref_loc: 'e.g., Sakchi / Bistupur / Ranchi',
+          lbl_years_exp: 'Years of Experience', exp_0: 'Fresher (0 Years)', exp_1_2: '1–2 Years', exp_3_5: '3–5 Years', exp_5_plus: '5+ Years',
+          lbl_salary: 'Expected Salary (Monthly ₹)', ph_salary: 'e.g., 12,000 or 15,000',
+          lbl_joining: 'Availability / Joining Date', lbl_emp_type: 'Preferred Employment Type',
+          emp_full: 'Full-Time', emp_part: 'Part-Time', emp_contract: 'Contract', emp_shift: 'Shift-Based',
+          lbl_prev_exp: 'Previous Work Experience (Brief Description)', ph_prev_exp: 'e.g., 2 years as Security Guard at City Mall',
+          lbl_shift_heading: 'Preferred Working Hours / Shift Duration',
+          conf_title: 'Application Submitted Successfully!', conf_sub: 'Thank you for applying to ANAR Security Enterprises. Our HR team will review your profile and reach out to shortlisted candidates.',
+          conf_id_lbl: 'ID:', btn_copy: 'Copy', conf_wa_btn: 'Send Confirmation on WhatsApp', conf_done_btn: 'Done / Return to Careers',
+          btn_back: 'Back', btn_next: 'Next Step', btn_submit: 'Submit Application',
         },
       };
 
       // ---------------------------------------------------------------------
-      // 3. STATE
+      // 3. STATE (Default Language = Hindi 'hi')
       // ---------------------------------------------------------------------
-      let currentLang = safeGetStorage('anar_lang', 'en');
+      let currentLang = safeGetStorage('anar_lang', 'hi');
       let settings = { ...DEFAULT_SETTINGS };
       let adminFormDef = { version: 1, fields: [] };
       let currentStep = 1;
@@ -832,9 +958,9 @@
         ta.select();
         try {
           document.execCommand('copy');
-          showToast('Application ID copied to clipboard.');
+          showToast(currentLang === 'hi' ? 'आवेदन नंबर कॉपी हो गया।' : 'Application ID copied to clipboard.');
         } catch {
-          showToast('Unable to copy automatically.', true);
+          showToast(currentLang === 'hi' ? 'कॉपी नहीं हो सका।' : 'Unable to copy automatically.', true);
         }
         document.body.removeChild(ta);
       }
@@ -862,10 +988,13 @@
           const key = el.getAttribute('data-bind');
           if (settings[key]) el.textContent = settings[key];
         });
-        document.title = `Careers | ${settings.company_name}`;
+        const dict = I18N[currentLang] || I18N.hi;
+        const footSub = document.getElementById('footer-subtext-el');
+        if (footSub) footSub.textContent = currentLang === 'hi' ? dict.footer_subtext : (settings.hero_subtext || dict.footer_subtext);
+        document.title = `${currentLang === 'hi' ? 'करियर एवं नौकरियाँ' : 'Careers'} | ${settings.company_name}`;
 
         const waDigits = String(settings.whatsapp || '').replace(/\D/g, '');
-        const waHref = `https://wa.me/${waDigits}?text=${encodeURIComponent(`Hello ${settings.company_name} HR Team, I have a query regarding job opportunities.`)}`;
+        const waHref = `https://wa.me/${waDigits}?text=${encodeURIComponent(currentLang === 'hi' ? `नमस्ते ${settings.company_name} HR टीम, मुझे नौकरी के बारे में जानकारी चाहिए।` : `Hello ${settings.company_name} HR Team, I have a query regarding job opportunities.`)}`;
         const mapsHref = settings.maps_url || `https://maps.google.com/?q=${encodeURIComponent(settings.address || 'Ranchi, Jharkhand')}`;
 
         const ph = document.getElementById('footer-phone-link');
@@ -878,8 +1007,14 @@
         if (mp) mp.href = mapsHref;
 
         if (settings.logo_url) {
-          const wrap = document.getElementById('brand-logo-wrap');
-          if (wrap) wrap.innerHTML = `<img src="${esc(settings.logo_url)}" alt="${esc(settings.company_name)}" class="w-full h-full object-cover" onerror="this.parentElement.textContent='AS'" />`;
+          ['brand-logo-wrap', 'footer-logo-wrap'].forEach((id) => {
+            const wrap = document.getElementById(id);
+            if (wrap) {
+              wrap.classList.remove('bg-navy', 'bg-white/10', 'border', 'border-gold/40');
+              wrap.classList.add('bg-transparent');
+              wrap.innerHTML = `<img src="${esc(settings.logo_url)}" alt="${esc(settings.company_name)}" class="w-full h-full object-cover rounded-xl" onerror="this.parentElement.textContent='AS'" />`;
+            }
+          });
         }
 
         const copyEl = document.getElementById('footer-copyright');
@@ -902,22 +1037,27 @@
         if (!grid) return;
         const applyLabel = currentLang === 'hi' ? 'अभी आवेदन करें' : 'Apply Now';
 
-        grid.innerHTML = OPEN_ROLES.map((r) => `
-          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs hover:border-gold hover:shadow-md transition-all flex flex-col">
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <div class="w-11 h-11 rounded-xl bg-navy text-gold flex items-center justify-center shrink-0">
-                <i data-lucide="${r.icon}" class="w-5 h-5"></i>
+        grid.innerHTML = OPEN_ROLES.map((r) => {
+          const title = currentLang === 'hi' ? r.titleHi : r.titleEn;
+          const shifts = currentLang === 'hi' ? r.shiftsHi : r.shiftsEn;
+          const desc = currentLang === 'hi' ? r.descHi : r.descEn;
+          return `
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs hover:border-gold hover:shadow-md transition-all flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <div class="w-11 h-11 rounded-xl bg-navy text-gold flex items-center justify-center shrink-0">
+                  <i data-lucide="${r.icon}" class="w-5 h-5"></i>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-surface border border-slate-200 text-[11px] font-semibold text-slate-600">${esc(shifts)}</span>
               </div>
-              <span class="px-2.5 py-1 rounded-lg bg-surface border border-slate-200 text-[11px] font-semibold text-slate-600">${esc(r.shifts)}</span>
+              <h3 class="font-display font-bold text-lg text-navy mb-2">${esc(title)}</h3>
+              <p class="text-sm text-slate-600 leading-relaxed flex-1 mb-5">${esc(desc)}</p>
+              <button type="button" data-open-apply="${esc(r.value)}" class="role-apply-btn w-full py-2.5 px-4 rounded-xl border border-navy text-navy font-bold text-xs sm:text-sm hover:bg-navy hover:text-white transition-colors inline-flex items-center justify-center gap-1.5">
+                <span>${applyLabel}</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
             </div>
-            <h3 class="font-display font-bold text-lg text-navy mb-2">${esc(r.title)}</h3>
-            <p class="text-sm text-slate-600 leading-relaxed flex-1 mb-5">${esc(r.desc)}</p>
-            <button type="button" data-open-apply="${esc(r.value)}" class="role-apply-btn w-full py-2.5 px-4 rounded-xl border border-navy text-navy font-bold text-xs sm:text-sm hover:bg-navy hover:text-white transition-colors inline-flex items-center justify-center gap-1.5">
-              <span>${applyLabel}</span>
-              <i data-lucide="arrow-right" class="w-4 h-4"></i>
-            </button>
-          </div>
-        `).join('');
+          `;
+        }).join('');
 
         grid.querySelectorAll('.role-apply-btn').forEach((btn) => {
           btn.addEventListener('click', () => openApplyModal(btn.getAttribute('data-open-apply')));
@@ -929,13 +1069,14 @@
         const grid = document.getElementById('shift-grid');
         if (!grid) return;
         grid.innerHTML = SHIFT_OPTIONS.map((opt) => {
-          const active = selectedShift === opt;
-          const spanClass = opt === 'Full-Time Employment' ? 'col-span-3 sm:col-span-2' : '';
+          const active = selectedShift === opt.value;
+          const label = currentLang === 'hi' ? opt.labelHi : opt.labelEn;
+          const spanClass = opt.value === 'Full-Time Employment' ? 'col-span-3 sm:col-span-2' : '';
           return `
-            <button type="button" data-shift="${esc(opt)}" class="shift-pill ${spanClass} px-3 py-2.5 rounded-xl text-xs font-bold border transition-all ${
+            <button type="button" data-shift="${esc(opt.value)}" class="shift-pill ${spanClass} px-3 py-2.5 rounded-xl text-xs font-bold border transition-all ${
               active ? 'bg-navy text-white border-navy shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:border-navy'
             }">
-              ${esc(opt)}
+              ${esc(label)}
             </button>
           `;
         }).join('');
@@ -952,28 +1093,33 @@
       function renderDocUploadSlots() {
         const grid = document.getElementById('doc-upload-grid');
         if (!grid) return;
+        const readyText = currentLang === 'hi' ? 'तैयार' : 'Ready';
+        const removeText = currentLang === 'hi' ? 'हटाएँ' : 'Remove';
+        const selectText = currentLang === 'hi' ? 'फ़ाइल चुनें' : 'Select File';
 
         grid.innerHTML = DOC_SLOTS.map((slot) => {
           const file = selectedFiles[slot.key];
+          const label = currentLang === 'hi' ? slot.labelHi : slot.labelEn;
+          const hint = currentLang === 'hi' ? slot.hintHi : slot.hintEn;
           return `
             <div class="p-4 rounded-xl border ${file ? 'border-emerald-300 bg-emerald-50/40' : 'border-dashed border-slate-300 bg-surface/60'} flex flex-col justify-between gap-2.5">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
-                  <div class="text-xs font-bold text-navy leading-snug">${esc(slot.label)}</div>
-                  <div class="text-[11px] text-slate-500 mt-0.5">${esc(slot.hint)}</div>
+                  <div class="text-xs font-bold text-navy leading-snug">${esc(label)}</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">${esc(hint)}</div>
                 </div>
-                ${file ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">Ready</span>` : ''}
+                ${file ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">${readyText}</span>` : ''}
               </div>
 
               ${file ? `
                 <div class="flex items-center justify-between gap-2 pt-2 border-t border-emerald-200/70 text-xs">
                   <span class="truncate text-emerald-900 font-medium">${esc(file.name)} (${formatBytes(file.size)})</span>
-                  <button type="button" data-remove-doc="${slot.key}" class="remove-doc-btn text-red-600 hover:text-red-800 font-bold text-[11px] shrink-0">Remove</button>
+                  <button type="button" data-remove-doc="${slot.key}" class="remove-doc-btn text-red-600 hover:text-red-800 font-bold text-[11px] shrink-0">${removeText}</button>
                 </div>
               ` : `
                 <label class="mt-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-white border border-slate-300 text-navy text-xs font-semibold hover:border-navy cursor-pointer transition-colors">
                   <i data-lucide="upload" class="w-3.5 h-3.5 text-gold-dark"></i>
-                  <span>Select File</span>
+                  <span>${selectText}</span>
                   <input type="file" accept="${slot.accept}" data-doc-key="${slot.key}" class="doc-file-input hidden" />
                 </label>
               `}
@@ -990,12 +1136,22 @@
               ? ['image/jpeg', 'image/png']
               : ['application/pdf', 'image/jpeg', 'image/png'];
             if (!allowedTypes.includes(file.type)) {
-              showToast(`Invalid file type for ${key}. Please upload ${key === 'photo' ? 'JPG or PNG' : 'PDF, JPG, or PNG'}.`, true);
+              showToast(
+                currentLang === 'hi'
+                  ? `गलत फ़ाइल प्रकार। कृपया ${key === 'photo' ? 'JPG या PNG फोटो' : 'PDF, JPG या PNG'} अपलोड करें।`
+                  : `Invalid file type for ${key}. Please upload ${key === 'photo' ? 'JPG or PNG' : 'PDF, JPG, or PNG'}.`,
+                true
+              );
               input.value = '';
               return;
             }
             if (file.size > 5 * 1024 * 1024) {
-              showToast(`File "${file.name}" exceeds the 5 MB size limit.`, true);
+              showToast(
+                currentLang === 'hi'
+                  ? `"${file.name}" फ़ाइल 5 MB से बड़ी है। कृपया छोटी फ़ाइल चुनें।`
+                  : `File "${file.name}" exceeds the 5 MB size limit.`,
+                true
+              );
               input.value = '';
               return;
             }
@@ -1083,16 +1239,16 @@
           const name = document.getElementById('app-full-name').value.trim();
           const guardian = document.getElementById('app-guardian').value.trim();
           const mobileDigits = document.getElementById('app-mobile').value.replace(/\D/g, '');
-          if (!name) { showFormError('Please enter your Full Name.'); return false; }
-          if (!guardian) { showFormError("Please enter your Father's / Guardian's Name."); return false; }
-          if (mobileDigits.length < 10) { showFormError('Please enter a valid 10-digit Mobile Number.'); return false; }
+          if (!name) { showFormError(currentLang === 'hi' ? 'कृपया अपना पूरा नाम लिखें।' : 'Please enter your Full Name.'); return false; }
+          if (!guardian) { showFormError(currentLang === 'hi' ? 'कृपया पिता या अभिभावक का नाम लिखें।' : "Please enter your Father's / Guardian's Name."); return false; }
+          if (mobileDigits.length < 10) { showFormError(currentLang === 'hi' ? 'कृपया सही 10 अंकों का मोबाइल नंबर लिखें।' : 'Please enter a valid 10-digit Mobile Number.'); return false; }
           return true;
         }
         if (step === 2) {
           const pos = document.getElementById('app-position').value;
-          if (!pos) { showFormError('Please select the Position you are applying for.'); return false; }
+          if (!pos) { showFormError(currentLang === 'hi' ? 'कृपया वह काम चुनें जिसके लिए आप आवेदन कर रहे हैं।' : 'Please select the Position you are applying for.'); return false; }
           if (pos === 'Other' && !document.getElementById('app-custom-position').value.trim()) {
-            showFormError('Please specify the custom position you are applying for.');
+            showFormError(currentLang === 'hi' ? 'कृपया अपने काम का नाम लिखें।' : 'Please specify the custom position you are applying for.');
             return false;
           }
           return true;
@@ -1157,14 +1313,14 @@
 
         hideFormError();
         submitBtn.disabled = true;
-        submitBtn.innerHTML = `<span class="spinner"></span><span>Submitting...</span>`;
+        submitBtn.innerHTML = `<span class="spinner"></span><span>${currentLang === 'hi' ? 'जमा हो रहा है...' : 'Submitting...'}</span>`;
 
         const applicationId = generateApplicationId();
         const uploadedDocs = [];
         const fileEntries = Object.entries(selectedFiles);
 
         try {
-          if (!sb) throw new Error('Database connection is not initialized.');
+          if (!sb) throw new Error(currentLang === 'hi' ? 'डेटाबेस से कनेक्शन नहीं हो पाया।' : 'Database connection is not initialized.');
 
           // 1. Upload Documents to private bucket `applicant-documents`
           if (fileEntries.length > 0) {
@@ -1172,7 +1328,9 @@
             for (let i = 0; i < fileEntries.length; i++) {
               const [docKey, file] = fileEntries[i];
               const pct = Math.round((i / fileEntries.length) * 100);
-              progLabel.textContent = `Uploading ${file.name} (${i + 1}/${fileEntries.length})...`;
+              progLabel.textContent = currentLang === 'hi'
+                ? `कागज़ अपलोड हो रहा है: ${file.name} (${i + 1}/${fileEntries.length})...`
+                : `Uploading ${file.name} (${i + 1}/${fileEntries.length})...`;
               progPct.textContent = `${pct}%`;
               progBar.style.width = `${pct}%`;
 
@@ -1181,11 +1339,11 @@
               const { error: upErr } = await sb.storage.from('applicant-documents').upload(storagePath, file, { upsert: false });
 
               if (upErr) {
-                showToast(`Upload warning for ${docKey}: ${upErr.message}`, true);
+                showToast(currentLang === 'hi' ? `${docKey} अपलोड करने में दिक्कत आई: ${upErr.message}` : `Upload warning for ${docKey}: ${upErr.message}`, true);
               } else {
                 const slotMeta = DOC_SLOTS.find((s) => s.key === docKey);
                 uploadedDocs.push({
-                  type: slotMeta ? slotMeta.label : docKey,
+                  type: slotMeta ? slotMeta.labelEn : docKey,
                   key: docKey,
                   name: file.name,
                   size: formatBytes(file.size),
@@ -1193,7 +1351,7 @@
                 });
               }
             }
-            progLabel.textContent = 'Saving application record...';
+            progLabel.textContent = currentLang === 'hi' ? 'आपका आवेदन सेव हो रहा है...' : 'Saving application record...';
             progPct.textContent = '100%';
             progBar.style.width = '100%';
           }
@@ -1282,16 +1440,23 @@
           // 4. Show Confirmation Screen
           lastAppId = applicationId;
           formDirty = false;
+          const posRole = OPEN_ROLES.find((r) => r.value === record.position);
+          const posDisplay = currentLang === 'hi' && posRole ? posRole.titleHi : record.position;
+          const shiftObj = SHIFT_OPTIONS.find((s) => s.value === record.preferred_shift);
+          const shiftDisplay = currentLang === 'hi' && shiftObj ? shiftObj.labelHi : record.preferred_shift;
+
           document.getElementById('conf-app-id').textContent = applicationId;
           document.getElementById('conf-summary').innerHTML = `
-            <div><span class="text-slate-500">Applicant:</span> <strong class="text-navy">${esc(record.full_name)}</strong></div>
-            <div><span class="text-slate-500">Position:</span> <strong class="text-navy">${esc(record.position)}</strong></div>
-            <div><span class="text-slate-500">Preferred Shift:</span> <strong class="text-navy">${esc(record.preferred_shift)}</strong></div>
-            <div><span class="text-slate-500">Documents Uploaded:</span> <strong class="text-emerald-700">${uploadedDocs.length} file(s)</strong></div>
+            <div><span class="text-slate-500">${currentLang === 'hi' ? 'नाम:' : 'Applicant:'}</span> <strong class="text-navy">${esc(record.full_name)}</strong></div>
+            <div><span class="text-slate-500">${currentLang === 'hi' ? 'काम:' : 'Position:'}</span> <strong class="text-navy">${esc(posDisplay)}</strong></div>
+            <div><span class="text-slate-500">${currentLang === 'hi' ? 'पसंदीदा समय:' : 'Preferred Shift:'}</span> <strong class="text-navy">${esc(shiftDisplay)}</strong></div>
+            <div><span class="text-slate-500">${currentLang === 'hi' ? 'अपलोड किए गए कागज़:' : 'Documents Uploaded:'}</span> <strong class="text-emerald-700">${uploadedDocs.length} ${currentLang === 'hi' ? 'फ़ाइल' : 'file(s)'}</strong></div>
           `;
 
           const waDigits = String(settings.whatsapp || '').replace(/\D/g, '');
-          const waMsg = `Hello ${settings.company_name} HR Team, I have submitted my job application.\nApplication ID: ${applicationId}\nName: ${record.full_name}\nPosition: ${record.position}\nPreferred Shift: ${record.preferred_shift}`;
+          const waMsg = currentLang === 'hi'
+            ? `नमस्ते ${settings.company_name} HR टीम, मैंने नौकरी के लिए आवेदन जमा किया है।\nआवेदन नंबर: ${applicationId}\nनाम: ${record.full_name}\nकाम: ${posDisplay}\nपसंदीदा समय: ${shiftDisplay}`
+            : `Hello ${settings.company_name} HR Team, I have submitted my job application.\nApplication ID: ${applicationId}\nName: ${record.full_name}\nPosition: ${record.position}\nPreferred Shift: ${record.preferred_shift}`;
           document.getElementById('conf-wa-btn').href = `https://wa.me/${waDigits}?text=${encodeURIComponent(waMsg)}`;
 
           form.classList.add('hidden');
@@ -1304,15 +1469,18 @@
           selectedShift = '8 Hours';
           renderShiftOptions();
           renderDocUploadSlots();
-          showToast(`Application ${applicationId} submitted successfully!`);
+          showToast(currentLang === 'hi' ? `आवेदन ${applicationId} सफलतापूर्वक जमा हो गया!` : `Application ${applicationId} submitted successfully!`);
           if (window.lucide) lucide.createIcons();
         } catch (err) {
           console.error('Job application submit error:', err);
-          showFormError(`Submission failed: ${err.message || 'Please check your connection and try again.'}`);
+          showFormError(currentLang === 'hi'
+            ? `आवेदन जमा नहीं हो सका: ${err.message || 'कृपया इंटरनेट जाँचें और दोबारा कोशिश करें।'}`
+            : `Submission failed: ${err.message || 'Please check your connection and try again.'}`);
         } finally {
+          const dict = I18N[currentLang] || I18N.hi;
           progWrap.classList.add('hidden');
           submitBtn.disabled = false;
-          submitBtn.innerHTML = `<span>Submit Application</span><i data-lucide="send" class="w-4 h-4"></i>`;
+          submitBtn.innerHTML = `<span data-i18n="btn_submit">${dict.btn_submit}</span><i data-lucide="send" class="w-4 h-4"></i>`;
           if (window.lucide) lucide.createIcons();
         }
       }
@@ -1321,27 +1489,51 @@
       // 8. LANGUAGE SWITCHER & LIVE SUPABASE FETCH
       // ---------------------------------------------------------------------
       function applyLanguage(lang) {
-        currentLang = lang === 'hi' ? 'hi' : 'en';
+        currentLang = lang === 'en' ? 'en' : 'hi';
         safeSetStorage('anar_lang', currentLang);
-        const dict = I18N[currentLang] || I18N.en;
+        document.documentElement.lang = currentLang;
+        const dict = I18N[currentLang] || I18N.hi;
+
         document.querySelectorAll('[data-i18n]').forEach((el) => {
           const k = el.getAttribute('data-i18n');
           if (dict[k]) el.textContent = dict[k];
         });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+          const k = el.getAttribute('data-i18n-placeholder');
+          if (dict[k]) el.placeholder = dict[k];
+        });
 
-        const enBtn = document.getElementById('lang-en-btn');
+        const shiftDisc = document.getElementById('shift-disclaimer-text');
+        if (shiftDisc) {
+          shiftDisc.innerHTML = currentLang === 'hi'
+            ? '<strong>ध्यान दें:</strong> यह सिर्फ़ आपकी पसंद का समय है, पक्की शिफ्ट नहीं है। असली ड्यूटी का समय आपके काम, ग्राहक की ज़रूरत और नौकरी की शर्तों के हिसाब से तय होगा।'
+            : '<strong>Note:</strong> This indicates your preferred availability and is not a guaranteed work schedule. Actual working hours and shifts depend on the assigned position, client requirements, and employment terms.';
+        }
+
+        const docsNote = document.getElementById('docs-privacy-note');
+        if (docsNote) {
+          docsNote.innerHTML = currentLang === 'hi'
+            ? '<strong>आपके कागज़ पूरी तरह सुरक्षित हैं:</strong> आपके अपलोड किए गए कागज़ सिर्फ़ हमारी HR टीम ही देख सकती है, किसी बाहरी व्यक्ति को नहीं दिखते। PDF, JPG या PNG फ़ाइल डालें (अधिकतम 5 MB प्रति फ़ाइल)।'
+            : '<strong>Private &amp; Encrypted Storage:</strong> Your documents are uploaded to encrypted private storage and are strictly restricted to authorized ANAR HR personnel. Accepted: PDF, JPG, PNG (Max 5 MB each).';
+        }
+
         const hiBtn = document.getElementById('lang-hi-btn');
-        const mEn = document.getElementById('mob-lang-en-btn');
+        const enBtn = document.getElementById('lang-en-btn');
         const mHi = document.getElementById('mob-lang-hi-btn');
-        if (enBtn && hiBtn) {
-          enBtn.className = `px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${currentLang === 'en' ? 'bg-navy text-white' : 'text-slate-600 hover:text-navy'}`;
+        const mEn = document.getElementById('mob-lang-en-btn');
+        if (hiBtn && enBtn) {
           hiBtn.className = `px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${currentLang === 'hi' ? 'bg-navy text-white' : 'text-slate-600 hover:text-navy'}`;
+          enBtn.className = `px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${currentLang === 'en' ? 'bg-navy text-white' : 'text-slate-600 hover:text-navy'}`;
         }
-        if (mEn && mHi) {
-          mEn.className = `px-3 py-1 rounded-md text-xs font-semibold ${currentLang === 'en' ? 'bg-navy text-white' : 'text-slate-600'}`;
+        if (mHi && mEn) {
           mHi.className = `px-3 py-1 rounded-md text-xs font-semibold ${currentLang === 'hi' ? 'bg-navy text-white' : 'text-slate-600'}`;
+          mEn.className = `px-3 py-1 rounded-md text-xs font-semibold ${currentLang === 'en' ? 'bg-navy text-white' : 'text-slate-600'}`;
         }
+
+        renderSettings();
         renderRoles();
+        renderShiftOptions();
+        renderDocUploadSlots();
       }
 
       async function fetchLiveData() {
